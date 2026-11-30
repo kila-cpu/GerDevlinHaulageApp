@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Devlin Haulage Office</title>
-<link rel="stylesheet" href="paper.css?v=2">
+<link rel="stylesheet" href="paper.css?v=4">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -203,7 +203,8 @@ button.arow:hover{background:#fafafa}
 .kv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:14px}
 .kv div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .kv div:last-child{border-bottom:0}
-.kv span{color:var(--ink-3)}.kv b{text-align:right}
+.kv span{color:var(--ink-3)}
+.kv .subrow{display:flex;align-items:center;gap:8px;background:#f5f7ff;margin:0 -14px;padding:8px 14px}.kv .subrow span{flex:1;font-size:12.5px;font-weight:600;color:var(--blue)}.kv b{text-align:right}
 .dayh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:16px 2px 8px}
 .toast{position:fixed;right:22px;bottom:22px;background:#1f2328;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:90;display:flex;gap:9px;align-items:center;animation:fade .2s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast i{width:8px;height:8px;border-radius:50%;background:#22c55e}
@@ -230,7 +231,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=4"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -273,7 +274,7 @@ function tsRows(ws){const we=new Date(ws);we.setDate(we.getDate()+7);
  return USERS.map(u=>{const sh=S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws&&D(s.in)<we).sort((a,b)=>a.in.localeCompare(b.in));
   const live=S.clock[u.id]&&D(S.clock[u.id].since)>=ws&&D(S.clock[u.id].since)<we?S.clock[u.id]:null;
   const m=sum(sh,s=>mins(s.in,s.out))+(live?mins(live.since,new Date()):0);
-  return {u,ws,sh,live,mins:m,days:new Set(sh.map(s=>D(s.in).toDateString())).size,approved:sh.length>0&&sh.every(s=>s.approved)&&!live}}).filter(r=>r.sh.length||r.live)}
+  return {u,ws,sh,live,mins:m,km:sum(sh,s=>s.km),nights:sh.filter(s=>s.overnight).length,subsDue:sh.filter(s=>s.overnight&&!s.subsistence).length,subs:sum(sh,s=>s.subsistence),days:new Set(sh.map(s=>D(s.in).toDateString())).size,approved:sh.length>0&&sh.every(s=>s.approved)&&!live}}).filter(r=>r.sh.length||r.live)}
 const pendingTs=()=>weeks().flatMap(tsRows).filter(r=>!r.approved&&r.ws<weekStart()).length;
 
 /* ---------------- navigation ---------------- */
@@ -420,7 +421,8 @@ MODALS.invoice=()=>{const r=UI.sr,ls=haulLoads().filter(l=>l.customer===r.cust&&
 PAGES.rates=()=>ph('Rates','Haulage rate per tonne for each vehicle type, added to the category tonne rate on every load',`<button class="btn ghost" onclick="nav('categories')">Category Types &amp; Tonne Rates</button>`)+
  `<div class="card" style="max-width:760px"><table class="tbl stack"><thead><tr><th>Vehicle Type</th><th>Docket Book</th><th class="num">Vehicles</th><th class="num">Haulage €/t</th></tr></thead><tbody>
   ${Object.entries(LOAD_TYPES).map(([k,v])=>`<tr><td data-l="Type"><span class="vt">${k}</span></td><td data-l="Docket book">${v.title}<span class="cell-sub">Next docket ${v.prefix}${S.nextNo[k]}</span></td><td data-l="Vehicles" class="num">${TRUCKS.filter(t=>t.type===k).length}</td><td data-l="€/t" class="num"><input class="rin" type="number" step="0.01" data-v="${k}" value="${S.rates.vehicle[k]??0}" oninput="this.classList.add('dirty')"></td></tr>`).join('')}
-  </tbody></table><div class="listfoot" style="display:flex;justify-content:flex-end"><button class="btn green sm" onclick="saveVehRates()">Save Rates</button></div></div>`;
+  </tbody></table><div class="listfoot" style="display:flex;justify-content:flex-end"><button class="btn green sm" onclick="saveVehRates()">Save Rates</button></div></div>
+ <div class="card" style="max-width:760px"><div class="card-h"><h3>Overnight Travel Subsistence</h3></div><div style="display:flex;align-items:center;gap:12px;padding:14px 16px"><span style="flex:1;color:var(--ink-2)">Standard amount per overnight, suggested when adding subsistence on a timesheet</span><input class="rin" id="subRate" type="number" step="0.01" value="${S.rates.subsistence??0}" oninput="this.classList.add('dirty')"><button class="btn green sm" onclick="S.rates.subsistence=+document.getElementById('subRate').value||0;save();render();toast('Subsistence rate saved')">Save Rate</button></div></div>`;
 function saveVehRates(){let n=0;document.querySelectorAll('.rin[data-v]').forEach(i=>{const v=+i.value||0;if(S.rates.vehicle[i.dataset.v]!==v){S.rates.vehicle[i.dataset.v]=v;n++}});save();render();toast(n?`${n} vehicle rate${n>1?'s':''} saved`:'No changes to save')}
 
 /* ---------------- shared list page bits ---------------- */
@@ -544,20 +546,21 @@ PAGES.timesheets=()=>{const wk=weeks(),wi=UI.tw??1,ws=wk[wi],f=UI.tf||'All';
  `<div class="chips">${wk.map((d,i)=>`<button class="chip ${i===wi?'on':''}" onclick="UI.tw=${i};render()">${i===0?'This week':i===1?'Last week':'Week of '+fmtShort(d.toISOString())}</button>`).join('')}<span style="width:14px"></span>
  ${['All','Waiting on the office','Approved'].map(x=>`<button class="chip ${f===x?'on':''}" onclick="UI.tf='${x}';render()">${x}</button>`).join('')}</div>
  <div class="card"><div class="card-h"><h3>Week ${fmtShort(ws.toISOString())} – ${fmtShort(we.toISOString())}</h3>${rows.some(r=>!r.approved&&!r.live)?`<button class="btn green sm" style="margin-left:auto" onclick="approveAll(${wi})">${A.check}Approve all</button>`:''}</div>
- <table class="tbl stack"><thead><tr><th>Driver</th><th>Week</th><th class="num">Days</th><th class="num">Hours</th><th>Vehicles</th><th>Status</th><th>Actions</th></tr></thead><tbody>
- ${rows.map(r=>`<tr><td data-l="Driver"><b>${esc(r.u.name)}</b><span class="cell-sub">${r.u.emp}</span></td><td data-l="Week">${fmtShort(ws.toISOString())}</td><td data-l="Days" class="num">${r.days}</td><td data-l="Hours" class="num"><b>${hrsFmt(r.mins)}</b></td><td data-l="Vehicles">${[...new Set(r.sh.map(s=>s.reg).concat(r.live?[r.live.reg]:[]))].join(', ')}</td><td data-l="Status">${r.live?'<span class="pill blue"><span class="dot"></span>Clocked in now</span>':r.approved?'<span class="pill green"><span class="dot"></span>Approved</span>':'<span class="pill amber"><span class="dot"></span>Waiting on the office</span>'}</td><td data-l=""><button class="abtn" onclick="openTs('${r.u.id}',${wi})">${A.eye}View Week</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No timesheets match.</td></tr>'}
+ <table class="tbl stack"><thead><tr><th>Driver</th><th>Week</th><th class="num">Days</th><th class="num">Hours</th><th class="num">Distance</th><th class="num">Overnights</th><th class="num">Travel Subsistence</th><th>Vehicles</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td data-l="Driver"><b>${esc(r.u.name)}</b><span class="cell-sub">${r.u.emp}</span></td><td data-l="Week">${fmtShort(ws.toISOString())}</td><td data-l="Days" class="num">${r.days}</td><td data-l="Hours" class="num"><b>${hrsFmt(r.mins)}</b></td><td data-l="Distance" class="num">${r.km.toLocaleString('en-IE')} km</td><td data-l="Overnights" class="num">${r.nights?`<span class="pill blue">${r.nights}</span>`:'0'}</td><td data-l="Subsistence" class="num">${r.subs?`<b>${eur(r.subs)}</b>`:r.nights?'':'—'}${r.subsDue?`<span class="cell-sub"><span class="pill amber">${r.subsDue} to add</span></span>`:''}</td><td data-l="Vehicles">${[...new Set(r.sh.map(s=>s.reg).concat(r.live?[r.live.reg]:[]))].join(', ')}</td><td data-l="Status">${r.live?'<span class="pill blue"><span class="dot"></span>Clocked in now</span>':r.approved?'<span class="pill green"><span class="dot"></span>Approved</span>':'<span class="pill amber"><span class="dot"></span>Waiting on the office</span>'}</td><td data-l=""><button class="abtn" onclick="openTs('${r.u.id}',${wi})">${A.eye}View Week</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No timesheets match.</td></tr>'}
  </tbody></table></div>`;
 };
 function openTs(uid,wi){UI.drawer={type:'ts',uid,wi};renderLayer()}
 DRAWERS.ts=d=>{const ws=weeks()[d.wi],r=tsRows(ws).find(x=>x.u.id===d.uid);if(!r)return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>No shifts</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="pane-body"><div class="empty">No clock-ins that week.</div></div></div></div>`;
  const days={};r.sh.forEach(s=>{const k=D(s.in).toDateString();(days[k]=days[k]||[]).push(s)});
  return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>${esc(r.u.name)} · week of ${fmtShort(ws.toISOString())}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
- <div class="pane-body"><div class="tiles" style="grid-template-columns:repeat(3,1fr)">${tile('clock','',hrsFmt(r.mins),'Hours')}${tile('dash','',r.days,'Days')}${tile('truck','',new Set(r.sh.map(s=>s.reg)).size,'Vehicles')}</div>
+ <div class="pane-body"><div class="tiles" style="grid-template-columns:repeat(2,1fr)">${tile('clock','',hrsFmt(r.mins),'Hours')}${tile('dash','',r.days,'Days')}${tile('truck','',r.km.toLocaleString('en-IE')+' km','Distance')}${tile('euro','',eur(r.subs),r.nights+' overnight'+(r.nights===1?'':'s'))}</div>
  <div class="kv"><div><span>Job type</span><b>Driver</b></div><div><span>Status</span><b>${r.live?'Clocked in now':r.approved?'Approved':'Waiting on the office'}</b></div><div><span>Clocked in from</span><b>Driver app · location captured</b></div></div>
- ${Object.entries(days).map(([k,arr])=>`<div class="dayh">${fmtShort(new Date(k).toISOString())} · ${hrsFmt(sum(arr,s=>mins(s.in,s.out)))}</div><div class="kv">${arr.map(s=>`<div><span>${hm(s.in)} – ${hm(s.out)} · ${esc(s.reg)}</span><b>${hrsFmt(mins(s.in,s.out))}</b></div>`).join('')}</div>`).join('')}
+ ${Object.entries(days).map(([k,arr])=>`<div class="dayh">${fmtShort(new Date(k).toISOString())} · ${hrsFmt(sum(arr,s=>mins(s.in,s.out)))}</div><div class="kv">${arr.map(s=>`<div><span>${hm(s.in)} – ${hm(s.out)} · ${esc(s.reg)}${s.km!=null?' · '+s.km+' km':''}${s.overnight?` · <b style="color:var(--blue)">Overnight</b>`:''}</span><b>${hrsFmt(mins(s.in,s.out))}</b></div>${s.overnight?`<div class="subrow"><span>Travel subsistence (€)</span><input class="rin" type="number" step="0.01" placeholder="${(+S.rates.subsistence||0).toFixed(2)}" value="${s.subsistence??''}" id="sub-${s.id}"><button class="btn green sm" onclick="saveSub('${s.id}')">${s.subsistence?'Update':'Add'} Subsistence</button></div>`:''}`).join('')}</div>`).join('')}
  ${r.live?`<div class="dayh">Today · still clocked in</div><div class="kv"><div><span>${hm(r.live.since)} – now · ${esc(r.live.reg)}</span><b>${hrsFmt(mins(r.live.since,new Date()))}</b></div></div>`:''}</div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${r.approved||r.live?'':`<button class="btn green" onclick="approveWeek('${r.u.id}',${d.wi})">${A.check}Approve the week</button>`}</div></div></div>`};
-function approveWeek(uid,wi){const r=tsRows(weeks()[wi]).find(x=>x.u.id===uid);r.sh.forEach(s=>s.approved=true);save();UI.drawer=null;render();toast(`${r.u.name}'s week approved - ${hrsFmt(r.mins)}`)}
+function saveSub(id){const sh=S.shifts.find(x=>x.id===id),i=document.getElementById('sub-'+id),v=i.value===''?+(S.rates.subsistence||0):parseFloat(i.value);if(!(v>=0))return toast('Enter an amount');sh.subsistence=+v.toFixed(2);save();render();toast(`Travel subsistence ${eur(sh.subsistence)} added for ${sh.driver}`)}
+function approveWeek(uid,wi){const r=tsRows(weeks()[wi]).find(x=>x.u.id===uid);r.sh.forEach(s=>s.approved=true);save();UI.drawer=null;render();toast(`${r.u.name}'s week approved - ${hrsFmt(r.mins)}${r.subs?' · '+eur(r.subs)+' subsistence':''}`)}
 function approveAll(wi){const rows=tsRows(weeks()[wi]).filter(r=>!r.approved&&!r.live);rows.forEach(r=>r.sh.forEach(s=>s.approved=true));save();render();toast(`${rows.length} timesheet${rows.length>1?'s':''} approved`)}
 
 /* ---------------- boot ---------------- */

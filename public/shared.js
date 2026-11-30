@@ -132,14 +132,15 @@ function fakeSig(seed){let s=seed*9301%233;const r=()=>{s=(s*9301+49297)%233280;
  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70"><path d="${d}" stroke="#1d3fa3" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`)}
 
 /* ---------------- state ---------------- */
-const KEY='devlin-demo-v15';
+const KEY='devlin-demo-v17';
 let S;
 function seed(){
  const st={user:null,clock:{},shifts:[],checks:[],loads:[],nextNo:{...Object.fromEntries(Object.entries(LOAD_TYPES).map(([k,v])=>[k,v.start])),Work:WORK_START},customers:[...CUSTOMERS],quarries:[...QUARRIES],sites:[...SITES],facilities:[...FACILITIES],sigTemplates:{}};
  // shifts: last 6 working days for every driver
  USERS.forEach((u,ui)=>{let n=0;for(let d=1;n<6&&d<14;d++){const x=new Date();x.setDate(x.getDate()-d);if(x.getDay()===0||x.getDay()===6)continue;n++;
   const inH=6+(d+ui)%2,inM=[2,15,48,30,5,51][(d+ui)%6],outH=16+(d+ui)%3,outM=[12,40,5,55,20,33][(d*2+ui)%6];
-  st.shifts.push({id:uid(),driver:u.name,in:ago(d,inH,inM),out:ago(d,outH,outM),job:'Driver',reg:u.reg})}});
+  const night=(d+ui*3)%7===2; // the odd overnight away
+  st.shifts.push({id:uid(),driver:u.name,in:ago(d,inH,inM),out:ago(d,outH,outM),job:'Driver',reg:u.reg,km:120+((d*37+ui*53)%260),overnight:night,subsistence:null})}});
  const allOk={};CHECK_ITEMS.forEach(([,it])=>it.forEach(i=>allOk[i]={ok:true,rem:''}));
  const mkCk=(u,d,h,m,odo,rem,sd)=>({id:uid(),reg:u.reg,driver:u.name,date:ago(d,h,m),odo,remarks:rem,items:allOk,nil:!rem,photos:[],sig:fakeSig(sd)});
  st.checks=[mkCk(USERS[3],1,6,58,'318,442','',2),mkCk(USERS[1],1,6,21,'318,442','',3),mkCk(USERS[2],1,7,9,'204,117','Nearside wing mirror loose - tightened at yard',5),mkCk(USERS[3],2,7,4,'318,206','',7),mkCk(USERS[0],2,6,40,'402,881','',9)];
@@ -173,11 +174,11 @@ function seed(){
   {id:'t4',date:tday,driver:'Gerard',kind:'quarry',customer:CUSTOMERS[3],from:QUARRIES[3],to:SITES[1],cat:'Shale',mat:'Shale',weight:26.58,full:false},
   {id:'t5',date:tday,driver:'Kila',kind:'quarry',customer:CUSTOMERS[0],from:QUARRIES[0],to:SITES[0],cat:'Stone',mat:'6F2',weight:'',full:true},
  ];
- st.rates={material:{},vehicle:{Artic:9.5,'5 Axle':10.5,Grab:12,Rigid:11,Tractor:8}};
+ st.rates={material:{},vehicle:{Artic:9.5,'5 Axle':10.5,Grab:12,Rigid:11,Tractor:8},subsistence:40};
  MATERIALS.Stone.forEach((t,i)=>st.rates.material['Stone|'+t]=i<12?10:0); // tonne rates as supplied by the client
  const lastWk=new Date(weekStart());lastWk.setDate(lastWk.getDate()-7); // older weeks already invoiced, last week still to check
  st.loads.forEach(l=>{if(l.kind!=='work'&&l.status==='Tipped'&&D(l.date)<lastWk)l.rateStatus='Confirmed'});
- st.shifts.forEach(x=>{if(D(x.in)<lastWk)x.approved=true});
+ st.shifts.forEach(x=>{if(D(x.in)<lastWk){x.approved=true;if(x.overnight)x.subsistence=40}}); // the office has already added subsistence on older weeks
  const bad=st.checks.find(c=>c.driver==='Marie');bad.items={...allOk,'Lights, indicators & markers':{ok:false,x:true,rem:'Nearside marker light out'}};bad.nil=false;bad.defect={status:'Open'};
  // today: three drivers are out working through their scheduled jobs (templates); Kila hasn't started
  st.templates.push({id:'t6',date:tday,driver:'Marie',kind:'site',customer:CUSTOMERS[2],from:SITES[2],to:FACILITIES[0],cat:'Soil & Stone (Clay)',mat:'17 05 04',weight:'',full:true},

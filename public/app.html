@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Devlin Haulage</title>
-<link rel="stylesheet" href="paper.css?v=2">
+<link rel="stylesheet" href="paper.css?v=4">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -261,6 +261,8 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 .shift .mid{flex:1;min-width:0}
 .shift .mid b{font-size:14px}.shift .mid small{display:block;color:var(--mute);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shift .hrs{font-weight:800;font-size:15px}
+.seg2{display:flex;background:#eef0f3;border-radius:10px;padding:3px}.seg2 button{flex:1;height:40px;border-radius:8px;font-weight:600;color:#4b5563}.seg2 button.on{background:#111;color:#fff}
+.night{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;background:#e0e7ff;color:#3730a3;border-radius:6px;padding:2px 7px}
 .shift.live{border:1.5px solid #86efac}
 /* sheets */
 .overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;animation:fade .15s}
@@ -314,7 +316,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=4"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -374,7 +376,7 @@ SCREENS.clock=()=>{
  const u=me(),c=myClock(),ws=weekStart();
  const list=S.shifts.filter(s=>s.driver===u.name).sort((a,b)=>b.in.localeCompare(a.in)).slice(0,10);
  const run=c?mins(c.since,new Date()):0;
- const row=(s,live)=>{const d=D(s.in),m=live?run:mins(s.in,s.out);return `<div class="shift ${live?'live':''}"><div class="day"><small>${DAY[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="mid"><b>${hm(s.in)} – ${live?'now':hm(s.out)}</b><small>${esc(s.job)} · ${esc(s.reg)}</small></div><div class="hrs">${hrsFmt(m)}</div></div>`};
+ const row=(s,live)=>{const d=D(s.in),m=live?run:mins(s.in,s.out);return `<div class="shift ${live?'live':''}"><div class="day"><small>${DAY[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="mid"><b>${hm(s.in)} – ${live?'now':hm(s.out)}</b><small>${esc(s.job)} · ${esc(s.reg)}${s.km!=null?' · '+s.km+' km':''}</small>${s.overnight?`<span class="night">Overnight</span>`:''}</div><div class="hrs">${hrsFmt(m)}</div></div>`};
  return `${subHeader('Clock In / Out')}<div class="content">
  <div class="clockcard"><div class="st"><span class="dot ${c?'':'off'}"></span>${c?'Clocked in':'Not clocked in'}</div>
   <div class="big" id="runclock">${c?hrsFmt(run):nowStr()}</div>
@@ -387,7 +389,8 @@ SCREENS.clock=()=>{
 };
 function doClockIn(){const job=document.getElementById('ci-job').value,reg=document.getElementById('ci-reg').value;
  S.clock[S.user]={since:new Date().toISOString(),job,reg};save();closeSheet();toast('Clocked in at '+nowStr())}
-function doClockOut(){const c=myClock();S.shifts.push({id:uid(),driver:me().name,in:c.since,out:new Date().toISOString(),job:c.job,reg:c.reg});delete S.clock[S.user];save();closeSheet();toast('Clocked out · '+hrsFmt(mins(c.since,new Date())))}
+function doClockOut(){const c=myClock(),co=UI.co,km=parseFloat(co.km);if(!(km>=0)||co.km==='')return toast('Enter the distance travelled');
+ S.shifts.push({id:uid(),driver:me().name,in:c.since,out:new Date().toISOString(),job:c.job,reg:c.reg,km,overnight:co.night,subsistence:null});UI.co=null;delete S.clock[S.user];save();closeSheet();toast('Clocked out · '+hrsFmt(mins(c.since,new Date())))}
 function doSwitch(){const c=myClock(),job=document.getElementById('sw-job').value,reg=document.getElementById('sw-reg').value;
  const now=new Date().toISOString();if(mins(c.since,now)>0)S.shifts.push({id:uid(),driver:me().name,in:c.since,out:now,job:c.job,reg:c.reg});
  S.clock[S.user]={since:now,job,reg};save();closeSheet();toast('Timesheet updated')}
@@ -596,8 +599,11 @@ SHEETS.clockin=()=>`<div class="sheet"><h2>Clock In</h2><div class="sub">${DAY[n
  <div class="f-lbl">Vehicle</div><select class="f-in dark" id="ci-reg">${vehOpts(me().reg)}</select>
  <div class="gps">${I.pin}Location captured · Knockfadda yard, Roundwood</div>
  <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri green" onclick="doClockIn()">Clock In</button></div></div>`;
-SHEETS.clockout=()=>{const c=myClock();return `<div class="sheet"><h2>Clock Out</h2><div class="sub">Are you sure you want to clock out?</div>
+SHEETS.clockout=()=>{const c=myClock();if(!UI.co)UI.co={km:'',night:false};return `<div class="sheet"><h2>Clock Out</h2><div class="sub">Are you sure you want to clock out?</div>
  <div class="info"><span>Job</span><span>${esc(c.job)}</span><span>Vehicle</span><span>${esc(c.reg)}</span><span>Clocked in</span><span>${hm(c.since)}</span><span>Duration</span><span>${hrsFmt(mins(c.since,new Date()))}</span><span>Loads today</span><span>${myLoadsToday().length}</span></div>
+ <div class="f-lbl">Distance travelled (km) *</div><input class="f-in" id="co-km" inputmode="numeric" placeholder="e.g. 240" value="${esc(UI.co?.km||'')}" oninput="UI.co.km=this.value">
+ <div class="f-lbl">Overnight shift?</div>
+ <div class="seg2">${['No','Yes'].map(v=>`<button class="${(UI.co.night?'Yes':'No')===v?'on':''}" onclick="UI.co.night=${v==='Yes'};render()">${v}</button>`).join('')}</div>
  <div class="gps">${I.pin}Location captured on clock out</div>
  <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" style="background:#dc2626" onclick="doClockOut()">Clock Out</button></div></div>`};
 SHEETS.switch=()=>{const c=myClock();return `<div class="sheet"><h2>Update Timesheet</h2><div class="sub">Switch what you're working on - your hours are split at ${nowStr()}</div>
@@ -636,13 +642,14 @@ function saveSig(t){if(!SIG.drawn)return toast('Please sign first');const url=do
  if(t==='ck')CK.sig=url;closeSheet()}
 
 /* ---------------- PDF viewer ---------------- */
+const sum2=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 function timesheetPaper(){const u=me(),ws=weekStart(),c=myClock();
  const list=S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws).sort((a,b)=>a.in.localeCompare(b.in));
  if(c)list.push({in:c.since,out:new Date().toISOString(),job:c.job+' (open)',reg:c.reg});
  return `<div class="paper">${head('Weekly Timesheet','Week from '+fmtShort(ws.toISOString()))}
  ${row('Employee',esc(u.name)+' · '+esc(u.emp))}
- <table class="ptable"><tr><th>Day</th><th>In</th><th>Out</th><th>Job</th><th>Vehicle</th><th>Hours</th></tr>${list.map(s=>`<tr><td>${DAY[D(s.in).getDay()]} ${fmtDMY(s.in)}</td><td>${hm(s.in)}</td><td>${hm(s.out)}</td><td>${esc(s.job)}</td><td>${esc(s.reg)}</td><td>${hrsFmt(mins(s.in,s.out))}</td></tr>`).join('')||'<tr><td colspan="6">No shifts this week yet</td></tr>'}
- <tr><td colspan="5" style="text-align:right;font-weight:700">Total</td><td style="font-weight:700">${hrsFmt(weekMins())}</td></tr></table>
+ <table class="ptable"><tr><th>Day</th><th>In</th><th>Out</th><th>Vehicle</th><th>Distance</th><th>Overnight</th><th>Subsistence</th><th>Hours</th></tr>${list.map(s=>`<tr><td>${DAY[D(s.in).getDay()]} ${fmtDMY(s.in)}</td><td>${hm(s.in)}</td><td>${hm(s.out)}</td><td>${esc(s.reg)}</td><td>${s.km!=null?s.km+' km':''}</td><td>${s.overnight?'Yes':'No'}</td><td>${s.subsistence?eur(s.subsistence):''}</td><td>${hrsFmt(mins(s.in,s.out))}</td></tr>`).join('')||'<tr><td colspan="8">No shifts this week yet</td></tr>'}
+ <tr><td colspan="4" style="text-align:right;font-weight:700">Total</td><td style="font-weight:700">${sum2(list,s=>s.km)} km</td><td style="font-weight:700">${list.filter(s=>s.overnight).length}</td><td style="font-weight:700">${eur(sum2(list,s=>s.subsistence))}</td><td style="font-weight:700">${hrsFmt(weekMins())}</td></tr></table>
  ${row('Employee Signature','')}</div>`}
 function pdfViewer(){const p=UI.pdf;let title='',body='';
  if(p.type==='load'){const l=p.draft?LD:S.loads.find(x=>x.id===p.id);title=`Docket ${docketNo(l)}${p.draft?' (preview)':''}`;body=loadPaper(l)}
