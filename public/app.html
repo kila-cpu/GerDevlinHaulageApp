@@ -316,7 +316,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=4"></script>
+<script src="shared.js?v=5"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -345,13 +345,13 @@ const SCREENS={};
 SCREENS.login=()=>`${statusBar(true)}<div class="login">
  <div class="logo-circle"><img src="logo.jpg" alt="Devlin Haulage"></div>
  <div class="login-panel">
-  <select id="lu"><option value="">SELECT USER</option>${USERS.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+  <select id="lu"><option value="">SELECT USER</option>${USERS.filter(u=>u.status!=='Inactive').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
   <input id="lp" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" onkeydown="if(event.key==='Enter')doLogin()">
  </div>
  <button class="btn-brand" onclick="doLogin()">Login</button>
- <div class="login-hint">Demo: any user, PIN 1111</div></div>`;
+ <div class="login-hint">Demo: any user, PIN 1111 or their own PIN</div></div>`;
 function doLogin(){const u=document.getElementById('lu').value,p=document.getElementById('lp').value;
- if(!u)return toast('Select a user');if(p!=='1111')return toast('Incorrect PIN');S.user=u;save();tab('home')}
+ if(!u)return toast('Select a user');if(p!=='1111'&&p!==(USERS.find(x=>x.id===u)||{}).pin)return toast('Incorrect PIN');S.user=u;save();tab('home')}
 
 SCREENS.home=()=>{
  const u=me(),h=new Date().getHours(),greet=h<12?'Good Morning':h<18?'Good Afternoon':'Good Evening';

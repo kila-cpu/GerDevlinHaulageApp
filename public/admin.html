@@ -113,6 +113,24 @@ button.tile:hover{border-color:#9ca3af}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .chip.on{background:var(--brand);border-color:var(--brand);color:var(--chrome)}
+/* drivers: employees table */
+.emp .tbl th{background:var(--side);color:#fff;font-size:12px;letter-spacing:.02em;text-transform:none;padding:12px 10px;border-bottom:0}
+.emp .tbl th.sortable{cursor:pointer;user-select:none}
+.emp .tbl td{padding:10px;font-size:13px}
+.emp .tbl tbody tr:nth-child(odd) td{background:#f6f6f7}
+.sarr{display:inline-flex;flex-direction:column;gap:2px;margin-left:6px;vertical-align:middle;opacity:.5}
+.sarr i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.sarr i:first-child{border-bottom:4px solid #fff}.sarr i:last-child{border-top:4px solid #fff}
+.sarr.up,.sarr.dn{opacity:1}.sarr.up i:last-child,.sarr.dn i:first-child{opacity:.25}
+.spill{border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.spill.on{background:var(--green)}.spill.off{background:#9ca3af}.spill.docs{background:var(--side);color:var(--chrome)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;font-size:13px;color:var(--ink-2)}
+.pager div{display:flex;gap:6px}
+.pg{border:1px solid #d1d5db;background:#fff;border-radius:6px;padding:7px 12px;font-size:12.5px;color:var(--ink-2)}
+.pg.num{color:var(--blue)}.pg.on{background:var(--side);border-color:var(--side);color:#fff}.pg:disabled{opacity:.45;cursor:default}
+.emp-ph .acts{display:flex;gap:8px;flex-wrap:wrap}
+.emp .actbtns{flex-direction:row;gap:4px}.emp .abtn{padding:5px 7px}
+.emp .tbl th{white-space:nowrap}
 /* address lists */
 .addr .addr-h{background:var(--side);color:#fff;font-weight:700;font-size:14px;padding:13px 16px}
 .addr .tbl td{border-bottom:0;padding:6px 16px}
@@ -231,7 +249,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=4"></script>
+<script src="shared.js?v=5"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -529,14 +547,51 @@ MODALS.check=m=>{const c=S.checks.find(x=>x.id===m.id);return `<div class="overl
  <div class="m-body"><div class="certwrap">${checkPaper(c)}</div></div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${c.defect&&c.defect.status==='Open'?`<button class="btn" onclick="fixDefect('${c.id}')">${A.check}Mark Fixed</button>`:''}<button class="btn green" onclick="toast('Checklist downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
 
-/* ---------------- drivers ---------------- */
-PAGES.drivers=()=>{const ws=weekStart();
- return ph('Drivers','Everyone who signs in to the driver app')+
- `<div class="card"><table class="tbl stack"><thead><tr><th>Name</th><th>Employee No.</th><th>Role</th><th>Phone</th><th>Usual Vehicle</th><th>Today</th><th class="num">Hours This Week</th><th class="num">Loads This Week</th><th>Last Vehicle Check</th><th>Actions</th></tr></thead><tbody>
- ${USERS.map(u=>{const c=S.clock[u.id],m=sum(S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws),s=>mins(s.in,s.out))+(c?mins(c.since,new Date()):0),ck=S.checks.filter(x=>x.driver===u.name).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  return `<tr><td data-l="Name"><b>${esc(u.name)}</b></td><td data-l="Emp No.">${u.emp}</td><td data-l="Role">${esc(u.role)}</td><td data-l="Phone">${u.phone}</td><td data-l="Vehicle">${u.reg}<span class="cell-sub"><span class="vt">${truckType(u.reg)}</span></span></td><td data-l="Today">${c?`<span class="pill green"><span class="dot"></span>Clocked in ${hm(c.since)}</span>`:'<span class="pill">Not clocked in</span>'}</td><td data-l="Hours" class="num">${hrsFmt(m)}</td><td data-l="Loads" class="num">${S.loads.filter(l=>l.driver===u.name&&l.status!=='Draft'&&D(l.date)>=ws).length}</td><td data-l="Last check">${ck?fmtD(ck.date):'—'}</td><td data-l=""><button class="abtn" onclick="UI.tw=0;nav('timesheets');openTs('${u.id}',0)">${A.clock}View Timesheet</button></td></tr>`}).join('')}
- </tbody></table><div class="listfoot">Showing ${USERS.length} drivers · PIN for the demo is 1111</div></div>`;
+/* ---------------- drivers (employees table) ---------------- */
+const EMP_DOCS=['Driving Licence','Driver CPC Card','Digital Tachograph Card','Safe Pass','Medical Certificate'];
+function empDocs(u){S.empDocs=S.empDocs||{};if(!S.empDocs[u.id]){const n=u.num||0;S.empDocs[u.id]=EMP_DOCS.slice(0,3+(n%3)).map((t,i)=>{const d=new Date();d.setMonth(d.getMonth()+((n*7+i*11)%40)-2);return {id:uid(),title:t,file:t.replace(/ /g,'-').toLowerCase()+'.pdf',expiry:d.toISOString(),added:new Date(Date.now()-864e5*(30+i*40)).toISOString()}})}return S.empDocs[u.id]}
+const EMP_COLS=[['num','Id'],['full','Name'],['email','Email'],['job','Job Type'],['access','User Role'],['pin','Pin'],['status','Status']];
+function empSort(k){const e=UI.emp;e.dir=e.sort===k?-e.dir:1;e.sort=k;render()}
+PAGES.drivers=()=>{const e=UI.emp||(UI.emp={sort:'num',dir:-1,page:0,size:10,q:''});
+ const list=USERS.filter(u=>{const q=e.q.toLowerCase();return !q||[u.num,u.full||u.name,u.email,u.job,u.access,u.pin,u.status].join(' ').toLowerCase().includes(q)})
+  .sort((x,y)=>{const a=x[e.sort]??'',b=y[e.sort]??'';return (typeof a==='number'?a-b:String(a).localeCompare(String(b)))*e.dir});
+ const pages=Math.max(1,Math.ceil(list.length/e.size));if(e.page>=pages)e.page=pages-1;
+ const shown=list.slice(e.page*e.size,(e.page+1)*e.size),from=list.length?e.page*e.size+1:0,to=e.page*e.size+shown.length;
+ const arrow=k=>`<span class="sarr ${e.sort===k?(e.dir>0?'up':'dn'):''}"><i></i><i></i></span>`;
+ return `<div class="ph emp-ph"><div><h2>Drivers</h2></div><div class="acts"><button class="btn grey" onclick="nav('dashboard')">${A.back}Back</button><input class="ctl wide" placeholder="Search..." value="${esc(e.q)}" oninput="UI.emp.q=this.value;UI.emp.page=0;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('.emp-ph input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><button class="btn grey" onclick="toast('Drivers exported to CSV')">${A.down}CSV</button><button class="btn" onclick="openModal('emp',{})">${A.plus}Add Driver</button></div></div>
+ <div class="card emp"><table class="tbl stack"><thead><tr>${EMP_COLS.map(([k,l])=>`<th class="sortable" onclick="empSort('${k}')">${l}${arrow(k)}</th>`).join('')}<th>Documents</th><th>Actions</th></tr></thead><tbody>
+ ${shown.map(u=>`<tr><td data-l="Id">${u.num}</td><td data-l="Name">${esc(u.full||u.name)}</td><td data-l="Email">${esc(u.email||'')}</td><td data-l="Job Type">${esc(u.job||'Driver')}</td><td data-l="User Role">${esc(u.access||'GeneralAccess')}</td><td data-l="Pin">${esc(u.pin||'')}</td><td data-l="Status"><button class="spill ${u.status==='Inactive'?'off':'on'}" onclick="togEmp('${u.id}')">${u.status||'Active'}</button></td><td data-l="Documents"><button class="spill docs" onclick="openModal('empDocs',{id:'${u.id}'})">Documents</button></td><td data-l=""><div class="actbtns"><button class="abtn" onclick="openEmp('${u.id}')">${A.eye}View</button><button class="abtn dark" onclick="openModal('emp',{id:'${u.id}'})">${A.edit}Edit</button><button class="abtn del" onclick="confirmDel('${jsq(u.full||u.name)}',&quot;delEmp('${u.id}')&quot;)">${A.trash}Delete</button></div></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No drivers match the search.</td></tr>'}
+ </tbody></table><div class="pager"><span>Showing ${from} to ${to} of ${list.length} entries</span><div><button class="pg" ${e.page?'':'disabled'} onclick="UI.emp.page--;render()">Previous</button>${Array.from({length:pages},(_,i)=>`<button class="pg num ${i===e.page?'on':''}" onclick="UI.emp.page=${i};render()">${i+1}</button>`).join('')}<button class="pg" ${e.page<pages-1?'':'disabled'} onclick="UI.emp.page++;render()">Next</button></div></div></div>`;
 };
+function staffSet(id,patch){S.staff=S.staff||{};const x=(S.extraUsers||[]).find(u=>u.id===id);if(x)Object.assign(x,patch);else S.staff[id]={...(S.staff[id]||{}),...patch};save();applyShared()}
+function togEmp(id){const u=USERS.find(x=>x.id===id),st=u.status==='Inactive'?'Active':'Inactive';staffSet(id,{status:st});render();toast(`${u.full||u.name} is now ${st}${st==='Inactive'?' - removed from the app sign in':''}`)}
+function delEmp(id){S.removedUsers=(S.removedUsers||[]).concat(id);delete S.clock[id];if(S.user===id)S.user=null}
+function openEmp(id){UI.drawer={type:'emp',id};renderLayer()}
+DRAWERS.emp=d=>{const u=USERS.find(x=>x.id===d.id),ws=weekStart(),c=S.clock[u.id],m=sum(S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws),s=>mins(s.in,s.out))+(c?mins(c.since,new Date()):0),ck=S.checks.filter(x=>x.driver===u.name).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>${esc(u.full||u.name)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="pane-body">
+ <div class="kv"><div><span>Id</span><b>${u.num}</b></div><div><span>Email</span><b>${esc(u.email||'')}</b></div><div><span>Phone</span><b>${esc(u.phone||'—')}</b></div><div><span>Job Type</span><b>${esc(u.job||'Driver')}</b></div><div><span>User Role</span><b>${esc(u.access)}</b></div><div><span>Pin</span><b>${esc(u.pin)}</b></div><div><span>Status</span><b>${u.status||'Active'}</b></div><div><span>Start Date</span><b>${esc(u.start||'—')}</b></div></div>
+ <div class="kv"><div><span>Usual Vehicle</span><b>${esc(u.reg||'—')}</b></div><div><span>Today</span><b>${c?'Clocked in '+hm(c.since):'Not clocked in'}</b></div><div><span>Hours This Week</span><b>${hrsFmt(m)}</b></div><div><span>Loads This Week</span><b>${S.loads.filter(l=>l.driver===u.name&&l.status!=='Draft'&&D(l.date)>=ws).length}</b></div><div><span>Last Vehicle Check</span><b>${ck?fmtD(ck.date):'—'}</b></div></div>
+ </div><div class="m-foot"><button class="btn grey" onclick="closeModal();openModal('empDocs',{id:'${u.id}'})">${A.report}Documents</button><button class="btn" onclick="closeModal();UI.tw=0;nav('timesheets');openTs('${u.id}',0)">${A.clock}View Timesheet</button></div></div></div>`};
+MODALS.emp=m=>{const u=m.id?USERS.find(x=>x.id===m.id):{full:'',email:'',phone:'',job:'Driver',access:'GeneralAccess',pin:'',status:'Active',reg:''};
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>${m.id?'Edit Driver':'Add Driver'}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="frow">${fld('e-full','Name',u.full||u.name)}${fld('e-email','Email',u.email,'type="email"')}</div>
+ <div class="frow">${fld('e-phone','Phone',u.phone)}<div class="field"><label>Job Type</label><select class="ctl" id="e-job"><option>Driver</option></select></div></div>
+ <div class="frow"><div class="field"><label>User Role</label><select class="ctl" id="e-access">${['GeneralAccess','FullAccess'].map(r=>`<option ${r===u.access?'selected':''}>${r}</option>`).join('')}</select></div>${fld('e-pin','Pin',u.pin,'maxlength="4" inputmode="numeric"')}</div>
+ <div class="frow"><div class="field"><label>Usual Vehicle</label><select class="ctl" id="e-reg"><option value="">None</option>${TRUCKS.map(t=>`<option ${t.reg===u.reg?'selected':''}>${t.reg}</option>`).join('')}</select></div><div class="field"><label>Status</label><select class="ctl" id="e-status">${['Active','Inactive'].map(r=>`<option ${r===u.status?'selected':''}>${r}</option>`).join('')}</select></div></div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveEmp('${m.id||''}')">${A.check}Save Driver</button></div></div></div>`};
+function saveEmp(id){const full=gv('e-full'),pin=gv('e-pin');if(!full)return toast('Enter a name');if(!/^\d{4}$/.test(pin))return toast('Pin must be 4 digits');
+ if(USERS.some(u=>u.id!==id&&u.pin===pin))return toast('That pin is already used');
+ const f={full,email:gv('e-email'),phone:gv('e-phone'),job:gv('e-job'),access:gv('e-access'),pin,reg:gv('e-reg'),status:gv('e-status')};
+ if(id)staffSet(id,f);else{const name=full.split(' ')[0],num=Math.max(...BASE_USERS.concat(S.extraUsers||[]).map(u=>u.num||0))+1;S.extraUsers=(S.extraUsers||[]).concat({id:'u'+uid(),num,name,init:name[0].toUpperCase(),emp:'GDH-'+String(num).padStart(3,'0'),role:'HGV Driver',start:fmtD(new Date().toISOString()),...f});save();applyShared()}
+ closeModal();render();toast(`${full} saved${id?'':' - can now sign in to the driver app'}`)}
+MODALS.empDocs=m=>{const u=USERS.find(x=>x.id===m.id),docs=empDocs(u),now=new Date(),soon=new Date(Date.now()+864e5*60);
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:680px"><div class="m-head"><h3>Documents · ${esc(u.full||u.name)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body" style="padding:0"><table class="tbl"><thead><tr><th>Document</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${docs.map(dc=>{const ex=D(dc.expiry),st=ex<now?'<span class="pill red">Expired</span>':ex<soon?'<span class="pill amber">Expiring soon</span>':'<span class="pill green">Valid</span>';return `<tr><td><b>${esc(dc.title)}</b><span class="cell-sub">${esc(dc.file)}</span></td><td>${fmtD(dc.expiry)}</td><td>${st}</td><td><div class="actbtns" style="flex-direction:row"><button class="abtn" onclick="toast('Opening ${jsq(dc.file)}')">${A.eye}View</button><button class="abtn del" onclick="S.empDocs['${u.id}']=S.empDocs['${u.id}'].filter(x=>x.id!=='${dc.id}');save();renderLayer();toast('Document deleted')">${A.trash}Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="4" class="empty">No documents uploaded.</td></tr>'}
+ </tbody></table>
+ <div class="frow" style="padding:14px 16px;border-top:1px solid var(--line);align-items:flex-end"><div class="field"><label>Document</label><select class="ctl" id="d-title">${EMP_DOCS.map(t=>`<option>${t}</option>`).join('')}<option>Other</option></select></div><div class="field"><label>Expiry Date</label><input type="date" class="ctl" id="d-exp"></div><div class="field" style="flex:none"><button class="btn" onclick="addEmpDoc('${u.id}')">${A.down}Upload Document</button></div></div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button></div></div></div>`};
+function addEmpDoc(id){const t=gv('d-title'),e=gv('d-exp');if(!e)return toast('Enter the expiry date');const u=USERS.find(x=>x.id===id);empDocs(u).unshift({id:uid(),title:t,file:t.replace(/ /g,'-').toLowerCase()+'.pdf',expiry:new Date(e+'T12:00').toISOString(),added:new Date().toISOString()});save();renderLayer();toast(`${t} uploaded for ${u.full||u.name}`)}
 
 /* ---------------- timesheets ---------------- */
 PAGES.timesheets=()=>{const wk=weeks(),wi=UI.tw??1,ws=wk[wi],f=UI.tf||'All';

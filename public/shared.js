@@ -48,11 +48,12 @@ const icSm=(ic,s=14)=>ic.replace('<svg',`<svg width="${s}" height="${s}"`);
 /* ---------------- reference data ---------------- */
 const COMPANY={name:'Ger Devlin Haulage & Plant Hire Ltd',addr:'Knockfadda, Roundwood, Co. Wicklow.',mobile:'087 051 7983 / 086 270 1843',permit:'NWCPO - 21 - 12579'};
 const USERS=[
- {id:'u1',name:'Gerard',init:'G',emp:'GDH-001',phone:'087 051 7983',role:'Owner / Driver',reg:'201-WW-1187',start:'01 Mar 2004'},
- {id:'u2',name:'Sean',init:'S',emp:'GDH-014',phone:'086 455 2190',role:'HGV Driver (Class C+E)',reg:'191-WW-4127',start:'12 Apr 2017'},
- {id:'u3',name:'Marie',init:'M',emp:'GDH-022',phone:'085 310 7764',role:'HGV Driver (Class C)',reg:'221-WW-8840',start:'03 Sep 2020'},
- {id:'u4',name:'Kila',init:'K',emp:'GDH-000',phone:'087 000 0000',role:'HGV Driver (Class C+E)',reg:'191-WW-4127',start:'01 Jan 2022'},
+ {id:'u1',num:101,name:'Gerard',full:'Gerard Devlin',init:'G',emp:'GDH-001',email:'gerard@devlinhaulage.ie',pin:'4821',access:'FullAccess',job:'Driver',status:'Active',phone:'087 051 7983',role:'Owner / Driver',reg:'201-WW-1187',start:'01 Mar 2004'},
+ {id:'u2',num:102,name:'Sean',full:'Sean Devlin',init:'S',emp:'GDH-014',email:'sean@devlinhaulage.ie',pin:'1355',access:'GeneralAccess',job:'Driver',status:'Active',phone:'086 455 2190',role:'HGV Driver (Class C+E)',reg:'191-WW-4127',start:'12 Apr 2017'},
+ {id:'u3',num:103,name:'Marie',full:'Marie Devlin',init:'M',emp:'GDH-022',email:'marie@devlinhaulage.ie',pin:'0845',access:'GeneralAccess',job:'Driver',status:'Active',phone:'085 310 7764',role:'HGV Driver (Class C)',reg:'221-WW-8840',start:'03 Sep 2020'},
+ {id:'u4',num:104,name:'Kila',full:'Kila Dunne',init:'K',emp:'GDH-000',email:'kila@devlinhaulage.ie',pin:'1114',access:'FullAccess',job:'Driver',status:'Active',phone:'087 000 0000',role:'HGV Driver (Class C+E)',reg:'191-WW-4127',start:'01 Jan 2022'},
 ];
+const BASE_USERS=JSON.parse(JSON.stringify(USERS));
 const TRUCKS=[
  {reg:'201-WW-1187',type:'Artic',desc:'Scania R500 · tipper trailer'},
  {reg:'191-WW-4127',type:'Artic',desc:'DAF XF 480 · tipper trailer'},
@@ -197,6 +198,8 @@ const todaysLoads=()=>S.loads.filter(l=>sameDay(l.date,new Date()));
 function loadState(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)S=seed();applyShared()}
 // office-editable lists feed back into the reference data the app uses
 function applyShared(){(S.extraTrucks||[]).forEach(t=>{if(!TRUCKS.some(x=>x.reg===t.reg))TRUCKS.push(t)});
+ // employees edited / added / deleted in the office
+ USERS.length=0;BASE_USERS.concat(S.extraUsers||[]).forEach(b=>{if((S.removedUsers||[]).includes(b.id))return;USERS.push({...b,...((S.staff||{})[b.id]||{})})});
  if(S.materials){Object.keys(MATERIALS).forEach(k=>delete MATERIALS[k]);Object.assign(MATERIALS,JSON.parse(JSON.stringify(S.materials)))}
 }
 const facLabel=f=>f.permit&&!/^n\/?a$/i.test(f.permit)?`${f.name} · ${f.permit}`:f.name;
