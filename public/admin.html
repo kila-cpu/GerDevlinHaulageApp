@@ -129,6 +129,13 @@ button.tile:hover{border-color:#9ca3af}
 .pg{border:1px solid #d1d5db;background:#fff;border-radius:6px;padding:7px 12px;font-size:12.5px;color:var(--ink-2)}
 .pg.num{color:var(--blue)}.pg.on{background:var(--side);border-color:var(--side);color:#fff}.pg:disabled{opacity:.45;cursor:default}
 .emp-ph .acts{display:flex;gap:8px;flex-wrap:wrap}
+.emp .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;padding:16px;border-bottom:1px solid var(--line)}
+.emp .filters .ff{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px}.emp .filters .ff label{font-size:12.5px;font-weight:700}
+.emp.sht .tbl th{white-space:normal;padding:11px 7px;font-size:11.5px}.sht .tbl td{padding:9px 7px;font-size:12.5px}.sht .nw{white-space:nowrap}.emp.sht .actbtns{flex-direction:column}
+.emp .filters .ff label{text-transform:none;letter-spacing:0;color:var(--ink)}
+.emp .filters .ffb{flex:none;flex-direction:row;gap:8px}
+.tlink{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;cursor:pointer;text-align:left}.tlink svg{width:14px;height:14px;color:var(--ink-3)}
+.pg.gap{border:0;background:none}
 .emp .actbtns{flex-direction:row;gap:4px}.emp .abtn{padding:5px 7px}
 .emp .tbl th{white-space:nowrap}
 /* address lists */
@@ -300,9 +307,9 @@ const NAV=[
  {id:'dashboard',label:'Dashboard',ico:'dash'},
  {group:'Load Management',ico:'load',items:[{id:'loads',label:'Loads'},{id:'summary',label:'Summary Report',badge:()=>toConfirm().length,warn:false},{id:'sources',label:'Source Address'},{id:'destinations',label:'Destination Address'},{id:'templates',label:'Templates'},{id:'categories',label:'Category Types'},{id:'rates',label:'Rates'}]},
  {group:'Truck Management',ico:'truck',items:[{id:'registrations',label:'Registrations'},{id:'checks',label:'Vehicle Checks',badge:()=>openDefects().length,warn:true}]},
- {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'timesheets',label:'Timesheets',badge:()=>pendingTs()}]},
+ {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'shifts',label:'Timesheets'},{id:'timesheets',label:'Weekly Timesheet Summary',badge:()=>pendingTs()}]},
 ];
-const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',timesheets:'Timesheets'};
+const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',timesheets:'Weekly Timesheet Summary'};
 const OPEN=new Set(); // every group starts collapsed
 function renderSide(){
  const b=(it)=>{const n=it.badge?it.badge():0;return n?`<span class="badge ${it.warn?'warn':''}">${n}</span>`:''};
@@ -332,7 +339,7 @@ PAGES.dashboard=()=>{
  const chase=[];
  if(toConfirm().length)chase.push(['amber',`${toConfirm().length} load rates to confirm`,'Suggested rates waiting in the Summary Report',"nav('summary')",'Summary Report']);
  openDefects().forEach(c=>chase.push(['red',`Defect on ${c.reg}`,`${Object.entries(c.items).filter(([,v])=>v.x).map(([k,v])=>k+(v.rem?' - '+v.rem:'')).join('; ')} · ${c.driver}`,`openModal('check',{id:'${c.id}'})`,fmtD(c.date)]));
- if(pendingTs())chase.push(['amber',`${pendingTs()} timesheet${pendingTs()>1?'s':''} waiting on the office`,'Previous weeks not yet approved',"nav('timesheets')",'Timesheets']);
+ if(pendingTs())chase.push(['amber',`${pendingTs()} timesheet${pendingTs()>1?'s':''} waiting on the office`,'Previous weeks not yet approved',"nav('timesheets')",'Weekly Timesheet Summary']);
  S.loads.filter(l=>l.status==='Draft'&&!sameDay(l.date,new Date())).forEach(l=>chase.push(['amber',`Draft docket ${docketNo(l)}`,`${l.driver} · ${l.customer||'No customer yet'} · not submitted`,`openModal('docket',{id:'${l.id}'})`,fmtD(l.date)]));
  const recent=[...loadsDone()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
  return ph('Dashboard',`${DAY[new Date().getDay()]} ${fmtShort(new Date().toISOString())}`)+
@@ -593,11 +600,57 @@ MODALS.empDocs=m=>{const u=USERS.find(x=>x.id===m.id),docs=empDocs(u),now=new Da
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button></div></div></div>`};
 function addEmpDoc(id){const t=gv('d-title'),e=gv('d-exp');if(!e)return toast('Enter the expiry date');const u=USERS.find(x=>x.id===id);empDocs(u).unshift({id:uid(),title:t,file:t.replace(/ /g,'-').toLowerCase()+'.pdf',expiry:new Date(e+'T12:00').toISOString(),added:new Date().toISOString()});save();renderLayer();toast(`${t} uploaded for ${u.full||u.name}`)}
 
-/* ---------------- timesheets ---------------- */
+/* ---------------- timesheets (one row per shift) ---------------- */
+const TOWNS=['Roundwood','Ashford','Wicklow','Bray','Rathdrum','Blessington','Arklow','Greystones'];
+const hsh=t=>[...String(t)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const shLoc=(x,k)=>x[k]||(k==='inLoc'?(hsh(x.id)%3?'Roundwood':TOWNS[hsh(x.id)%TOWNS.length]):TOWNS[hsh(x.id+'o')%TOWNS.length]);
+const shSite=x=>{if(x.site!==undefined)return x.site;const l=S.loads.filter(l=>l.driver===x.driver&&l.kind!=='work'&&D(l.date)>=D(x.in)&&(!x.out||D(l.date)<=D(x.out))).sort((a,b)=>a.date.localeCompare(b.date))[0];return l?shortPlace(l.from):'Knockfadda Yard'};
+const shBreak=x=>x.brk??30;
+const dmy=iso=>{const d=D(iso);return `${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()}`};
+const hms=iso=>hm(iso)+':00';
+const longDur=m=>{const h=Math.floor(m/60),n=m%60;return [h?`${h} hour${h>1?'s':''}`:'',n||!h?`${n} minute${n===1?'':'s'}`:''].filter(Boolean).join(' ')};
+function shiftRows(){const live=USERS.filter(u=>S.clock[u.id]).map(u=>({id:'live-'+u.id,live:true,driver:u.name,in:S.clock[u.id].since,out:null,reg:S.clock[u.id].reg}));
+ return S.shifts.concat(live).map(x=>{const u=USERS.find(v=>v.name===x.driver);return {...x,emp:u?(u.full||u.name):x.driver,site:shSite(x),inLoc:shLoc(x,'inLoc'),outLoc:x.live?'':shLoc(x,'outLoc'),brk:shBreak(x),total:mins(x.in,x.out||new Date())}})}
+const SH_COLS=[['in','Date'],['emp','Employee'],['site','Site'],['start','Start Time'],['end','End Time'],['brk','Breaks'],['total','Total Hours'],['km','Distance'],['overnight','Overnight'],['inLoc','Clock In Location'],['outLoc','Clock Out Location']];
+function shSort(k){const e=UI.sh;e.dir=e.sort===k?-e.dir:1;e.sort=k;render()}
+PAGES.shifts=()=>{const e=UI.sh||(UI.sh={sort:'in',dir:-1,page:0,size:15,from:'',to:'',emp:'',site:'',f:{}});const f=e.f;
+ const all=shiftRows(),sites=[...new Set(all.map(r=>r.site))].sort();
+ let list=all.filter(r=>(!f.from||isoDay(r.in)>=f.from)&&(!f.to||isoDay(r.in)<=f.to)&&(!f.emp||r.driver===f.emp)&&(!f.site||r.site===f.site));
+ const key=r=>e.sort==='start'?hm(r.in):e.sort==='end'?(r.out?hm(r.out):''):e.sort==='overnight'?(r.overnight?1:0):r[e.sort]??'';
+ list.sort((x,y)=>{const a=key(x),b=key(y);return (typeof a==='number'?a-b:String(a).localeCompare(String(b)))*e.dir});
+ const pages=Math.max(1,Math.ceil(list.length/e.size));if(e.page>=pages)e.page=pages-1;
+ const shown=list.slice(e.page*e.size,(e.page+1)*e.size),from=list.length?e.page*e.size+1:0,to=e.page*e.size+shown.length;
+ const arrow=k=>`<span class="sarr ${e.sort===k?(e.dir>0?'up':'dn'):''}"><i></i><i></i></span>`;
+ const pgs=Array.from({length:pages},(_,i)=>i).filter(i=>pages<=7||i<5||i===pages-1||Math.abs(i-e.page)<1);
+ return `<div class="ph emp-ph"><div><h2>Timesheets</h2></div><div class="acts"><button class="btn grey" onclick="nav('dashboard')">${A.back}Back</button><button class="btn grey" onclick="nav('timesheets')">${A.report}Timesheet Summary</button><button class="btn grey" onclick="toast('Timesheets exported to CSV')">${A.down}CSV</button><button class="btn" onclick="openModal('shift',{})">${A.plus}Add</button></div></div>
+ <div class="card emp sht"><div class="filters"><div class="ff"><label>From:</label><input type="date" class="ctl" id="sf-from" value="${e.from}"></div><div class="ff"><label>To:</label><input type="date" class="ctl" id="sf-to" value="${e.to}"></div>
+ <div class="ff"><label>Employee:</label><select class="ctl" id="sf-emp"><option value="">Select Employee</option>${USERS.map(u=>`<option value="${esc(u.name)}" ${u.name===e.emp?'selected':''}>${esc(u.full||u.name)}</option>`).join('')}</select></div>
+ <div class="ff"><label>Site:</label><select class="ctl" id="sf-site"><option value="">Select Site</option>${sites.map(v=>`<option ${v===e.site?'selected':''}>${esc(v)}</option>`).join('')}</select></div>
+ <div class="ff ffb"><button class="btn" onclick="shSearch()">${A.search}Search</button><button class="btn grey" onclick="UI.sh={...UI.sh,from:'',to:'',emp:'',site:'',f:{},page:0};render()">${A.x}Clear</button></div></div>
+ <table class="tbl stack"><thead><tr>${SH_COLS.map(([k,l])=>`<th class="sortable" onclick="shSort('${k}')">${l}${arrow(k)}</th>`).join('')}<th>Action</th></tr></thead><tbody>
+ ${shown.map(r=>`<tr><td class="nw" data-l="Date">${dmy(r.in)}</td><td data-l="Employee">${esc(r.emp)}</td><td data-l="Site">${esc(r.site)}</td><td class="nw" data-l="Start">${hms(r.in)}</td><td class="nw" data-l="End">${r.out?hms(r.out):'<span class="pill blue"><span class="dot"></span>Clocked in</span>'}</td><td class="nw" data-l="Breaks">00:${p2(r.brk)}:00</td>
+ <td data-l="Total Hours">${r.live?longDur(r.total):`<button class="tlink" onclick="openModal('shift',{id:'${r.id}'})" title="Edit hours">${longDur(Math.max(0,r.total))} ${A.edit}</button>`}</td><td class="nw" data-l="Distance">${r.km!=null?r.km.toLocaleString('en-IE')+' km':'—'}</td><td data-l="Overnight">${r.live?'—':r.overnight?'<span class="pill blue">Yes</span>':'No'}</td>
+ <td data-l="Clock In">${esc(r.inLoc)}</td><td data-l="Clock Out">${esc(r.outLoc||'—')}</td><td data-l="">${r.live?'':`<div class="actbtns"><button class="abtn dark" onclick="openModal('shift',{id:'${r.id}'})">${A.edit}Edit</button><button class="abtn del" onclick="confirmDel('${jsq(r.emp)} ${dmy(r.in)} shift',&quot;S.shifts=S.shifts.filter(x=>x.id!=='${r.id}')&quot;)">${A.trash}Delete</button></div>`}</td></tr>`).join('')||'<tr><td colspan="12" class="empty">No timesheets match the search.</td></tr>'}
+ </tbody></table><div class="pager"><span>Showing ${from} to ${to} of ${list.length} entries</span><div><button class="pg" ${e.page?'':'disabled'} onclick="UI.sh.page--;render()">Previous</button>${pgs.map((i,n)=>(n&&i-pgs[n-1]>1?'<span class="pg gap">…</span>':'')+`<button class="pg num ${i===e.page?'on':''}" onclick="UI.sh.page=${i};render()">${i+1}</button>`).join('')}<button class="pg" ${e.page<pages-1?'':'disabled'} onclick="UI.sh.page++;render()">Next</button></div></div></div>`};
+function shSearch(){const e=UI.sh;e.from=gv('sf-from');e.to=gv('sf-to');e.emp=gv('sf-emp');e.site=gv('sf-site');e.f={from:e.from,to:e.to,emp:e.emp,site:e.site};e.page=0;render()}
+MODALS.shift=m=>{const x=m.id?shiftRows().find(r=>r.id===m.id):{driver:USERS[0].name,in:new Date(new Date().setHours(7,0,0,0)).toISOString(),out:new Date(new Date().setHours(17,0,0,0)).toISOString(),brk:30,site:'Knockfadda Yard',km:'',overnight:false,inLoc:'Roundwood',outLoc:'Roundwood',reg:USERS[0].reg};
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>${m.id?'Edit Timesheet':'Add Timesheet'}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="frow"><div class="field"><label>Employee</label><select class="ctl" id="s-drv">${USERS.map(u=>`<option value="${esc(u.name)}" ${u.name===x.driver?'selected':''}>${esc(u.full||u.name)}</option>`).join('')}</select></div><div class="field"><label>Date</label><input type="date" class="ctl" id="s-date" value="${isoDay(x.in)}"></div></div>
+ <div class="frow"><div class="field"><label>Start Time</label><input type="time" class="ctl" id="s-in" value="${hm(x.in)}"></div><div class="field"><label>End Time</label><input type="time" class="ctl" id="s-out" value="${hm(x.out)}"></div><div class="field"><label>Breaks (mins)</label><input type="number" class="ctl" id="s-brk" value="${x.brk}"></div></div>
+ <div class="frow">${fld('s-site','Site',x.site)}<div class="field"><label>Distance (km)</label><input type="number" class="ctl" id="s-km" value="${x.km??''}"></div><div class="field"><label>Overnight</label><select class="ctl" id="s-night"><option value="">No</option><option value="1" ${x.overnight?'selected':''}>Yes</option></select></div></div>
+ <div class="frow">${fld('s-inloc','Clock In Location',x.inLoc)}${fld('s-outloc','Clock Out Location',x.outLoc)}</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveShift('${m.id||''}')">${A.check}Save Timesheet</button></div></div></div>`};
+function saveShift(id){const d=gv('s-date'),i=gv('s-in'),o=gv('s-out');if(!d||!i||!o)return toast('Enter the date, start and end time');
+ const inD=new Date(d+'T'+i),outD=new Date(d+'T'+o);if(outD<=inD)outD.setDate(outD.getDate()+1);
+ const drv=gv('s-drv'),u=USERS.find(v=>v.name===drv),f={driver:drv,in:inD.toISOString(),out:outD.toISOString(),brk:+gv('s-brk')||0,site:gv('s-site'),km:gv('s-km')===''?null:+gv('s-km'),overnight:!!gv('s-night'),inLoc:gv('s-inloc'),outLoc:gv('s-outloc')};
+ if(id){const sh=S.shifts.find(z=>z.id===id);Object.assign(sh,f);if(!f.overnight)sh.subsistence=null}else S.shifts.push({id:uid(),job:'Driver',reg:u?.reg||'',subsistence:null,...f});
+ save();closeModal();render();toast(`Timesheet saved for ${u?.full||drv} · ${longDur(mins(f.in,f.out))}`)}
+
+/* ---------------- weekly timesheet summary ---------------- */
 PAGES.timesheets=()=>{const wk=weeks(),wi=UI.tw??1,ws=wk[wi],f=UI.tf||'All';
  let rows=tsRows(ws);if(f==='Waiting on the office')rows=rows.filter(r=>!r.approved);if(f==='Approved')rows=rows.filter(r=>r.approved);
  const we=new Date(ws);we.setDate(we.getDate()+6);
- return ph('Timesheets','Clock in / out from the driver app, approved by the week')+
+ return ph('Weekly Timesheet Summary','Clock in / out from the driver app, approved by the week',`<button class="btn grey" onclick="nav('shifts')">${A.clock}Timesheets</button>`)+
  `<div class="chips">${wk.map((d,i)=>`<button class="chip ${i===wi?'on':''}" onclick="UI.tw=${i};render()">${i===0?'This week':i===1?'Last week':'Week of '+fmtShort(d.toISOString())}</button>`).join('')}<span style="width:14px"></span>
  ${['All','Waiting on the office','Approved'].map(x=>`<button class="chip ${f===x?'on':''}" onclick="UI.tf='${x}';render()">${x}</button>`).join('')}</div>
  <div class="card"><div class="card-h"><h3>Week ${fmtShort(ws.toISOString())} – ${fmtShort(we.toISOString())}</h3>${rows.some(r=>!r.approved&&!r.live)?`<button class="btn green sm" style="margin-left:auto" onclick="approveAll(${wi})">${A.check}Approve all</button>`:''}</div>
