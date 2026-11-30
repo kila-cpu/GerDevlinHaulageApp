@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devlin Haulage Office</title>
+<link rel="stylesheet" href="paper.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --side:#141414;--side-2:#1d1d1f;--chrome:#d4d8dd;--chrome-2:#9aa1a9;
+ --bg:#f3f4f6;--card:#fff;--ink:#111827;--ink-2:#4b5563;--ink-3:#6b7280;--line:#e5e7eb;
+ --brand:#141414;--green:#15803d;--green-s:#dcfce7;--red:#c0262d;--red-s:#fde8e8;--amber:#b45309;--amber-s:#fef3c7;--blue:#1d4ed8;--blue-s:#e3ebfd;--teal:#0f766e;--teal-s:#ccfbf1;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{flex:none}
+/* shell */
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--side);color:#fff;display:flex;flex-direction:column;z-index:30;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand img{width:44px;height:44px;border-radius:11px}
+.brand b{display:block;font-size:15px;letter-spacing:-.01em}
+.brand span{display:block;font-size:11px;color:var(--chrome-2);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.nav{flex:1;padding:8px 0}
+.item,.ghead,.sub{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:rgba(255,255,255,.82);text-align:left}
+.item{padding:13px 16px;font-size:14.5px;font-weight:600}
+.item svg,.ghead svg{width:19px;height:19px;color:var(--chrome-2)}
+.item:hover,.ghead:hover,.sub:hover{background:rgba(255,255,255,.06);color:#fff}
+.item.on{background:linear-gradient(90deg,rgba(212,216,221,.18),rgba(212,216,221,.06));color:#fff;box-shadow:inset 3px 0 0 var(--chrome)}
+.item.on svg{color:var(--chrome)}
+.group{border-top:1px solid rgba(255,255,255,.08)}
+.ghead{padding:13px 16px;font-size:14.5px;font-weight:600}
+.ghead .car{margin-left:auto;width:16px;height:16px;transition:transform .18s}
+.group.open .ghead .car{transform:rotate(180deg)}
+.gbody{display:none;flex-direction:column;padding-bottom:6px}
+.group.open .gbody{display:flex}
+.sub{padding:9px 16px 9px 46px;font-size:13.5px;font-weight:500;position:relative}
+.sub.on{background:rgba(212,216,221,.14);color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--chrome)}
+.badge{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.badge.warn{background:var(--red)}
+.sidefoot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.backbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid rgba(255,255,255,.2);background:none;color:var(--chrome);border-radius:10px;padding:10px;font-weight:600;font-size:13px;text-decoration:none}
+.backbtn:hover{border-color:var(--chrome);color:#fff}
+.backbtn svg{width:15px;height:15px}
+.main{margin-left:252px;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:20;height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px}
+.burger{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;width:38px;height:38px;align-items:center;justify-content:center}
+.burger svg{width:20px;height:20px}
+.topbar h1{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0}
+.topbar .sp{flex:1}
+.user{display:flex;align-items:center;gap:10px}
+.user .av{width:38px;height:38px;border-radius:50%;background:var(--side);color:var(--chrome);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.user b{display:block;font-size:13.5px}.user small{color:var(--ink-3);font-size:12px}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 26px 60px}
+.ph{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.ph h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.ph p{margin:4px 0 0;color:var(--ink-3);font-size:13.5px}
+.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;padding:9px 15px;font-weight:700;font-size:13px;background:var(--brand);color:#fff;white-space:nowrap}
+.btn svg{width:15px;height:15px}
+.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.blue{background:#3b46d6}
+.btn.ghost{background:#fff;color:var(--ink);border-color:#d1d5db}
+.btn.grey{background:#e5e7eb;color:var(--ink)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;display:flex;gap:12px;align-items:center;text-align:left}
+button.tile:hover{border-color:#9ca3af}
+.tile .ti{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#f1f2f4;color:var(--ink)}
+.tile .ti svg{width:21px;height:21px}
+.tile .ti.green{background:var(--green-s);color:var(--green)}.tile .ti.red{background:var(--red-s);color:var(--red)}.tile .ti.amber{background:var(--amber-s);color:var(--amber)}.tile .ti.blue{background:var(--blue-s);color:var(--blue)}
+.tile b{display:block;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile small{color:var(--ink-3);font-size:12.5px;font-weight:600}
+/* cards & tables */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.card-h h3{margin:0;font-size:14px;font-weight:800}
+.card-h .cnt{margin-left:auto;color:var(--ink-3);font-size:12.5px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;table-layout:auto}
+.tbl th{background:#f8f9fa;text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:800;padding:10px 8px;border-bottom:1px solid var(--line);white-space:normal;vertical-align:bottom}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:middle;white-space:normal}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:#fafafa}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl th.num{text-align:right}
+.tbl b{font-weight:700}
+.cell-sub{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.listfoot{padding:11px 16px;color:var(--ink-3);font-size:12.5px;border-top:1px solid var(--line);background:#fafafa}
+.empty{padding:36px 16px;text-align:center;color:var(--ink-3)}
+.actbtns{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;border:1px solid #d1d5db;background:#fff;white-space:nowrap}
+.abtn svg{width:13px;height:13px}
+.abtn.solid{background:#3b46d6;border-color:#3b46d6;color:#fff}
+.abtn.dark{background:var(--brand);border-color:var(--brand);color:#fff}
+.abtn.green{background:var(--green);border-color:var(--green);color:#fff}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#f1f2f4;color:var(--ink-2);white-space:nowrap}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{background:var(--green-s);color:var(--green)}.pill.red{background:var(--red-s);color:var(--red)}.pill.amber{background:var(--amber-s);color:var(--amber)}.pill.blue{background:var(--blue-s);color:var(--blue)}.pill.teal{background:var(--teal-s);color:var(--teal)}
+.vt{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--side);color:var(--chrome);letter-spacing:.02em}
+/* filter bar */
+.fbar{background:#fff;border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:12px;padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.ff{display:flex;flex-direction:column;gap:5px}
+.ff label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ctl{height:38px;border:1px solid #d1d5db;border-radius:8px;padding:0 10px;background:#fff;min-width:140px;outline:none}
+.ctl:focus{border-color:var(--brand)}
+.ctl.wide{min-width:220px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--chrome)}
+/* address lists */
+.addr .addr-h{background:var(--side);color:#fff;font-weight:700;font-size:14px;padding:13px 16px}
+.addr .tbl td{border-bottom:0;padding:6px 16px}
+.addr .tbl th{padding:10px 16px;background:#fff}
+.addr-in{width:100%;height:38px}
+/* list pages */
+.ltools{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ltools label{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.ltools .ctl{height:34px;min-width:220px}
+.abtn.del{background:#fff;border-color:#f1b8bb;color:var(--red)}
+.kb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:800;margin-left:4px;vertical-align:middle;color:#fff}
+.kb.site{background:#2e9e4f}.kb.quarry{background:#b45309}
+.tog{width:44px;height:24px;border-radius:999px;border:0;background:#d1d5db;position:relative;padding:0}
+.tog i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog.on{background:#2e9e4f}.tog.on i{left:23px}
+/* dashboard overview cards */
+.ov-h{font-size:17px;font-weight:700;color:#1d6fa3;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ovs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.ovc{--c:#2b8fc7;background:#fff;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:16px 18px 18px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center}
+.ovc:hover{box-shadow:0 4px 14px rgba(0,0,0,.09)}
+.ovc.green{--c:#2e9e4f}.ovc.amber{--c:#d97706}.ovc.red{--c:#c0262d}
+.ovl{align-self:flex-start;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#374151}
+.ovl svg{width:19px;height:19px;color:var(--c)}
+.ovc b{font-size:44px;font-weight:800;color:var(--c);line-height:1;margin:18px 0 10px;font-variant-numeric:tabular-nums}
+.ovc small{font-size:12.5px;font-weight:600;color:#4b5563}
+@media(max-width:900px){.ovs{grid-template-columns:1fr 1fr}.ovc b{font-size:32px}}
+/* dashboard */
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.arow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.arow:last-child{border-bottom:0}
+button.arow:hover{background:#fafafa}
+.sev{width:9px;height:9px;border-radius:50%;flex:none}
+.sev.red{background:var(--red)}.sev.amber{background:#e2761b}.sev.green{background:#16a34a}
+.arow b{font-size:13.5px}.arow small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+.arow .r{margin-left:auto;color:var(--ink-3);font-size:12px;white-space:nowrap}
+/* summary */
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.meta div small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.meta div b{font-size:14px}
+.vtsum{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#fafafa}
+.vtsum div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:150px}
+.vtsum small{display:block;color:var(--ink-3);font-size:11.5px;font-weight:600;margin-top:3px}
+.bulkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8e7;border-bottom:1px solid #f2e0b0;padding:10px 16px;font-size:13px;font-weight:600}
+.bulkbar input{width:110px;height:34px}
+.rate{font-weight:800;white-space:nowrap}
+.totals{display:flex;justify-content:flex-end;padding:14px 16px;border-top:1px solid var(--line)}
+.totals table{font-size:13.5px}
+.totals td{padding:4px 0 4px 26px;text-align:right}
+.totals tr.big td{font-size:18px;font-weight:800;border-top:2px solid var(--ink);padding-top:8px}
+.cb{width:17px;height:17px;accent-color:var(--brand)}
+/* rates */
+.rategrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.rin{width:96px;height:32px;border:1px solid #d1d5db;border-radius:7px;padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}
+.rin:focus{border-color:var(--brand);outline:none}
+.rin.dirty{border-color:#e2761b;background:#fff8e7}
+.catrow td{vertical-align:top}
+.cattbl{border-collapse:collapse;width:100%;max-width:440px}
+.cattbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:left;padding:5px 8px;border:1px solid var(--line);background:#fafafa}
+.cattbl td{padding:4px 8px;border:1px solid var(--line);font-size:12.5px}
+.catnum{color:var(--ink-3);font-weight:700;width:34px}
+/* modal + drawer */
+.overlay{position:fixed;inset:0;background:rgba(17,17,19,.5);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s ease-out}
+.modal.wide{max-width:780px}
+@keyframes pop{from{transform:translateY(10px);opacity:.6}}
+.m-head{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.m-head h3{margin:0;font-size:18px;font-weight:800}
+.xbtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:#f1f2f4;display:flex;align-items:center;justify-content:center}
+.xbtn svg{width:16px;height:16px}
+.m-body{padding:18px 20px;max-height:72vh;overflow-y:auto}
+.m-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#fafbfc;border-radius:0 0 12px 12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px}
+.field .ctl{width:100%}
+.field .ctl[readonly]{background:#f3f4f6}
+.dtotal{display:flex;justify-content:space-between;align-items:center;background:var(--green-s);color:var(--green);border-radius:9px;padding:12px 14px;font-weight:800;margin-top:6px}
+.small{font-size:12px;color:var(--ink-3);margin-top:10px}
+.certwrap{background:#e9ebef;padding:16px;border-radius:8px}
+.certwrap .paper{max-width:620px;margin:0 auto}
+.drawer{position:fixed;inset:0;z-index:60;background:rgba(17,17,19,.42);display:flex;justify-content:flex-end;animation:fade .15s}
+.pane{width:min(520px,100%);height:100%;background:var(--bg);display:flex;flex-direction:column;animation:slide .22s cubic-bezier(.32,.72,0,1)}
+@keyframes slide{from{transform:translateX(40px);opacity:.6}}
+.pane .m-head{background:#fff}
+.pane-body{flex:1;overflow-y:auto;padding:18px 20px}
+.pane .m-foot{border-radius:0}
+.pane .m-foot .btn{flex:1}
+.kv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:14px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kv div:last-child{border-bottom:0}
+.kv span{color:var(--ink-3)}.kv b{text-align:right}
+.dayh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:16px 2px 8px}
+.toast{position:fixed;right:22px;bottom:22px;background:#1f2328;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:90;display:flex;gap:9px;align-items:center;animation:fade .2s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+@media(max-width:1100px){.grid2,.rategrid{grid-template-columns:1fr}}
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%);transition:transform .2s}
+ body.navopen .sidebar{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+ .main{margin-left:0}.burger{display:inline-flex}
+ .wrap{padding:18px 16px 50px}.topbar{padding:0 16px}.user div{display:none}
+ .meta{grid-template-columns:1fr}
+ .tbl.stack thead{display:none}.tbl.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+ .tbl.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 12px;text-align:right}
+ .tbl.stack td::before{content:attr(data-l);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:left}
+ .tbl.stack .actbtns{flex-direction:row}
+}
+@media print{.sidebar,.topbar,.m-head,.m-foot,.toast{display:none!important}.main{margin:0}.overlay{position:static;background:none;padding:0}.certwrap{background:none;padding:0}.paper{box-shadow:none}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="side"></aside>
+<div class="main">
+ <div class="topbar"><button class="burger" onclick="document.body.classList.toggle('navopen')" aria-label="Menu" id="burger"></button><h1 id="ttl"></h1><span class="sp"></span>
+  <div class="user"><span class="av">GD</span><div><b>Gerard Devlin</b><small>Office · Admin</small></div></div></div>
+ <div class="wrap" id="page"></div>
+</div>
+<div id="layer"></div>
+<script src="shared.js"></script>
+<script>
+/* ---------------- icons (office) ---------------- */
+const A={
+ dash:sv('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
+ load:sv('<path d="M2 15h11l-2-7H4z"/><path d="M13 15h3V9h3l3 3v3h-2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 18h8"/>'),
+ truck:I.truck,users:sv('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'),
+ car:sv('<path d="m6 9 6 6 6-6"/>'),menu:sv('<path d="M4 6h16M4 12h16M4 18h16"/>'),back:I.back,
+ eye:sv('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+ check:I.check,edit:sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+ x:I.x,search:I.search,plus:I.plus,clock:I.clock,clip:I.clip,pdf:I.pdf,
+ euro:sv('<path d="M4 10h12M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>'),
+ scale:I.scale,alert:sv('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>'),
+ down:sv('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),
+ report:sv('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 18v-3M12 18v-6M16 18v-4"/>'),
+ rates:sv('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
+ trash:sv('<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+ wrench:sv('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+};
+
+/* ---------------- state + helpers ---------------- */
+loadState();
+let P=localStorage.getItem('devlin-admin-page')||'dashboard',UI={};
+function toast(m){const t=document.createElement('div');t.className='toast';t.innerHTML='<i></i>'+esc(m);document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function onSharedChange(){if(!UI.modal&&!UI.drawer)render()}
+const fmtD=iso=>{const d=D(iso);return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`};
+const isoDay=d=>{const x=new Date(d);return `${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`};
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+const loadsDone=()=>S.loads.filter(l=>l.status!=='Draft');
+const haulLoads=()=>loadsDone().filter(l=>l.kind!=='work');
+const truckType=reg=>truck(reg).type;
+const kindPill=k=>k==='quarry'?'<span class="pill amber">Quarry</span>':k==='site'?'<span class="pill blue">Site</span>':'<span class="pill">Work</span>';
+const statusPill=s=>({Draft:'<span class="pill amber"><span class="dot"></span>Draft</span>',Loaded:'<span class="pill blue"><span class="dot"></span>Loaded</span>',Tipped:'<span class="pill green"><span class="dot"></span>Tipped</span>',Complete:'<span class="pill green"><span class="dot"></span>Complete</span>'}[s]||s);
+const ratePill=s=>({Suggested:'<span class="pill amber">Suggested</span>',Confirmed:'<span class="pill green">Confirmed</span>',Changed:'<span class="pill blue">Changed</span>','Auto-updated':'<span class="pill teal">Auto-updated</span>'}[s]);
+const shortPlace=s=>String(s||'—').split(/[,·]/)[0].trim();
+const weekOf=iso=>{const d=new Date(iso);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const openDefects=()=>S.checks.filter(c=>c.defect&&c.defect.status==='Open');
+const toConfirm=()=>haulLoads().filter(l=>rateStatus(l)==='Suggested');
+function weeks(){const ws=weekStart();return [0,1,2].map(i=>{const d=new Date(ws);d.setDate(d.getDate()-7*i);return d})}
+function tsRows(ws){const we=new Date(ws);we.setDate(we.getDate()+7);
+ return USERS.map(u=>{const sh=S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws&&D(s.in)<we).sort((a,b)=>a.in.localeCompare(b.in));
+  const live=S.clock[u.id]&&D(S.clock[u.id].since)>=ws&&D(S.clock[u.id].since)<we?S.clock[u.id]:null;
+  const m=sum(sh,s=>mins(s.in,s.out))+(live?mins(live.since,new Date()):0);
+  return {u,ws,sh,live,mins:m,days:new Set(sh.map(s=>D(s.in).toDateString())).size,approved:sh.length>0&&sh.every(s=>s.approved)&&!live}}).filter(r=>r.sh.length||r.live)}
+const pendingTs=()=>weeks().flatMap(tsRows).filter(r=>!r.approved&&r.ws<weekStart()).length;
+
+/* ---------------- navigation ---------------- */
+const NAV=[
+ {id:'dashboard',label:'Dashboard',ico:'dash'},
+ {group:'Load Management',ico:'load',items:[{id:'loads',label:'Loads'},{id:'summary',label:'Summary Report',badge:()=>toConfirm().length,warn:false},{id:'sources',label:'Source Address'},{id:'destinations',label:'Destination Address'},{id:'templates',label:'Templates'},{id:'categories',label:'Category Types'},{id:'rates',label:'Rates'}]},
+ {group:'Truck Management',ico:'truck',items:[{id:'registrations',label:'Registrations'},{id:'checks',label:'Vehicle Checks',badge:()=>openDefects().length,warn:true}]},
+ {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'timesheets',label:'Timesheets',badge:()=>pendingTs()}]},
+];
+const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',timesheets:'Timesheets'};
+const OPEN=new Set(); // every group starts collapsed
+function renderSide(){
+ const b=(it)=>{const n=it.badge?it.badge():0;return n?`<span class="badge ${it.warn?'warn':''}">${n}</span>`:''};
+ document.getElementById('side').innerHTML=`<div class="brand"><img src="logo.jpg" alt=""><div><b>Devlin Haulage</b><span>Office</span></div></div><nav class="nav">
+ ${NAV.map(n=>n.group?`<div class="group ${OPEN.has(n.group)?'open':''}"><button class="ghead" onclick="toggleGroup('${n.group}')">${A[n.ico]}${n.group}${A.car.replace('<svg','<svg class="car"')}</button>
+  <div class="gbody">${n.items.map(it=>`<button class="sub ${P===it.id?'on':''}" onclick="nav('${it.id}')">${it.label}${b(it)}</button>`).join('')}</div></div>`
+  :`<button class="item ${P===n.id?'on':''}" onclick="nav('${n.id}')">${A[n.ico]}${n.label}</button>`).join('')}</nav>
+ <div class="sidefoot"><a class="backbtn" href="index.html">${A.back}Back to portals</a></div>`;
+}
+function toggleGroup(g){OPEN.has(g)?OPEN.delete(g):OPEN.add(g);renderSide()}
+function nav(id){P=id;UI={};try{localStorage.setItem('devlin-admin-page',id)}catch(e){}const g=NAV.find(n=>n.items&&n.items.some(i=>i.id===id));if(g)OPEN.add(g.group);document.body.classList.remove('navopen');render();window.scrollTo(0,0)}
+function render(){renderSide();document.getElementById('ttl').textContent=TITLES[P];document.getElementById('page').innerHTML=(PAGES[P]||PAGES.dashboard)();renderLayer()}
+function renderLayer(){document.getElementById('layer').innerHTML=UI.modal?MODALS[UI.modal.type](UI.modal):UI.drawer?DRAWERS[UI.drawer.type](UI.drawer):''}
+function openModal(type,p={}){UI.modal={type,...p};renderLayer()}
+function closeModal(){UI.modal=null;UI.drawer=null;renderLayer()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.modal||UI.drawer))closeModal()});
+const PAGES={},MODALS={},DRAWERS={};
+const ph=(t,sub,acts='')=>`<div class="ph"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
+const tile=(ic,cls,n,l,on)=>`<${on?'button':'div'} class="tile" ${on?`onclick="${on}"`:''}><span class="ti ${cls}">${A[ic]}</span><span><b>${n}</b><small>${l}</small></span></${on?'button':'div'}>`;
+const ov=(ic,col,label,n,cap,on)=>`<button class="ovc ${col}" onclick="${on}"><span class="ovl">${A[ic]}${label}</span><b>${n}</b><small>${cap}</small></button>`;
+const viewDocketBtn=l=>`<button class="abtn" onclick="openModal('docket',{id:'${l.id}'})">${A.eye}View Docket</button>`;
+
+/* ---------------- dashboard ---------------- */
+PAGES.dashboard=()=>{
+ const today=loadsDone().filter(l=>sameDay(l.date,new Date())),d7=new Date(Date.now()-7*864e5),wk=haulLoads().filter(l=>D(l.date)>=d7);
+ const clocked=USERS.filter(u=>S.clock[u.id]);const jobs=todaysLoads();
+ const chase=[];
+ if(toConfirm().length)chase.push(['amber',`${toConfirm().length} load rates to confirm`,'Suggested rates waiting in the Summary Report',"nav('summary')",'Summary Report']);
+ openDefects().forEach(c=>chase.push(['red',`Defect on ${c.reg}`,`${Object.entries(c.items).filter(([,v])=>v.x).map(([k,v])=>k+(v.rem?' - '+v.rem:'')).join('; ')} · ${c.driver}`,`openModal('check',{id:'${c.id}'})`,fmtD(c.date)]));
+ if(pendingTs())chase.push(['amber',`${pendingTs()} timesheet${pendingTs()>1?'s':''} waiting on the office`,'Previous weeks not yet approved',"nav('timesheets')",'Timesheets']);
+ S.loads.filter(l=>l.status==='Draft'&&!sameDay(l.date,new Date())).forEach(l=>chase.push(['amber',`Draft docket ${docketNo(l)}`,`${l.driver} · ${l.customer||'No customer yet'} · not submitted`,`openModal('docket',{id:'${l.id}'})`,fmtD(l.date)]));
+ const recent=[...loadsDone()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+ return ph('Dashboard',`${DAY[new Date().getDay()]} ${fmtShort(new Date().toISOString())}`)+
+ `<div class="ov-h">Today's Overview</div><div class="ovs">${ov('clock','blue','Jobs Remaining',jobs.length,'Scheduled for today',"loadsToday('')")}${ov('truck','blue','In Progress',jobs.filter(l=>l.status==='Draft').length,'Currently active',"loadsToday('Draft')")}${ov('check','green','Completed',jobs.filter(l=>l.status!=='Draft').length,'Finished today',"loadsToday('Submitted')")}</div>
+ <div class="grid2"><div>
+  <div class="card"><div class="card-h"><h3>Recent loads</h3><button class="btn ghost sm" style="margin-left:auto" onclick="nav('loads')">View all loads</button></div>
+  <table class="tbl stack"><thead><tr><th>Docket No.</th><th>Date</th><th>Driver</th><th>Customer</th><th>Category / Type</th><th class="num">Weight</th><th>Actions</th></tr></thead><tbody>
+  ${recent.map(l=>`<tr><td data-l="Docket"><b>${esc(docketNo(l))}</b><span class="cell-sub">${l.ltype?`<span class="vt">${l.ltype}</span>`:'Work'}</span></td><td data-l="Date">${fmtD(l.date)}<span class="cell-sub">${hm(l.date)}</span></td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Customer">${esc(l.customer)}</td><td data-l="Category">${l.kind==='work'?'Work Docket':esc(l.cat)+`<span class="cell-sub">${esc(l.mat||'')}</span>`}</td><td data-l="Weight" class="num">${l.weight?t1(l.weight)+' t':'—'}</td><td data-l="">${viewDocketBtn(l)}</td></tr>`).join('')}
+  </tbody></table></div></div>
+ <div><div class="card"><div class="card-h"><h3>Needs chasing</h3><span class="cnt">${chase.length}</span></div>
+  ${chase.map(([s,t,d,on,r])=>`<button class="arow" onclick="${on}"><span class="sev ${s}"></span><span><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="r">${esc(r)}</span></button>`).join('')||'<div class="empty">Nothing outstanding.</div>'}</div>
+  <div class="card"><div class="card-h"><h3>Clocked in now</h3><span class="cnt">${clocked.length} of ${USERS.length}</span></div>
+  ${USERS.map(u=>{const c=S.clock[u.id];return `<div class="arow"><span class="sev ${c?'green':''}" style="${c?'':'background:#d1d5db'}"></span><span><b>${esc(u.name)}</b><small>${c?`Since ${hm(c.since)} · ${esc(c.reg)} (${truckType(c.reg)})`:'Not clocked in'}</small></span><span class="r">${c?hrsFmt(mins(c.since,new Date())):''}</span></div>`}).join('')}</div>
+ </div></div>`;
+};
+
+/* ---------------- loads ---------------- */
+function loadsToday(status){const t=isoDay(new Date());nav('loads');UI.lf={from:t,to:t,vt:'',kind:'',status,driver:'',q:''};render()}
+function loadFilter(){const f=UI.lf||(UI.lf={from:'',to:'',vt:'',kind:'',status:'',driver:'',q:''});return f}
+PAGES.loads=()=>{const f=loadFilter();
+ let list=[...S.loads].sort((a,b)=>b.date.localeCompare(a.date));
+ if(f.from)list=list.filter(l=>isoDay(l.date)>=f.from);if(f.to)list=list.filter(l=>isoDay(l.date)<=f.to);
+ if(f.vt)list=list.filter(l=>l.ltype===f.vt);if(f.kind)list=list.filter(l=>l.kind===f.kind);if(f.status)list=list.filter(l=>f.status==='Submitted'?l.status!=='Draft':l.status===f.status);if(f.driver)list=list.filter(l=>l.driver===f.driver);
+ if(f.q){const q=f.q.toLowerCase();list=list.filter(l=>[docketNo(l),l.customer,l.from,l.to,l.cat,l.mat,l.reg].join(' ').toLowerCase().includes(q))}
+ const shown=list.slice(0,UI.lmore?999:40);
+ const sel=(k,opts,ph)=>`<select class="ctl" onchange="UI.lf.${k}=this.value"><option value="">${ph}</option>${opts.map(o=>`<option ${f[k]===o[0]?'selected':''} value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+ return ph('Loads','Every docket submitted from the driver app',`<button class="btn ghost" onclick="toast('Loads exported to CSV')">${A.down}Export CSV</button>`)+
+ `<div class="fbar"><div class="ff"><label>Date from</label><input type="date" class="ctl" value="${f.from}" onchange="UI.lf.from=this.value"></div><div class="ff"><label>Date to</label><input type="date" class="ctl" value="${f.to}" onchange="UI.lf.to=this.value"></div>
+ <div class="ff"><label>Vehicle type</label>${sel('vt',Object.keys(LOAD_TYPES).map(k=>[k,k]),'All vehicle types')}</div>
+ <div class="ff"><label>Collection</label>${sel('kind',[['quarry','Quarry Collection'],['site','Site Collection'],['work','Work Docket']],'All')}</div>
+ <div class="ff"><label>Status</label>${sel('status',[['Draft','Draft (in progress)'],['Submitted','Submitted (completed)'],['Loaded','Loaded'],['Tipped','Tipped'],['Complete','Complete']],'All statuses')}</div>
+ <div class="ff"><label>Driver</label>${sel('driver',USERS.map(u=>[u.name,u.name]),'All drivers')}</div>
+ <div class="ff"><label>Search</label><input class="ctl wide" placeholder="Docket, customer, site, material..." value="${esc(f.q)}" onchange="UI.lf.q=this.value" onkeydown="if(event.key==='Enter'){UI.lf.q=this.value;render()}"></div>
+ <button class="btn" onclick="render()">${A.search}Search</button><button class="btn grey" onclick="UI.lf=null;render()">Clear</button></div>
+ <div class="card"><table class="tbl stack"><thead><tr><th>Docket No.</th><th>Date</th><th>Driver</th><th>Vehicle</th><th>Collection</th><th>Customer</th><th>Collected From</th><th>Delivered To</th><th>Category / Type</th><th class="num">Weight</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${shown.map(l=>`<tr><td data-l="Docket"><b>${esc(docketNo(l))}</b></td><td data-l="Date">${fmtD(l.date)}<span class="cell-sub">${hm(l.date)}</span></td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Vehicle">${esc(l.reg)}<span class="cell-sub">${l.ltype?`<span class="vt">${l.ltype}</span>`:''}</span></td><td data-l="Collection">${kindPill(l.kind)}</td><td data-l="Customer">${esc(l.customer||'—')}</td><td data-l="From">${esc(l.kind==='work'?'—':shortPlace(l.from))}</td><td data-l="To">${esc(l.kind==='work'?'—':shortPlace(l.to))}</td><td data-l="Category">${l.kind==='work'?esc(l.workDone||'').slice(0,40):esc(l.cat||'—')+`<span class="cell-sub">${esc(l.mat||'')}</span>`}</td><td data-l="Weight" class="num">${l.weight?t1(l.weight)+' t':l.hours?l.hours+' hrs':'—'}</td><td data-l="Status">${statusPill(l.status)}</td><td data-l="">${viewDocketBtn(l)}</td></tr>`).join('')||'<tr><td colspan="12" class="empty">No loads match the search.</td></tr>'}
+ </tbody></table><div class="listfoot">Showing ${shown.length} of ${list.length} loads · ${t1(sum(list,l=>l.weight))} t${list.length>shown.length?` · <button class="btn ghost sm" onclick="UI.lmore=true;render()">Show all</button>`:''}</div></div>`;
+};
+MODALS.docket=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal wide"><div class="m-head"><h3>Docket ${esc(docketNo(l))}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="certwrap">${loadPaper(l)}</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button><button class="btn green" onclick="toast('Docket ${esc(docketNo(l))} downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
+
+/* ---------------- summary report ---------------- */
+function sumRange(){if(!UI.sr){const d=new Date();UI.sr={from:isoDay(new Date(d.getFullYear(),d.getMonth(),1)),to:isoDay(d),cust:null,sel:new Set()}}return UI.sr}
+const inRange=(l,r)=>isoDay(l.date)>=r.from&&isoDay(l.date)<=r.to;
+PAGES.summary=()=>{const r=sumRange();
+ const bar=(back)=>`<div class="fbar"><div class="ff"><label>Date from</label><input type="date" class="ctl" value="${r.from}" onchange="UI.sr.from=this.value"></div><div class="ff"><label>Date to</label><input type="date" class="ctl" value="${r.to}" onchange="UI.sr.to=this.value"></div>
+  ${back?`<div class="ff"><label>Customer</label><select class="ctl wide" onchange="UI.sr.cust=this.value;UI.sr.sel=new Set();render()">${S.customers.map(c=>`<option ${c===r.cust?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`:''}
+  <button class="btn red" onclick="UI.sr.sel=new Set();render();toast('Search successful')">${A.search}Search Report</button>${back?`<button class="btn grey" onclick="UI.sr.cust=null;UI.sr.sel=new Set();render()">Back</button>`:''}</div>`;
+ const all=haulLoads().filter(l=>inRange(l,r));
+ if(!r.cust){
+  const custs=S.customers.map(c=>{const ls=all.filter(l=>l.customer===c);return {c,ls}}).filter(x=>x.ls.length);
+  return ph('Summary Report','Invoice report by customer and date range')+bar(false)+
+  `<div class="card"><div class="card-h"><h3>Invoice For</h3><span class="cnt">Invoice dates: ${fmtD(r.from)} to ${fmtD(r.to)}</span></div>
+  <table class="tbl stack"><thead><tr><th>Sr. No.</th><th>View Report</th><th>Customer Name</th><th class="num">Loads</th><th class="num">Tonnes</th><th>Vehicle Types</th><th>Rates</th><th class="num">Total €</th></tr></thead><tbody>
+  ${custs.map((x,i)=>{const pend=x.ls.filter(l=>rateStatus(l)==='Suggested').length;return `<tr><td data-l="Sr. No.">${i+1}</td><td data-l=""><button class="abtn green" onclick="UI.sr.cust='${jsq(x.c)}';UI.sr.sel=new Set();render()">${A.eye}View invoices</button></td><td data-l="Customer"><b>${esc(x.c)}</b></td><td data-l="Loads" class="num">${x.ls.length}</td><td data-l="Tonnes" class="num">${t1(sum(x.ls,l=>l.weight))}</td><td data-l="Vehicles">${[...new Set(x.ls.map(l=>l.ltype))].map(v=>`<span class="vt">${v}</span>`).join(' ')}</td><td data-l="Rates">${pend?`<span class="pill amber">${pend} to confirm</span>`:'<span class="pill green">All confirmed</span>'}</td><td data-l="Total" class="num"><b>${eur(sum(x.ls,loadCharge))}</b></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No loads in this date range.</td></tr>'}
+  </tbody></table><div class="listfoot">Showing ${custs.length} customers with invoices</div></div>`;
+ }
+ const ls=all.filter(l=>l.customer===r.cust).sort((a,b)=>a.date.localeCompare(b.date));
+ const sub=sum(ls,loadCharge),vat=sub*.23,pend=ls.filter(l=>rateStatus(l)==='Suggested').length;
+ const byVt=Object.keys(LOAD_TYPES).map(v=>{const x=ls.filter(l=>l.ltype===v);return {v,x}}).filter(o=>o.x.length);
+ const allSel=ls.length&&ls.every(l=>r.sel.has(l.id));
+ return ph('Summary Report','Invoice report by customer and date range',`<button class="btn green" onclick="invoicePdf()">${A.pdf}Generate invoice PDF</button><button class="btn ghost" onclick="exportCsv()">${A.down}Export CSV</button>`)+bar(true)+
+ `<div class="card"><div class="meta"><div><small>Customer</small><b>${esc(r.cust)}</b></div><div><small>Invoice dates</small><b>${fmtD(r.from)} to ${fmtD(r.to)}</b></div><div><small>Rates</small><b>${pend?`${pend} still to confirm`:'All confirmed'}</b></div></div>
+ <div class="vtsum">${byVt.map(o=>`<div><span class="vt">${o.v}</span> <b>${eur(sum(o.x,loadCharge))}</b><small>${o.x.length} loads · ${t1(sum(o.x,l=>l.weight))} t</small></div>`).join('')}</div>
+ ${r.sel.size?`<div class="bulkbar">${r.sel.size} load(s) selected <button class="btn green sm" onclick="bulkConfirm()">${A.check}Confirm selected</button><span style="margin-left:8px">Set rate €/t</span><input class="ctl" id="bulkrate" type="number" step="0.01" placeholder="0.00"><button class="btn red sm" onclick="bulkRate()">Apply to group</button></div>`:''}
+ <table class="tbl stack"><thead><tr><th><input type="checkbox" class="cb" ${allSel?'checked':''} onchange="selAll(this.checked)" aria-label="Select all"></th><th>Docket No.</th><th>Date</th><th>Driver</th><th>Vehicle</th><th>Route</th><th>Category</th><th>Type</th><th class="num">Weight (t)</th><th class="num">Rate €</th><th>Status</th><th class="num">Total €</th><th>Actions</th></tr></thead><tbody>
+ ${ls.map(l=>`<tr><td data-l=""><input type="checkbox" class="cb" ${r.sel.has(l.id)?'checked':''} onchange="selOne('${l.id}',this.checked)"></td><td data-l="Docket"><b>${esc(docketNo(l))}</b></td><td data-l="Date">${fmtD(l.date)}</td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Vehicle"><span class="vt">${l.ltype}</span><span class="cell-sub">${esc(l.reg)}</span></td><td data-l="Route">${esc(shortPlace(l.from))}<span class="cell-sub">to ${esc(shortPlace(l.to))}</span></td><td data-l="Category">${esc(l.cat)}</td><td data-l="Type">${esc(l.mat||'—')}</td><td data-l="Weight" class="num">${t1(l.weight)}</td>
+  <td data-l="Rate" class="num"><span class="rate">€${rateOf(l).toFixed(2)}/t</span><span class="cell-sub">${l.rateOverride!=null?'Set by office':`€${matRate(l).toFixed(2)} + ${l.ltype} €${vehRate(l).toFixed(2)}`}</span></td><td data-l="Status">${ratePill(rateStatus(l))}</td><td data-l="Total" class="num"><b>${eur(loadCharge(l))}</b></td>
+  <td data-l=""><div class="actbtns">${viewDocketBtn(l)}<button class="abtn solid" onclick="confirmRate('${l.id}')">${A.check}Confirm Rate</button><button class="abtn" onclick="openModal('rate',{id:'${l.id}'})">${A.edit}Update Rate</button></div></td></tr>`).join('')||'<tr><td colspan="13" class="empty">No loads for this customer in the date range.</td></tr>'}
+ </tbody></table>
+ <div class="totals"><table><tr><td>Subtotal</td><td>${eur(sub)}</td></tr><tr><td>VAT @ 23%</td><td>${eur(vat)}</td></tr><tr class="big"><td>Total</td><td>${eur(sub+vat)}</td></tr></table></div></div>`;
+};
+function selOne(id,v){v?UI.sr.sel.add(id):UI.sr.sel.delete(id);render()}
+function selAll(v){const r=UI.sr;haulLoads().filter(l=>l.customer===r.cust&&inRange(l,r)).forEach(l=>v?r.sel.add(l.id):r.sel.delete(l.id));render()}
+function confirmRate(id){const l=S.loads.find(x=>x.id===id);l.rateStatus='Confirmed';save();render();toast('Rate confirmed')}
+function bulkConfirm(){const n=UI.sr.sel.size;UI.sr.sel.forEach(id=>{const l=S.loads.find(x=>x.id===id);if(l)l.rateStatus='Confirmed'});UI.sr.sel=new Set();save();render();toast(`${n} load(s) confirmed`)}
+function bulkRate(){const v=parseFloat(document.getElementById('bulkrate').value);if(!(v>=0))return toast('Enter a rate per tonne');const n=UI.sr.sel.size;
+ UI.sr.sel.forEach(id=>{const l=S.loads.find(x=>x.id===id);if(l){l.rateOverride=v;l.rateStatus='Changed'}});UI.sr.sel=new Set();save();render();toast(`Rate €${v.toFixed(2)}/t applied to ${n} load(s)`)}
+MODALS.rate=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>Update Rate · ${esc(docketNo(l))}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="frow"><div class="field"><label>Customer</label><input class="ctl" readonly value="${esc(l.customer)}"></div><div class="field"><label>Vehicle Type</label><input class="ctl" readonly value="${esc(l.ltype)}"></div></div>
+ <div class="frow"><div class="field"><label>Category / Type</label><input class="ctl" readonly value="${esc(l.cat+(l.mat?' · '+l.mat:''))}"></div><div class="field"><label>Weight (T)</label><input class="ctl" readonly value="${t1(l.weight)}"></div></div>
+ <div class="field"><label>Rate per tonne (€)</label><input class="ctl" id="rateIn" type="number" step="0.01" value="${rateOf(l).toFixed(2)}" oninput="document.getElementById('dtot').textContent=eur((+this.value||0)*${+l.weight})"></div>
+ <div class="dtotal"><span>Docket total</span><span id="dtot">${eur(loadCharge(l))}</span></div>
+ <div class="small">Saving updates matching loads in this report (same customer, category, type and vehicle type) that are not yet confirmed.</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn green" onclick="saveRate('${l.id}')">Save Rate</button></div></div></div>`};
+function saveRate(id){const l=S.loads.find(x=>x.id===id),v=+parseFloat(document.getElementById('rateIn').value).toFixed(2);if(!(v>=0))return toast('Enter a rate per tonne');
+ if(v===rateOf(l)){l.rateStatus='Confirmed';save();closeModal();render();return toast('Rate confirmed')}
+ l.rateOverride=v;l.rateStatus='Changed';let n=0;
+ haulLoads().filter(x=>x.id!==id&&x.customer===l.customer&&x.cat===l.cat&&x.mat===l.mat&&x.ltype===l.ltype&&rateStatus(x)==='Suggested').forEach(x=>{x.rateOverride=v;x.rateStatus='Auto-updated';n++});
+ save();closeModal();render();toast(n?`Rate saved - synced to ${n} matching load${n>1?'s':''}`:'Rate saved')}
+function invoicePdf(){const r=UI.sr,ls=haulLoads().filter(l=>l.customer===r.cust&&inRange(l,r));if(ls.some(l=>rateStatus(l)==='Suggested'))return toast('Confirm or change all rates before exporting');openModal('invoice')}
+function exportCsv(){const r=UI.sr,ls=haulLoads().filter(l=>l.customer===r.cust&&inRange(l,r));if(ls.some(l=>rateStatus(l)==='Suggested'))return toast('Confirm or change all rates before exporting');toast(`${ls.length} loads exported to CSV`)}
+MODALS.invoice=()=>{const r=UI.sr,ls=haulLoads().filter(l=>l.customer===r.cust&&inRange(l,r)).sort((a,b)=>a.date.localeCompare(b.date)),sub=sum(ls,loadCharge);
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal wide"><div class="m-head"><h3>Invoice · ${esc(r.cust)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="certwrap"><div class="paper dk"><div class="dk-title">INVOICE</div><div class="dk-head"><img src="docket-header.jpg" alt=""><div class="dk-no">Invoice No: <b>INV-${String(2026000+ls.length).slice(-5)}</b></div></div>
+ <table class="dk-t"><tr><td class="pl2">Invoice To</td><td>${esc(r.cust)}</td></tr><tr><td class="pl2">Invoice Dates</td><td>${fmtD(r.from)} to ${fmtD(r.to)}</td></tr><tr><td class="pl2">Date Issued</td><td>${fmtD(new Date().toISOString())}</td></tr></table>
+ <table class="dk-t" style="font-size:9px"><tr><th>Docket</th><th>Date</th><th>Vehicle</th><th>Category / Type</th><th>Tonnes</th><th>€/t</th><th>Total</th></tr>
+ ${ls.map(l=>`<tr><td>${esc(docketNo(l))}</td><td>${fmtD(l.date)}</td><td>${l.ltype}</td><td>${esc(l.cat)}${l.mat?' · '+esc(l.mat):''}</td><td style="text-align:right">${t1(l.weight)}</td><td style="text-align:right">${rateOf(l).toFixed(2)}</td><td style="text-align:right">${eur(loadCharge(l))}</td></tr>`).join('')}
+ <tr><td colspan="6" style="text-align:right;font-weight:700">Subtotal</td><td style="text-align:right">${eur(sub)}</td></tr><tr><td colspan="6" style="text-align:right;font-weight:700">VAT @ 23%</td><td style="text-align:right">${eur(sub*.23)}</td></tr><tr><td colspan="6" style="text-align:right;font-weight:800">Total</td><td style="text-align:right;font-weight:800">${eur(sub*1.23)}</td></tr></table></div></div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button><button class="btn green" onclick="toast('Invoice downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
+
+/* ---------------- rates ---------------- */
+PAGES.rates=()=>ph('Rates','Haulage rate per tonne for each vehicle type, added to the category tonne rate on every load',`<button class="btn ghost" onclick="nav('categories')">Category Types &amp; Tonne Rates</button>`)+
+ `<div class="card" style="max-width:760px"><table class="tbl stack"><thead><tr><th>Vehicle Type</th><th>Docket Book</th><th class="num">Vehicles</th><th class="num">Haulage €/t</th></tr></thead><tbody>
+  ${Object.entries(LOAD_TYPES).map(([k,v])=>`<tr><td data-l="Type"><span class="vt">${k}</span></td><td data-l="Docket book">${v.title}<span class="cell-sub">Next docket ${v.prefix}${S.nextNo[k]}</span></td><td data-l="Vehicles" class="num">${TRUCKS.filter(t=>t.type===k).length}</td><td data-l="€/t" class="num"><input class="rin" type="number" step="0.01" data-v="${k}" value="${S.rates.vehicle[k]??0}" oninput="this.classList.add('dirty')"></td></tr>`).join('')}
+  </tbody></table><div class="listfoot" style="display:flex;justify-content:flex-end"><button class="btn green sm" onclick="saveVehRates()">Save Rates</button></div></div>`;
+function saveVehRates(){let n=0;document.querySelectorAll('.rin[data-v]').forEach(i=>{const v=+i.value||0;if(S.rates.vehicle[i.dataset.v]!==v){S.rates.vehicle[i.dataset.v]=v;n++}});save();render();toast(n?`${n} vehicle rate${n>1?'s':''} saved`:'No changes to save')}
+
+/* ---------------- shared list page bits ---------------- */
+const listTools=(key,ph)=>`<div class="ltools"><button class="btn grey sm" onclick="toast('Exported to CSV')">${A.down}CSV</button><label>Search: <input class="ctl" value="${esc(UI[key]||'')}" placeholder="${ph}" oninput="UI['${key}']=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('.ltools input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></label></div>`;
+const match=(key,...f)=>{const q=(UI[key]||'').toLowerCase();return !q||f.join(' ').toLowerCase().includes(q)};
+const editDel=(edit,del)=>`<div class="actbtns"><button class="abtn dark" onclick="${edit}">${A.edit}Edit</button><button class="abtn del" onclick="${del}">${A.trash}Delete</button></div>`;
+const addBtn=on=>`<button class="btn" onclick="${on}">${A.plus}Add</button>`;
+function confirmDel(label,fn){openModal('confirm',{label,fn})}
+MODALS.confirm=m=>`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:440px"><div class="m-head"><h3>Delete</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body">Delete <b>${esc(m.label)}</b>? It will no longer be available in the driver app.</div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn red" onclick="${m.fn};closeModal();save();applyShared();render();toast('${jsq(m.label)} deleted')">Delete</button></div></div></div>`;
+const fld=(id,label,val,extra='')=>`<div class="field"><label>${label}</label><input class="ctl" id="${id}" value="${esc(val??'')}" ${extra}></div>`;
+const gv=id=>document.getElementById(id).value.trim();
+
+/* ---------------- source / destination addresses ---------------- */
+const ADDR={sources:{title:'Source Address List',page:'Source Address',noun:'source address'},destinations:{title:'Destination Address List',page:'Destination Address',noun:'destination address'}};
+const addrPage=key=>{const a=ADDR[key],list=S[key];
+ return ph(a.page,'',`<button class="btn" onclick="addAddr('${key}')">${A.plus}Add</button>`)+
+ `<div class="card addr"><div class="addr-h">${a.title}</div><table class="tbl"><thead><tr><th>Address</th><th style="width:150px">Action</th></tr></thead><tbody>
+ ${list.map((v,i)=>`<tr><td><input class="ctl addr-in" value="${esc(v)}" placeholder="Enter address" onchange="editAddr('${key}',${i},this.value)"></td><td><button class="abtn del" onclick="confirmDel('${jsq(v||'this address')}',&quot;S.${key}.splice(${i},1)&quot;)">${A.trash}Delete</button></td></tr>`).join('')||'<tr><td colspan="2" class="empty">No addresses yet.</td></tr>'}
+ </tbody></table><div class="listfoot">${list.length} addresses · used in the driver app</div></div>`};
+PAGES.sources=()=>addrPage('sources');PAGES.destinations=()=>addrPage('destinations');
+function addAddr(key){S[key].unshift('');render();document.querySelector('.addr-in').focus()}
+function editAddr(key,i,v){v=v.trim();if(!v){S[key].splice(i,1);save();render();return}if(S[key].some((x,j)=>j!==i&&x===v))return toast('That address is already on the list');S[key][i]=v;save();toast('Address saved')}
+
+/* ---------------- templates ---------------- */
+PAGES.templates=()=>{const list=(S.templates||[]).filter(t=>match('tq',t.driver,t.customer,t.from,t.to,t.cat,t.mat));
+ return ph('Templates','',addBtn("openModal('template')"))+
+ `<div class="card">${listTools('tq','Driver, customer, address...')}<table class="tbl stack"><thead><tr><th>Date</th><th>Driver Name</th><th>Customer</th><th>Collection Address</th><th>Delivery Address</th><th>Category</th><th>Type</th><th class="num">Weight (tonne)</th><th>Full Load</th><th>Action</th></tr></thead><tbody>
+ ${list.map(t=>`<tr><td data-l="Date">${fmtD(t.date)}</td><td data-l="Driver"><b>${esc(t.driver)}</b></td><td data-l="Customer">${esc(t.customer)}</td><td data-l="Collection">${esc(t.from)} <span class="kb ${t.kind}">${t.kind==='quarry'?'QC':'SC'}</span></td><td data-l="Delivery">${esc(t.to)}</td><td data-l="Category">${esc(t.cat)}</td><td data-l="Type">${esc(t.mat||'—')}</td><td data-l="Weight" class="num">${t.weight?t1(t.weight):''}</td><td data-l="Full load"><button class="tog ${t.full?'on':''}" onclick="togFull('${t.id}')" aria-label="Full load ${t.full?'on':'off'}"><i></i></button></td><td data-l="">${editDel(`openModal('template',{id:'${t.id}'})`,`confirmDel('template for ${jsq(t.driver)}',&quot;S.templates=S.templates.filter(x=>x.id!=='${t.id}')&quot;)`)}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">No templates yet.</td></tr>'}
+ </tbody></table><div class="listfoot">Showing ${list.length} templates · SC = Site Collection, QC = Quarry Collection</div></div>`};
+function togFull(id){const t=S.templates.find(x=>x.id===id);t.full=!t.full;save();render();toast(`Full load ${t.full?'on':'off'}`)}
+MODALS.template=m=>{const t=UI.tpl||(UI.tpl=m.id?{...S.templates.find(x=>x.id===m.id)}:{date:new Date().toISOString(),driver:USERS[0].name,kind:'site',customer:'',from:'',to:'',cat:'',mat:'',weight:'',full:true});
+ const opt=(a,v,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+ return `<div class="overlay" onclick="if(event.target===this){UI.tpl=null;closeModal()}"><div class="modal"><div class="m-head"><h3>${m.id?'Edit':'Add'} Template</h3><button class="xbtn" onclick="UI.tpl=null;closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="frow"><div class="field"><label>Date</label><input type="date" class="ctl" value="${isoDay(t.date)}" onchange="UI.tpl.date=new Date(this.value+'T07:00').toISOString()"></div><div class="field"><label>Driver Name</label><select class="ctl" onchange="UI.tpl.driver=this.value">${USERS.map(u=>`<option ${u.name===t.driver?'selected':''}>${u.name}</option>`).join('')}</select></div></div>
+ <div class="frow"><div class="field"><label>Collection</label><select class="ctl" onchange="UI.tpl.kind=this.value"><option value="site" ${t.kind==='site'?'selected':''}>Site Collection</option><option value="quarry" ${t.kind==='quarry'?'selected':''}>Quarry Collection</option></select></div><div class="field"><label>Customer</label><select class="ctl" onchange="UI.tpl.customer=this.value">${opt(S.customers,t.customer,'Select Customer')}</select></div></div>
+ <div class="field" style="margin-bottom:12px"><label>Collection Address</label><select class="ctl" onchange="UI.tpl.from=this.value">${opt(S.sources,t.from,'Select Source Address')}</select></div>
+ <div class="field" style="margin-bottom:12px"><label>Delivery Address</label><select class="ctl" onchange="UI.tpl.to=this.value">${opt(S.destinations,t.to,'Select Destination Address')}</select></div>
+ <div class="frow"><div class="field"><label>Category</label><select class="ctl" onchange="UI.tpl.cat=this.value;UI.tpl.mat=(MATERIALS[this.value]||[]).length===1?MATERIALS[this.value][0]:'';renderLayer()">${opt(Object.keys(MATERIALS),t.cat,'Select Category')}</select></div><div class="field"><label>Type</label><select class="ctl" onchange="UI.tpl.mat=this.value">${opt(MATERIALS[t.cat]||[],t.mat,'Select Type')}</select></div></div>
+ <div class="frow"><div class="field"><label>Weight (tonne)</label><input class="ctl" type="number" step="0.01" value="${esc(t.weight)}" oninput="UI.tpl.weight=this.value"></div><div class="field"><label>Full Load</label><button type="button" class="tog ${t.full?'on':''}" style="margin-top:6px" onclick="UI.tpl.full=!UI.tpl.full;renderLayer()"><i></i></button></div></div></div>
+ <div class="m-foot"><button class="btn grey" onclick="UI.tpl=null;closeModal()">Cancel</button><button class="btn green" onclick="saveTemplate('${m.id||''}')">Save Template</button></div></div></div>`};
+function saveTemplate(id){const t=UI.tpl;if(!t.customer||!t.from||!t.to||!t.cat)return toast('Fill in customer, addresses and category');
+ if(id)Object.assign(S.templates.find(x=>x.id===id),t);else (S.templates=S.templates||[]).unshift({...t,id:uid()});UI.tpl=null;save();closeModal();render();toast(`Template saved for ${t.driver}`)}
+
+/* ---------------- category types ---------------- */
+PAGES.categories=()=>{const cats=Object.keys(MATERIALS).map((c,i)=>[i+1,c]).filter(([,c])=>match('cq',c,...MATERIALS[c]));
+ return ph('Category &amp; Types','',addBtn("openModal('category')"))+
+ `<div class="card">${listTools('cq','Category or type...')}<table class="tbl stack"><thead><tr><th style="width:70px">Sr. No.</th><th style="width:24%">Category</th><th>Type</th><th style="width:150px">Action</th></tr></thead><tbody>
+ ${cats.map(([n,c])=>`<tr class="catrow"><td data-l="Sr. No.">${n}</td><td data-l="Category"><b>${esc(c)}</b></td><td data-l="Types"><table class="cattbl"><tr><th>Type</th><th style="width:110px">Tonne Rate</th></tr>
+  ${MATERIALS[c].map(t=>`<tr><td>${esc(t)}</td><td>${S.rates.material[c+'|'+t]??0}</td></tr>`).join('')||'<tr><td style="color:var(--ink-3)">No types</td><td>'+(S.rates.material[c+'|']??'')+'</td></tr>'}</table></td>
+  <td data-l=""><div class="actbtns"><button class="abtn dark" onclick="openModal('category',{c:'${jsq(c)}'})">${A.edit}Add/Edit</button><button class="abtn del" onclick="confirmDel('${jsq(c)}',&quot;delCat('${jsq(c)}')&quot;)">${A.trash}Delete</button></div></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No categories match.</td></tr>'}
+ </tbody></table><div class="listfoot">Showing ${cats.length} of ${Object.keys(MATERIALS).length} categories</div></div>`};
+function delCat(c){delete S.materials[c];Object.keys(S.rates.material).forEach(k=>{if(k.startsWith(c+'|'))delete S.rates.material[k]})}
+MODALS.category=m=>{if(!UI.cat){const c=m.c||'';UI.cat={name:c,rows:(c?(MATERIALS[c].length?MATERIALS[c]:['']):['']).map(t=>({t,r:c?(S.rates.material[c+'|'+t]??0):0}))}}const d=UI.cat;
+ return `<div class="overlay" onclick="if(event.target===this){UI.cat=null;closeModal()}"><div class="modal"><div class="m-head"><h3>${m.c?'Edit':'Add'} Category</h3><button class="xbtn" onclick="UI.cat=null;closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="field" style="margin-bottom:14px"><label>Category</label><input class="ctl" value="${esc(d.name)}" oninput="UI.cat.name=this.value"></div>
+ <table class="cattbl" style="max-width:none"><tr><th>Type</th><th style="width:130px">Tonne Rate €</th><th style="width:44px"></th></tr>
+ ${d.rows.map((r,i)=>`<tr><td><input class="ctl" style="height:34px;min-width:0;width:100%" value="${esc(r.t)}" oninput="UI.cat.rows[${i}].t=this.value"></td><td><input class="rin" type="number" step="0.01" value="${r.r}" oninput="UI.cat.rows[${i}].r=+this.value||0"></td><td><button class="xbtn" style="width:28px;height:28px" onclick="UI.cat.rows.splice(${i},1);renderLayer()" aria-label="Remove type">${A.x}</button></td></tr>`).join('')}</table>
+ <button class="btn ghost sm" style="margin-top:10px" onclick="UI.cat.rows.push({t:'',r:0});renderLayer()">${A.plus}Add Type</button></div>
+ <div class="m-foot"><button class="btn grey" onclick="UI.cat=null;closeModal()">Cancel</button><button class="btn green" onclick="saveCat('${jsq(m.c||'')}')">Save Category</button></div></div></div>`};
+function saveCat(old){const d=UI.cat,name=d.name.trim();if(!name)return toast('Enter the category name');if(name!==old&&S.materials[name])return toast('That category already exists');
+ const rows=d.rows.map(r=>({t:r.t.trim(),r:r.r})).filter((r,i,a)=>r.t||a.length===1);
+ if(old){delCat(old)}
+ const mats={};Object.keys(S.materials).forEach(k=>mats[k]=S.materials[k]);
+ // keep the category in the same place when editing
+ const order=Object.keys(S.materials);const pos=old?Object.keys(MATERIALS).indexOf(old):order.length;
+ const next={};const keys=Object.keys(MATERIALS).filter(k=>k!==old&&S.materials[k]);keys.splice(pos<0?keys.length:pos,0,name);
+ keys.forEach(k=>next[k]=k===name?rows.filter(r=>r.t).map(r=>r.t):S.materials[k]);S.materials=next;
+ rows.forEach(r=>S.rates.material[name+'|'+r.t]=r.r);
+ UI.cat=null;save();applyShared();closeModal();render();toast(`${name} saved`)}
+
+/* ---------------- registrations ---------------- */
+PAGES.registrations=()=>{const ws=weekStart();
+ return ph('Registrations','Trucks the drivers can pick in the app',`<button class="btn" onclick="openModal('addVehicle')">${A.plus}Add Vehicle</button>`)+
+ `<div class="card"><table class="tbl stack"><thead><tr><th>Registration</th><th>Vehicle Type</th><th>Model</th><th>Usual Driver</th><th>Docket Book</th><th>Last Vehicle Check</th><th class="num">Loads This Week</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${TRUCKS.map(t=>{const ck=S.checks.filter(c=>c.reg===t.reg).sort((a,b)=>b.date.localeCompare(a.date))[0],dr=USERS.filter(u=>u.reg===t.reg).map(u=>u.name).join(', ');const lt=LOAD_TYPES[t.type];
+  return `<tr><td data-l="Reg"><b>${esc(t.reg)}</b></td><td data-l="Type"><span class="vt">${t.type}</span></td><td data-l="Model">${esc(t.desc)}</td><td data-l="Driver">${esc(dr||'—')}</td><td data-l="Docket book">${lt?lt.title+(lt.prefix?' ('+lt.prefix.trim()+')':''):'—'}</td><td data-l="Last check">${ck?`${fmtD(ck.date)} ${ck.nil?'<span class="pill green">NIL defects</span>':'<span class="pill red">Defects</span>'}`:'<span class="pill">No checks yet</span>'}</td><td data-l="Loads" class="num">${S.loads.filter(l=>l.reg===t.reg&&l.status!=='Draft'&&D(l.date)>=ws).length}</td><td data-l="Status"><span class="pill green"><span class="dot"></span>Active</span></td><td data-l=""><button class="abtn" onclick="UI.cf={reg:'${t.reg}',f:'All'};nav('checks');UI.cf={reg:'${t.reg}',f:'All'};render()">${A.clip}Vehicle Checks</button></td></tr>`}).join('')}
+ </tbody></table><div class="listfoot">Showing ${TRUCKS.length} vehicles</div></div>`;
+};
+MODALS.addVehicle=()=>`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>Add Vehicle</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="frow"><div class="field"><label>Registration</label><input class="ctl" id="nvReg" placeholder="e.g. 241-WW-1234"></div><div class="field"><label>Vehicle Type</label><select class="ctl" id="nvType">${Object.keys(LOAD_TYPES).map(k=>`<option>${k}</option>`).join('')}</select></div></div>
+ <div class="field"><label>Make / Model</label><input class="ctl" id="nvDesc" placeholder="e.g. Volvo FH 500 · tipper trailer"></div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn green" onclick="addVehicle()">Save Vehicle</button></div></div></div>`;
+function addVehicle(){const reg=document.getElementById('nvReg').value.trim().toUpperCase(),type=document.getElementById('nvType').value,desc=document.getElementById('nvDesc').value.trim();
+ if(!reg)return toast('Enter the registration');if(TRUCKS.some(t=>t.reg===reg))return toast('That registration is already on the list');
+ const t={reg,type,desc:desc||type};S.extraTrucks=(S.extraTrucks||[]).concat(t);TRUCKS.push(t);save();closeModal();render();toast(`${reg} added - drivers can pick it in the app`)}
+
+/* ---------------- vehicle checks ---------------- */
+PAGES.checks=()=>{const cf=UI.cf||(UI.cf={f:'All',reg:''});
+ let list=[...S.checks].sort((a,b)=>b.date.localeCompare(a.date));
+ if(cf.reg)list=list.filter(c=>c.reg===cf.reg);
+ if(cf.f==='Defects')list=list.filter(c=>!c.nil);if(cf.f==='Open defects')list=list.filter(c=>c.defect&&c.defect.status==='Open');if(cf.f==='NIL defects')list=list.filter(c=>c.nil);
+ return ph('Vehicle Checks','Daily walkaround checklists submitted from the app')+
+ `<div class="chips">${['All','Open defects','Defects','NIL defects'].map(x=>`<button class="chip ${cf.f===x?'on':''}" onclick="UI.cf.f='${x}';render()">${x}${x==='Open defects'&&openDefects().length?' ('+openDefects().length+')':''}</button>`).join('')}
+  <select class="ctl" style="height:34px" onchange="UI.cf.reg=this.value;render()"><option value="">All vehicles</option>${TRUCKS.map(t=>`<option ${cf.reg===t.reg?'selected':''}>${t.reg}</option>`).join('')}</select></div>
+ <div class="card"><table class="tbl stack"><thead><tr><th>Date</th><th>Registration</th><th>Driver</th><th class="num">Odometer</th><th>Result</th><th>Defects</th><th>Defect Status</th><th>Actions</th></tr></thead><tbody>
+ ${list.map(c=>{const x=Object.entries(c.items||{}).filter(([,v])=>v.x);return `<tr><td data-l="Date">${fmtD(c.date)}<span class="cell-sub">${hm(c.date)}</span></td><td data-l="Reg"><b>${esc(c.reg)}</b><span class="cell-sub"><span class="vt">${truckType(c.reg)}</span></span></td><td data-l="Driver">${esc(c.driver)}</td><td data-l="Odometer" class="num">${esc(c.odo)} km</td><td data-l="Result">${c.nil?'<span class="pill green">NIL defects</span>':'<span class="pill red">Defects</span>'}</td><td data-l="Defects">${x.length?x.map(([k,v])=>`<b>${esc(k)}</b><span class="cell-sub">${esc(v.rem||'')}</span>`).join(''):(c.remarks?`<span class="cell-sub">${esc(c.remarks)}</span>`:'—')}</td><td data-l="Status">${c.defect?(c.defect.status==='Open'?'<span class="pill red"><span class="dot"></span>Open</span>':`<span class="pill green"><span class="dot"></span>Fixed</span><span class="cell-sub">${c.defect.fixedOn?fmtD(c.defect.fixedOn):''}</span>`):'—'}</td>
+  <td data-l=""><div class="actbtns"><button class="abtn" onclick="openModal('check',{id:'${c.id}'})">${A.eye}View Checklist</button>${c.defect&&c.defect.status==='Open'?`<button class="abtn green" onclick="fixDefect('${c.id}')">${A.check}Mark Fixed</button>`:''}</div></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No checklists match.</td></tr>'}
+ </tbody></table><div class="listfoot">Showing ${list.length} checklists</div></div>`;
+};
+function fixDefect(id){const c=S.checks.find(x=>x.id===id);c.defect={status:'Fixed',fixedOn:new Date().toISOString()};save();UI.modal=null;render();toast(`Defect on ${c.reg} marked fixed`)}
+MODALS.check=m=>{const c=S.checks.find(x=>x.id===m.id);return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal wide"><div class="m-head"><h3>Vehicle Checklist · ${esc(c.reg)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="certwrap">${checkPaper(c)}</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${c.defect&&c.defect.status==='Open'?`<button class="btn" onclick="fixDefect('${c.id}')">${A.check}Mark Fixed</button>`:''}<button class="btn green" onclick="toast('Checklist downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
+
+/* ---------------- drivers ---------------- */
+PAGES.drivers=()=>{const ws=weekStart();
+ return ph('Drivers','Everyone who signs in to the driver app')+
+ `<div class="card"><table class="tbl stack"><thead><tr><th>Name</th><th>Employee No.</th><th>Role</th><th>Phone</th><th>Usual Vehicle</th><th>Today</th><th class="num">Hours This Week</th><th class="num">Loads This Week</th><th>Last Vehicle Check</th><th>Actions</th></tr></thead><tbody>
+ ${USERS.map(u=>{const c=S.clock[u.id],m=sum(S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws),s=>mins(s.in,s.out))+(c?mins(c.since,new Date()):0),ck=S.checks.filter(x=>x.driver===u.name).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  return `<tr><td data-l="Name"><b>${esc(u.name)}</b></td><td data-l="Emp No.">${u.emp}</td><td data-l="Role">${esc(u.role)}</td><td data-l="Phone">${u.phone}</td><td data-l="Vehicle">${u.reg}<span class="cell-sub"><span class="vt">${truckType(u.reg)}</span></span></td><td data-l="Today">${c?`<span class="pill green"><span class="dot"></span>Clocked in ${hm(c.since)}</span>`:'<span class="pill">Not clocked in</span>'}</td><td data-l="Hours" class="num">${hrsFmt(m)}</td><td data-l="Loads" class="num">${S.loads.filter(l=>l.driver===u.name&&l.status!=='Draft'&&D(l.date)>=ws).length}</td><td data-l="Last check">${ck?fmtD(ck.date):'—'}</td><td data-l=""><button class="abtn" onclick="UI.tw=0;nav('timesheets');openTs('${u.id}',0)">${A.clock}View Timesheet</button></td></tr>`}).join('')}
+ </tbody></table><div class="listfoot">Showing ${USERS.length} drivers · PIN for the demo is 1111</div></div>`;
+};
+
+/* ---------------- timesheets ---------------- */
+PAGES.timesheets=()=>{const wk=weeks(),wi=UI.tw??1,ws=wk[wi],f=UI.tf||'All';
+ let rows=tsRows(ws);if(f==='Waiting on the office')rows=rows.filter(r=>!r.approved);if(f==='Approved')rows=rows.filter(r=>r.approved);
+ const we=new Date(ws);we.setDate(we.getDate()+6);
+ return ph('Timesheets','Clock in / out from the driver app, approved by the week')+
+ `<div class="chips">${wk.map((d,i)=>`<button class="chip ${i===wi?'on':''}" onclick="UI.tw=${i};render()">${i===0?'This week':i===1?'Last week':'Week of '+fmtShort(d.toISOString())}</button>`).join('')}<span style="width:14px"></span>
+ ${['All','Waiting on the office','Approved'].map(x=>`<button class="chip ${f===x?'on':''}" onclick="UI.tf='${x}';render()">${x}</button>`).join('')}</div>
+ <div class="card"><div class="card-h"><h3>Week ${fmtShort(ws.toISOString())} – ${fmtShort(we.toISOString())}</h3>${rows.some(r=>!r.approved&&!r.live)?`<button class="btn green sm" style="margin-left:auto" onclick="approveAll(${wi})">${A.check}Approve all</button>`:''}</div>
+ <table class="tbl stack"><thead><tr><th>Driver</th><th>Week</th><th class="num">Days</th><th class="num">Hours</th><th>Vehicles</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td data-l="Driver"><b>${esc(r.u.name)}</b><span class="cell-sub">${r.u.emp}</span></td><td data-l="Week">${fmtShort(ws.toISOString())}</td><td data-l="Days" class="num">${r.days}</td><td data-l="Hours" class="num"><b>${hrsFmt(r.mins)}</b></td><td data-l="Vehicles">${[...new Set(r.sh.map(s=>s.reg).concat(r.live?[r.live.reg]:[]))].join(', ')}</td><td data-l="Status">${r.live?'<span class="pill blue"><span class="dot"></span>Clocked in now</span>':r.approved?'<span class="pill green"><span class="dot"></span>Approved</span>':'<span class="pill amber"><span class="dot"></span>Waiting on the office</span>'}</td><td data-l=""><button class="abtn" onclick="openTs('${r.u.id}',${wi})">${A.eye}View Week</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No timesheets match.</td></tr>'}
+ </tbody></table></div>`;
+};
+function openTs(uid,wi){UI.drawer={type:'ts',uid,wi};renderLayer()}
+DRAWERS.ts=d=>{const ws=weeks()[d.wi],r=tsRows(ws).find(x=>x.u.id===d.uid);if(!r)return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>No shifts</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="pane-body"><div class="empty">No clock-ins that week.</div></div></div></div>`;
+ const days={};r.sh.forEach(s=>{const k=D(s.in).toDateString();(days[k]=days[k]||[]).push(s)});
+ return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>${esc(r.u.name)} · week of ${fmtShort(ws.toISOString())}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="pane-body"><div class="tiles" style="grid-template-columns:repeat(3,1fr)">${tile('clock','',hrsFmt(r.mins),'Hours')}${tile('dash','',r.days,'Days')}${tile('truck','',new Set(r.sh.map(s=>s.reg)).size,'Vehicles')}</div>
+ <div class="kv"><div><span>Job type</span><b>Driver</b></div><div><span>Status</span><b>${r.live?'Clocked in now':r.approved?'Approved':'Waiting on the office'}</b></div><div><span>Clocked in from</span><b>Driver app · location captured</b></div></div>
+ ${Object.entries(days).map(([k,arr])=>`<div class="dayh">${fmtShort(new Date(k).toISOString())} · ${hrsFmt(sum(arr,s=>mins(s.in,s.out)))}</div><div class="kv">${arr.map(s=>`<div><span>${hm(s.in)} – ${hm(s.out)} · ${esc(s.reg)}</span><b>${hrsFmt(mins(s.in,s.out))}</b></div>`).join('')}</div>`).join('')}
+ ${r.live?`<div class="dayh">Today · still clocked in</div><div class="kv"><div><span>${hm(r.live.since)} – now · ${esc(r.live.reg)}</span><b>${hrsFmt(mins(r.live.since,new Date()))}</b></div></div>`:''}</div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${r.approved||r.live?'':`<button class="btn green" onclick="approveWeek('${r.u.id}',${d.wi})">${A.check}Approve the week</button>`}</div></div></div>`};
+function approveWeek(uid,wi){const r=tsRows(weeks()[wi]).find(x=>x.u.id===uid);r.sh.forEach(s=>s.approved=true);save();UI.drawer=null;render();toast(`${r.u.name}'s week approved - ${hrsFmt(r.mins)}`)}
+function approveAll(wi){const rows=tsRows(weeks()[wi]).filter(r=>!r.approved&&!r.live);rows.forEach(r=>r.sh.forEach(s=>s.approved=true));save();render();toast(`${rows.length} timesheet${rows.length>1?'s':''} approved`)}
+
+/* ---------------- boot ---------------- */
+document.getElementById('burger').innerHTML=A.menu;
+{const g=NAV.find(n=>n.items&&n.items.some(i=>i.id===P));if(g)OPEN.add(g.group)}
+render();
+setInterval(()=>{if(P==='dashboard'&&!UI.modal&&!UI.drawer)render()},60000);
+</script>
+</body>
+</html>

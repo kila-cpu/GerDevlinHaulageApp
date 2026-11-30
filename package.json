@@ -1,0 +1,13 @@
+{
+  "name": "ger-devlin-haulage-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ger Devlin Haulage - driver mobile app and office admin backend wireframes",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

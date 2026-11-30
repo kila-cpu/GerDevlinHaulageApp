@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Devlin Haulage</title>
+<link rel="stylesheet" href="paper.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#141414; --brand-2:#2b2b2b; --chrome:#c9ced4; --brand-t:rgba(255,255,255,.14);
+  --navy:#0a0a0a; --slate:#1f1f1f; --green:#16a34a; --ink:#111827; --mute:#6b7280;
+  --line:#e5e7eb; --bg:#f3f4f6; --quarry:#7c5a2a; --site:#1d4ed8; --amber:#d97706; --red:#c0262d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#d9dcdf;color:var(--ink);font-size:15px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.phone{width:100%;max-width:420px;height:100dvh;margin:0 auto;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+@media(min-width:600px){body{padding:20px 0}.phone{height:880px;max-height:calc(100vh - 40px);border-radius:40px;border:10px solid #0a0a0a;box-shadow:0 30px 60px rgba(0,0,0,.35)}}
+.backportal{display:none}
+@media(min-width:600px){.backportal{display:block;position:fixed;top:18px;left:18px;z-index:5;background:#fff;border:1px solid #c9cdd2;color:#111;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;text-decoration:none}.backportal:hover{border-color:#111}}
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+.sb{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:var(--brand);color:#fff;font-weight:600;font-size:14px}
+.sb.dark{background:var(--navy)}
+.sb svg{width:16px;height:16px;margin-left:5px}
+.content{flex:1;overflow-y:auto;min-height:0;padding:16px 14px 24px}
+svg{flex:none}
+/* login */
+.login{flex:1;background:var(--navy);display:flex;flex-direction:column;align-items:center;padding:56px 22px 20px}
+.logo-circle{width:220px;height:220px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px #3a3a3a;margin-bottom:50px;overflow:hidden}
+.logo-circle img{width:178px;height:178px;object-fit:contain}
+.login-panel{width:100%;background:var(--slate);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.login-panel select,.login-panel input{width:100%;height:42px;border-radius:9px;border:0;background:#4a4d52;color:#fff;padding:0 14px;font-size:14px;letter-spacing:.3px;appearance:none}
+.login-panel input::placeholder{color:#dfe3ea}
+.btn-brand{width:100%;height:46px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.login .btn-brand{margin-top:22px;background:linear-gradient(180deg,#e4e7ea,#9ea4ab);color:#111;box-shadow:inset 0 1px 0 #fff}
+.login-hint{color:#8b8f96;font-size:12px;margin-top:14px}
+/* home header */
+.hh{background:var(--brand);color:#fff;padding:12px 14px 16px;flex:none;border-bottom:2px solid #3a3a3a}
+.hh-top{display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#f1f3f5,#b9bec4);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.hh-name{font-weight:700;font-size:18px;line-height:1.15}
+.hh-time{font-size:12px;opacity:.95;display:flex;align-items:center;gap:5px;margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+.dot.off{background:#9ca3af}
+.round-btn{width:34px;height:34px;border-radius:50%;background:var(--brand-t);display:flex;align-items:center;justify-content:center;position:relative}
+.round-btn svg{width:18px;height:18px}
+.badge{position:absolute;top:-2px;right:-2px;background:#f59e0b;color:#111;font-size:10px;font-weight:700;border-radius:9px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+.hh-actions{display:flex;gap:8px;margin-top:14px}
+.hh-actions button{flex:1;height:40px;border-radius:8px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff}
+.btn-clockin{background:var(--green)}.btn-clockout{background:#3a3a3a}.btn-switch{background:var(--brand-t)}
+.hh-actions svg{width:17px;height:17px}
+.sect-title{font-weight:700;font-size:16px;margin:4px 2px 12px}
+.qa{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#2c2c2c,#111 70%);border:1px solid #3d3d3d;color:#fff;border-radius:10px;padding:12px;margin-bottom:12px;width:100%;text-align:left;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.qa .ic{width:42px;height:42px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));display:flex;align-items:center;justify-content:center}
+.qa .ic svg{width:22px;height:22px}
+.qa b{display:block;font-size:15px}.qa small{font-size:12px;opacity:.85}
+.qa .chev{margin-left:auto;opacity:.8;width:18px;height:18px}
+.qa.locked{background:#9ca3af;border-color:#9ca3af}
+.lockpill{margin-left:auto;background:#1f2937;color:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+.lockpill svg{width:13px;height:13px}
+.qa .count{background:linear-gradient(180deg,#f1f3f5,#c3c8ce);color:#111;border-radius:12px;font-size:11px;font-weight:700;padding:3px 8px;margin-left:auto;white-space:nowrap}
+.qa .count.green{background:#22c55e;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.stat{background:#fff;border-radius:10px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat b{display:block;font-size:19px;font-weight:800}.stat small{color:var(--mute);font-size:11px;font-weight:600}
+.ver{text-align:center;color:var(--mute);font-size:12px;margin-top:6px}
+/* tabs */
+.tabs{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 0 14px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#9ca3af;font-weight:500}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--brand);font-weight:700}
+/* sub header */
+.sh{flex:none;height:56px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line)}
+.sh h1{font-size:16px;font-weight:700;margin:0;text-align:center;flex:1}
+.backbtn{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.backbtn svg{width:18px;height:18px}
+.sh .sp{width:34px}
+/* lists */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;margin-bottom:12px}
+.search svg{width:18px;height:18px;color:#9ca3af}
+.search input{border:0;outline:0;flex:1;background:none}
+.lbl-row{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.3px;margin:4px 2px 10px;text-transform:uppercase}
+.lbl-row span:last-child{text-transform:none;font-weight:500}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h3{margin:0;font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card .when{font-size:13px;font-weight:600;color:#374151;margin-top:3px}
+.kv{font-size:13px;margin-top:8px;display:flex;gap:10px}
+.kv span:first-child{color:var(--mute);min-width:66px;flex:none}
+.kv span:last-child{font-weight:600}
+.card-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;align-items:center}
+.btn-pdf{background:var(--brand);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center}
+.btn-pdf svg{width:15px;height:15px}
+.btn-pdf.amber{background:var(--amber)}
+.pinned{flex:none;background:var(--brand);color:#fff;height:54px;width:100%;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pinned svg{width:18px;height:18px}
+.pinned.green{background:var(--green)}
+.pills{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pill{border:1px solid #d1d5db;background:#fff;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;color:#374151;display:flex;gap:6px;align-items:center}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.2px;display:inline-flex;align-items:center;gap:4px}
+.tag.quarry{background:#f5ecdf;color:var(--quarry)}.tag.site{background:#e3ebfd;color:var(--site)}
+.status{margin-left:auto;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;background:#f1f5f9;color:#475569;text-transform:uppercase;letter-spacing:.3px}
+.status.ok{background:#dcfce7;color:#15803d}.status.warn{background:#fef3c7;color:#b45309}
+.empty{text-align:center;color:var(--mute);padding:40px 20px}
+.empty svg{width:44px;height:44px;color:#cbd5e1;margin-bottom:8px}
+/* forms */
+.info{background:#eef0f3;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:14px}
+.info span:nth-child(odd){color:var(--mute)}.info span:nth-child(even){font-weight:600}
+.f-lbl{font-size:13px;font-weight:600;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.f-in{width:100%;height:46px;border:1px solid #d1d5db;border-radius:10px;padding:0 13px;background:#fff;outline:none}
+textarea.f-in{height:74px;padding:10px 13px;resize:none}
+.f-in:focus{border-color:var(--brand)}
+.f-in.err{border-color:var(--red);box-shadow:0 0 0 2px rgba(192,38,45,.15)}
+select.f-in.dark{border:1.5px solid #111827;font-weight:600}
+.ctable{width:100%;border-collapse:collapse;font-size:13px;background:#fff;margin-top:14px}
+.ctable th{background:var(--brand);color:#fff;font-weight:600;padding:8px 6px;text-align:left;font-size:12px}
+.ctable td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:middle}
+.ctable tr.sec td{background:#e5e7eb;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+.ctable input[type=text]{width:100%;border:1px solid #e5e7eb;border-radius:6px;height:30px;padding:0 6px;font-size:12px}
+.ctable td.c{text-align:center}
+.cb{width:22px;height:22px;accent-color:var(--brand)}
+.tri{width:28px;height:28px;border:1.5px solid #6b7280;border-radius:5px;background:#fff;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.tri svg{width:18px;height:18px;stroke-width:3}
+.tri.ok{background:#111;border-color:#111;color:#fff}
+.tri.x{background:#c0262d;border-color:#c0262d;color:#fff}
+.nil{display:flex;align-items:center;gap:12px;margin:16px 0 12px;font-weight:600;font-size:14px}
+.nil .box{width:42px;height:34px;border:1.5px solid #9ca3af;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--green);cursor:pointer}
+.nil .box svg{width:22px;height:22px}
+.btn-green{width:100%;height:44px;border-radius:8px;background:var(--green);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-green svg{width:18px;height:18px}
+.photos-h{display:flex;align-items:center;gap:8px;font-weight:700;margin:20px 0 10px}
+.photos-h svg{width:20px;height:20px}
+.photos{display:flex;gap:10px;flex-wrap:wrap}
+.ph-add,.ph{width:96px;height:96px;border-radius:12px;background:#e9ebee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6b7280;font-size:12px;position:relative;overflow:hidden}
+.ph-add svg{width:30px;height:30px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.ph button svg{width:13px;height:13px}
+.sigrow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;width:100%;text-align:left;margin-top:6px}
+.sigrow svg{width:18px;height:18px;color:#4b5563}
+.sigrow .chev{margin-left:auto;color:#9ca3af}
+.sigrow img{height:46px;max-width:60%;object-fit:contain}
+.sigrow.done{border-color:#86efac;background:#f0fdf4}
+/* segmented */
+.segband{background:var(--brand);padding:10px 14px 12px;flex:none}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px}
+.seg button{flex:1;height:34px;border-radius:8px;color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:linear-gradient(180deg,#fff,#dfe2e6);color:#111}
+.seg .n{width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;display:flex;align-items:center;justify-content:center}
+.banner{display:flex;gap:10px;align-items:flex-start;background:#f3f4f6;border:1px solid #d1d5db;color:#1f2937;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.banner svg{width:18px;height:18px;flex:none;margin-top:1px}
+.banner b{display:block}
+.banner.amber{background:#fef3c7;border-color:#fde68a;color:#78350f}
+.twobtn{display:flex;gap:10px;padding:10px 14px 14px;background:#fff;border-top:1px solid var(--line);flex:none}
+.twobtn button{flex:1;height:48px;border-radius:10px;font-weight:600}
+.twobtn .sec{background:#fff;border:1px solid #d1d5db}
+.twobtn .pri{background:var(--brand);color:#fff}
+.twobtn .pri.green{background:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.wrow{display:flex;gap:10px}
+.wrow .f-in{flex:1}
+.btn-full{flex:none;height:46px;padding:0 14px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.btn-full svg{width:16px;height:16px}
+.typecards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.typecard{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.typecard svg{width:22px;height:22px}
+.typecard b{font-size:14px}.typecard small{color:var(--mute);font-size:11px}
+.typecard.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:#fafafa}
+.btn-outline{width:100%;height:46px;border-radius:10px;border:1.5px solid var(--brand);color:var(--brand);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff}
+.btn-outline svg,.btn-brand svg{width:18px;height:18px}
+.route{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-top:8px}
+.route div{display:flex;gap:8px;align-items:center}
+.route i{width:9px;height:9px;border-radius:50%;border:2px solid #111;flex:none}
+.route div:last-child i{background:#111}
+.route .ln{width:2px;height:10px;background:#d1d5db;margin-left:3.5px}
+/* agg loads (client wireframes) */
+.ltable{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;background:#fff}
+.ltable th{background:var(--brand);color:#e9ecef;font-weight:600;padding:11px 6px;text-align:left;font-size:12.5px}
+.ltable td{padding:11px 6px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.ltable tr{cursor:pointer}
+.ltable td small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px;font-weight:600}
+.ltable td small.d{color:var(--amber)}.ltable td small.l{color:#2563eb}.ltable td small.t{color:#15803d}
+.lwrap{flex:1;overflow-y:auto;min-height:0;background:#efeef0}
+.actbar{flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:10px 22px 8px;background:#fff;border-top:1px solid var(--line)}
+.actbar button{display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;font-size:13px;color:#111}
+.actbar .rb{width:48px;height:48px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.actbar .rb svg{width:24px;height:24px}
+.actbar .rb.big{width:64px;height:64px;background:linear-gradient(180deg,#3a3a3a,#0b0b0b);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.actbar .rb.big svg{width:30px;height:30px}
+.picker{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;animation:fade .15s}
+.pickbox{background:#fff;border:1.5px solid #9ca3af;border-radius:16px;padding:18px 16px 20px;width:100%;text-align:center}
+.pickbox h3{margin:0 0 16px;font-size:16px;color:#111}
+.pickrow{display:flex;justify-content:space-around;gap:10px}
+.pickrow button{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600;font-size:14px;color:#111}
+.pickrow .circ{width:76px;height:76px;border-radius:50%;background:linear-gradient(180deg,#3a3a3a,#0b0b0b);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #d6d9dd}
+.pickrow .circ svg{width:34px;height:34px}
+.xbtn{width:40px;height:40px;border-radius:50%;background:#ef4444;color:#fff;display:flex;align-items:center;justify-content:center}
+.xbtn svg{width:20px;height:20px}
+.dnum{background:var(--brand);color:#e9ecef;text-align:center;font-weight:600;font-size:14px;padding:13px;border-radius:2px;margin-bottom:4px}
+.fl{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;margin:14px 2px 6px}
+.addbtn{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.addbtn svg{width:16px;height:16px}
+.g-in{width:100%;height:46px;border:1px solid transparent;border-radius:6px;padding:0 13px;background:#f1f4f7;outline:none;appearance:none;-webkit-appearance:none}
+textarea.g-in{height:84px;padding:12px 13px;resize:none}
+.g-in:focus{border-color:#111}
+.g-in.err{border-color:var(--red);box-shadow:0 0 0 2px rgba(192,38,45,.15)}
+.vtypes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vtypes button{height:52px;border-radius:6px;background:#f1f4f7;font-size:11.5px;font-weight:600;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.vtypes button svg{width:18px;height:18px;opacity:.7}
+.vtypes button.on{background:#111;color:#fff;border-color:#111}
+.vtypes.err button{border-color:rgba(192,38,45,.5)}
+.sigbig{width:100%;height:300px;background:#f1f4f7;border-radius:4px;touch-action:none;display:block;border:1.5px solid transparent}
+.sigbig.saved{border-color:#86efac}
+.sigbtns{display:flex;gap:10px;margin-top:10px}
+.sigbtns button{flex:1;height:44px;border-radius:4px;color:#fff;font-weight:600}
+.sigbtns .rs{background:#e06414}.sigbtns .sv{background:#16a34a}
+.tmpl{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;font-weight:500}
+.tmpl input{width:22px;height:22px;accent-color:#111}
+.uploadbox{border:1.5px solid #9ca3af;border-radius:16px;padding:18px 14px 20px;text-align:center;margin-top:40px}
+.uploadbox h3{margin:0 0 16px;font-size:15px;color:#111}
+.docprev{margin-top:16px;border-radius:12px;overflow:hidden;background:#111;position:relative}
+.docprev img{width:100%;max-height:300px;object-fit:contain;display:block}
+.docprev button{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.docprev button svg{width:16px;height:16px}
+.scanov{position:absolute;inset:0;z-index:55;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:16px;animation:fade .15s}
+.scanhd{color:#fff;font-weight:700;font-size:16px;margin-top:20px}
+.scanvf{position:relative;width:100%;height:380px;border-radius:14px;overflow:hidden;background:#1a1a1a;display:flex;align-items:center;justify-content:center}
+.scanvf img{max-width:100%;max-height:100%;object-fit:contain;opacity:.85}
+.scanvf .corners{position:absolute;inset:22px;pointer-events:none}
+.scanvf .corners i{position:absolute;width:30px;height:30px;border:4px solid #fff;border-radius:4px}
+.scanvf .corners i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+.scanvf .corners i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.scanvf .corners i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+.scanvf .corners i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+.scanline{position:absolute;left:8%;right:8%;height:3px;background:#e5e7eb;box-shadow:0 0 18px 6px rgba(255,255,255,.45);animation:scanmv 1.3s ease-in-out infinite alternate}
+@keyframes scanmv{from{top:8%}to{top:90%}}
+.scansteps{width:100%;background:#1c1c1c;border-radius:12px;padding:10px 14px}
+.scansteps div{display:flex;align-items:center;gap:10px;color:#6b7280;font-size:14px;padding:5px 0}
+.scansteps div.done{color:#fff}.scansteps div.done svg{color:#22c55e}.scansteps div.cur{color:#fff;font-weight:600}
+.spin{width:16px;height:16px;border:2.5px solid #444;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.docprev.scanned{background:#fff;border:1px solid var(--line)}
+.okline{display:flex;gap:8px;align-items:center;color:#15803d;font-weight:600;font-size:13px;margin-top:10px;justify-content:center}
+.okline svg{width:16px;height:16px}
+.mapbox{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:4px 0 12px}
+.mapbox svg{display:block;width:100%;height:auto}
+/* clock screen */
+.clockcard{background:linear-gradient(135deg,#2c2c2c,#0e0e0e 70%);color:#fff;border-radius:14px;padding:18px;margin-bottom:16px;border:1px solid #3d3d3d}
+.clockcard .st{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.9}
+.clockcard .big{font-size:40px;font-weight:800;letter-spacing:-1px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.clockcard .meta{font-size:13px;opacity:.85}
+.clockcard .acts{display:flex;gap:8px;margin-top:16px}
+.clockcard .acts button{flex:1;height:44px;border-radius:9px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff}
+.clockcard .acts svg{width:17px;height:17px}
+.shift{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;gap:12px;align-items:center}
+.shift .day{width:46px;height:46px;border-radius:10px;background:#f1f2f4;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.shift .day b{font-size:16px;line-height:1}.shift .day small{font-size:10px;color:var(--mute);font-weight:700;text-transform:uppercase}
+.shift .mid{flex:1;min-width:0}
+.shift .mid b{font-size:14px}.shift .mid small{display:block;color:var(--mute);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift .hrs{font-weight:800;font-size:15px}
+.shift.live{border:1.5px solid #86efac}
+/* sheets */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px 20px;max-height:88%;overflow-y:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sheet h2{font-size:18px;margin:0 0 4px}
+.sheet .sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;text-align:left;margin-bottom:10px;background:#fafafa}
+.opt .oi{width:40px;height:40px;border-radius:10px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center}
+.opt .oi svg{width:20px;height:20px}
+.opt b{display:block;font-size:14px}.opt small{color:var(--mute);font-size:12px}
+.opt .chev{margin-left:auto;width:18px;height:18px;color:#9ca3af}
+.sheet-btns{display:flex;gap:10px;margin-top:16px}
+.sheet-btns button{flex:1;height:46px;border-radius:10px;font-weight:600}
+.sheet-btns .sec{border:1px solid #d1d5db}
+.sheet-btns .pri{background:var(--brand);color:#fff}
+.sheet-btns .pri.green{background:var(--green)}
+.cancel{display:block;width:100%;text-align:center;color:var(--mute);font-weight:600;padding:12px;margin-top:4px}
+.sigpad{width:100%;height:200px;border:1.5px dashed #94a3b8;border-radius:12px;background:#fafafa;touch-action:none;display:block}
+.gps{display:flex;gap:8px;align-items:center;font-size:12px;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;margin-top:12px}
+.gps svg{width:15px;height:15px}
+.notif{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.notif .oi{width:36px;height:36px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.notif .oi svg{width:18px;height:18px}
+.notif b{font-size:14px;display:block}.notif small{color:var(--mute);font-size:12px}
+.success-ic{width:64px;height:64px;border-radius:50%;background:#dcfce7;color:var(--green);display:flex;align-items:center;justify-content:center;margin:6px auto 12px}
+.success-ic svg{width:34px;height:34px}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:90;max-width:85%;text-align:center;animation:fade .2s}
+/* profile */
+.rec{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.rec h3{margin:0 0 12px;font-size:15px;display:inline-block;border-bottom:2.5px solid var(--brand);padding-bottom:3px}
+.rec .row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #f3f4f6}
+.rec .row span:first-child{color:var(--mute)}.rec .row span:last-child{font-weight:600}
+.file{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:8px}
+.file label{background:#e5e7eb;border-radius:6px;padding:7px 10px;font-weight:600;font-size:12px;cursor:pointer}
+.file input[type=file]{display:none}
+.expiry{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px}
+.expiry input{border:1px solid #d1d5db;border-radius:8px;height:36px;padding:0 8px;flex:1}
+/* pdf viewer */
+.pdfv{position:absolute;inset:0;background:#525659;z-index:60;display:flex;flex-direction:column}
+.pdfbar{flex:none;background:#323639;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.pdfbar b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdfbar button{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12)}
+.pdfbar button svg{width:17px;height:17px}
+.pdfscroll{flex:1;overflow:auto;padding:14px 10px}
+@media print{body{background:#fff;padding:0}.phone{all:unset}#app,.pdfbar,.toast{display:none!important}.pdfv{position:static;background:#fff}.pdfscroll{overflow:visible;padding:0}.paper{box-shadow:none;max-width:700px;margin:0 auto;page-break-after:always;font-size:12px}}
+</style>
+</head>
+<body>
+<a class="backportal" href="index.html">&larr; Back to portals</a>
+<div class="phone" id="phone"><div id="app"></div></div>
+<input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
+<script src="shared.js"></script>
+<script>
+
+/* ---------------- routing ---------------- */
+let R={name:'login'},STACK=[],UI={};
+function go(name,p={}){STACK.push(R);R={name,...p};UI.sheet=null;render();scrollTop()}
+function back(){R=STACK.pop()||{name:'home'};UI.sheet=null;render()}
+function tab(name){STACK=[];R={name};UI.sheet=null;render();scrollTop()}
+function scrollTop(){const c=document.querySelector('.content');if(c)c.scrollTop=0}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.getElementById('phone').appendChild(t);setTimeout(()=>t.remove(),2600)}
+const nowStr=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const statusBar=dark=>`<div class="sb ${dark?'dark':''}"><span>${nowStr()}</span><span style="display:flex">${I.signal}${I.wifi}${I.batt}</span></div>`;
+const subHeader=(t,right='')=>`${statusBar()}<div class="sh"><button class="backbtn" onclick="back()" aria-label="Back">${I.back}</button><h1>${t}</h1>${right||'<span class="sp"></span>'}</div>`;
+const tabs=a=>`<div class="tabs"><button class="${a==='checks'?'on':''}" onclick="tab('checks')">${I.truck}Checklist</button><button class="${a==='home'?'on':''}" onclick="tab('home')">${I.home}Home</button><button class="${a==='profile'?'on':''}" onclick="tab('profile')">${I.user}Profile</button></div>`;
+
+function render(){
+ const fn=SCREENS[R.name]||SCREENS.home;
+ document.getElementById('app').innerHTML=fn()+(UI.sheet?`<div class="overlay" onclick="if(event.target===this)closeSheet()">${SHEETS[UI.sheet.type](UI.sheet)}</div>`:'')+(UI.pdf?pdfViewer():'');
+ if(UI.sheet?.type==='sig')initSigPad();else if(document.getElementById('sigpad'))initSigPad(LD&&(LD[R.sigKey]||null));
+}
+function openSheet(type,p={}){UI.sheet={type,...p};render()}
+function closeSheet(){UI.sheet=null;render()}
+function rerenderKeep(){const el=document.activeElement;const pos=el?.selectionStart;render();const n=document.querySelector('.search input');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+
+/* ---------------- screens ---------------- */
+const SCREENS={};
+SCREENS.login=()=>`${statusBar(true)}<div class="login">
+ <div class="logo-circle"><img src="logo.jpg" alt="Devlin Haulage"></div>
+ <div class="login-panel">
+  <select id="lu"><option value="">SELECT USER</option>${USERS.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+  <input id="lp" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" onkeydown="if(event.key==='Enter')doLogin()">
+ </div>
+ <button class="btn-brand" onclick="doLogin()">Login</button>
+ <div class="login-hint">Demo: any user, PIN 1111</div></div>`;
+function doLogin(){const u=document.getElementById('lu').value,p=document.getElementById('lp').value;
+ if(!u)return toast('Select a user');if(p!=='1111')return toast('Incorrect PIN');S.user=u;save();tab('home')}
+
+SCREENS.home=()=>{
+ const u=me(),h=new Date().getHours(),greet=h<12?'Good Morning':h<18?'Good Afternoon':'Good Evening';
+ const ok=checkedToday(),c=myClock(),today=myLoadsToday(),drafts=S.loads.filter(l=>l.driver===u.name&&l.status==='Draft').length;
+ const card=(icon,title,sub,on,locked,extra='')=>locked
+  ?`<button class="qa locked" onclick="toast('Complete your vehicle checklist first')"><span class="ic">${icon}</span><span><b>${title}</b><small>${sub}</small></span><span class="lockpill">${I.lock}Checklist first</span></button>`
+  :`<button class="qa" onclick="${on}"><span class="ic">${icon}</span><span><b>${title}</b><small>${sub}</small></span>${extra||`<span class="chev">${I.chev}</span>`}</button>`;
+ return `${statusBar()}<div class="hh"><div class="hh-top"><div class="avatar">${u.init}</div><div style="flex:1"><div class="hh-name">${greet}, ${esc(u.name.split(' ')[0])}</div><div class="hh-time"><span class="dot ${c?'':'off'}"></span>${c?'Clocked in '+hm(c.since)+' · '+esc(c.reg):'Not clocked in · '+nowStr()}</div></div>
+ <button class="round-btn" onclick="toast('Display mode: light')">${I.sun}</button><button class="round-btn" onclick="openSheet('notifs')">${I.bell}<span class="badge">2</span></button></div>
+ <div class="hh-actions">${c?`<button class="btn-clockout" onclick="openSheet('clockout')">${I.clock}Clock Out</button>`:`<button class="btn-clockin" onclick="openSheet('clockin')">${I.check}Clock In</button>`}<button class="btn-switch" onclick="${c?"openSheet('switch')":"toast('Clock in first')"}">${I.swap}Switch</button></div></div>
+ <div class="content">
+ <div class="stats"><div class="stat"><b>${today.length}</b><small>Loads today</small></div><div class="stat"><b>${hrsFmt(weekMins()).replace(/ \d+m$/,'')}</b><small>Hours this week</small></div></div>
+ <div class="sect-title">Quick Access</div>
+ ${card(I.clip,'Vehicle Checklist',ok?'Completed today':'Daily walkaround - complete before first load',"go('checkForm')",false,ok?`<span class="count">Done</span>`:'')}
+ ${card(I.tipper,'Agg Loads','Quarry & site collections · dockets',"go('loads')",!ok,today.length||drafts?`<span class="count">${drafts?drafts+' draft':today.length+' today'}</span>`:'')}
+ ${card(I.clock,'Clock In / Out',c?`On the clock since ${hm(c.since)} · ${esc(c.job)}`:'Timesheet · '+hrsFmt(weekMins())+' this week',"go('clock')",false,c?`<span class="count green">On</span>`:'')}
+ <div class="ver">App Version : 1.0.0 (demo)</div></div>${tabs('home')}`;
+};
+
+/* ---- clock in / out ---- */
+SCREENS.clock=()=>{
+ const u=me(),c=myClock(),ws=weekStart();
+ const list=S.shifts.filter(s=>s.driver===u.name).sort((a,b)=>b.in.localeCompare(a.in)).slice(0,10);
+ const run=c?mins(c.since,new Date()):0;
+ const row=(s,live)=>{const d=D(s.in),m=live?run:mins(s.in,s.out);return `<div class="shift ${live?'live':''}"><div class="day"><small>${DAY[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="mid"><b>${hm(s.in)} – ${live?'now':hm(s.out)}</b><small>${esc(s.job)} · ${esc(s.reg)}</small></div><div class="hrs">${hrsFmt(m)}</div></div>`};
+ return `${subHeader('Clock In / Out')}<div class="content">
+ <div class="clockcard"><div class="st"><span class="dot ${c?'':'off'}"></span>${c?'Clocked in':'Not clocked in'}</div>
+  <div class="big" id="runclock">${c?hrsFmt(run):nowStr()}</div>
+  <div class="meta">${c?`Since ${hm(c.since)} · ${esc(c.job)} · ${esc(c.reg)}`:`${DAY[new Date().getDay()]}, ${fmtShort(new Date().toISOString())}`}</div>
+  <div class="acts">${c?`<button style="background:rgba(255,255,255,.14)" onclick="openSheet('switch')">${I.swap}Switch</button><button style="background:#dc2626" onclick="openSheet('clockout')">${I.clock}Clock Out</button>`:`<button style="background:var(--green)" onclick="openSheet('clockin')">${I.check}Clock In</button>`}</div></div>
+ <div class="lbl-row"><span>This week's hours</span><span>${fmtShort(ws.toISOString())} · <b style="color:var(--ink)">${hrsFmt(weekMins())}</b></span></div>
+ ${c?row({in:c.since,job:c.job,reg:c.reg},true):''}
+ ${list.map(s=>row(s)).join('')||`<div class="empty">${I.clock}<div>No shifts yet</div></div>`}
+ </div><button class="pinned" onclick="UI.pdf={type:'timesheet'};render()">${I.pdf}View Timesheet PDF</button>`;
+};
+function doClockIn(){const job=document.getElementById('ci-job').value,reg=document.getElementById('ci-reg').value;
+ S.clock[S.user]={since:new Date().toISOString(),job,reg};save();closeSheet();toast('Clocked in at '+nowStr())}
+function doClockOut(){const c=myClock();S.shifts.push({id:uid(),driver:me().name,in:c.since,out:new Date().toISOString(),job:c.job,reg:c.reg});delete S.clock[S.user];save();closeSheet();toast('Clocked out · '+hrsFmt(mins(c.since,new Date())))}
+function doSwitch(){const c=myClock(),job=document.getElementById('sw-job').value,reg=document.getElementById('sw-reg').value;
+ const now=new Date().toISOString();if(mins(c.since,now)>0)S.shifts.push({id:uid(),driver:me().name,in:c.since,out:now,job:c.job,reg:c.reg});
+ S.clock[S.user]={since:now,job,reg};save();closeSheet();toast('Timesheet updated')}
+
+/* ---- checklist list ---- */
+SCREENS.checks=()=>{
+ const q=(UI.cq||'').toLowerCase(),ws=weekStart(),fri=new Date(ws);fri.setDate(ws.getDate()+4);
+ const list=S.checks.filter(c=>!q||(c.reg+' '+c.driver).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+ return `${subHeader('Vehicle Checklist')}<div class="content">
+ <div class="search">${I.search}<input placeholder="Search..." value="${esc(UI.cq||'')}" oninput="UI.cq=this.value;rerenderKeep()"></div>
+ <div class="lbl-row"><span>This week's submissions</span><span>${fmtShort(ws.toISOString())} – ${fmtShort(fri.toISOString())}</span></div>
+ ${list.map(c=>`<div class="card"><h3>${esc(c.reg)}${c.nil?'<span class="status ok">NIL defects</span>':'<span class="status warn">Defects</span>'}</h3><div class="when">${fmtLong(c.date)}</div><div class="kv"><span>Driver</span><span>${esc(c.driver)}</span></div><div class="card-foot"><button class="btn-pdf" onclick="UI.pdf={type:'check',id:'${c.id}'};render()">${I.pdf}View PDF</button></div></div>`).join('')||`<div class="empty">${I.clip}<div>No checklists found</div></div>`}
+ </div><button class="pinned" onclick="go('checkForm')">${I.plus}New Checklist</button>${tabs('checks')}`;
+};
+
+/* ---- checklist form ---- */
+let CK=null;
+function newCheck(){const u=me(),c=myClock();const reg=c?.reg||u.reg;CK={reg,trailer:truck(reg).trailer,odo:'',remarks:'',items:{},nil:false,photos:[],sig:null}}
+SCREENS.checkForm=()=>{
+ if(!CK)newCheck();const u=me(),now=new Date().toISOString(),t=truck(CK.reg);
+ const rows=CHECK_ITEMS.map(([sec,items])=>`<tr class="sec"><td colspan="3">${sec}</td></tr>`+items.map(it=>{const v=CK.items[it]||{};return `<tr><td>${it}</td><td class="c"><button type="button" class="tri ${v.ok?'ok':v.x?'x':''}" onclick="ckCycle('${jsq(it)}',this)" aria-label="${it}: ${v.ok?'checked':v.x?'defect':'not checked'}">${v.ok?I.check:v.x?I.x:''}</button></td><td><input type="text" placeholder="Remark" value="${esc(v.rem||'')}" onchange="ckRem('${jsq(it)}',this.value)"></td></tr>`}).join('')).join('');
+ return `${subHeader('Vehicle Checklist')}<div class="content">
+ <div class="info"><span>Employee</span><span>${esc(u.name)}</span><span>Reg</span><span>${esc(CK.reg)}</span><span>Date</span><span>${fmtDMY(now)}</span><span>Time</span><span>${hm(now)}</span></div>
+ <div class="f-lbl">Select Truck *</div>
+ <select class="f-in dark" onchange="CK.reg=this.value;CK.trailer=truck(this.value).trailer;render()">${TRUCKS.map(t=>`<option ${t.reg===CK.reg?'selected':''} value="${t.reg}">${t.reg} · ${t.desc}</option>`).join('')}</select>
+ <div class="f-lbl">Odometer (km) *</div><input class="f-in" inputmode="numeric" placeholder="Enter odometer reading..." value="${esc(CK.odo)}" oninput="CK.odo=this.value">
+ <div class="f-lbl">Remarks</div><textarea class="f-in" placeholder="Enter remarks..." oninput="CK.remarks=this.value">${esc(CK.remarks)}</textarea>
+ <table class="ctable"><thead><tr><th style="width:52%">Item</th><th style="width:16%;text-align:center">Checked</th><th>Remark</th></tr></thead><tbody>${rows}</tbody></table>
+ <label class="nil"><span class="box" id="nilbox" onclick="if(!CK.nil&&Object.values(CK.items).some(v=>v.x))return toast('Clear the X items first');CK.nil=!CK.nil;this.innerHTML=CK.nil?I.check:''">${CK.nil?I.check:''}</span>NIL Defects</label>
+ <button class="btn-green" onclick="ckAll()">${I.checks}Select All</button>
+ ${photoBlock(CK.photos,'ck')}
+ <div class="f-lbl" style="margin-top:18px">Signature</div>
+ <button class="sigrow ${CK.sig?'done':''}" onclick="openSheet('sig',{target:'ck',title:'Driver Signature'})">${I.pen}${CK.sig?`<img src="${CK.sig}">`:'Add Signature'}<span class="chev">${I.chev}</span></button>
+ </div><button class="pinned" onclick="submitCheck()">Submit</button>`;
+};
+// tri-state: blank -> check -> X -> blank
+function ckCycle(it,btn){const v={...(CK.items[it]||{})};
+ if(v.ok){v.ok=false;v.x=true}else if(v.x){v.x=false}else{v.ok=true}
+ CK.items[it]=v;btn.className='tri '+(v.ok?'ok':v.x?'x':'');btn.innerHTML=v.ok?I.check:v.x?I.x:'';
+ btn.setAttribute('aria-label',it+': '+(v.ok?'checked':v.x?'defect':'not checked'));
+ if(v.x&&CK.nil){CK.nil=false;const b=document.getElementById('nilbox');if(b)b.innerHTML='';toast('Defect marked - NIL Defects unticked')}}
+function ckRem(it,v){CK.items[it]={...(CK.items[it]||{}),rem:v}}
+function ckAll(){CHECK_ITEMS.forEach(([,its])=>its.forEach(i=>CK.items[i]={...(CK.items[i]||{}),ok:true,x:false}));CK.nil=true;render();toast('All items checked')}
+function submitCheck(){
+ const done=Object.values(CK.items).filter(v=>v.ok||v.x).length,defects=Object.values(CK.items).filter(v=>v.x).length;
+ if(!CK.odo)return toast('Enter the odometer reading');
+ if(done<TOTAL_ITEMS)return toast(`${TOTAL_ITEMS-done} items not marked`);
+ if(defects&&!Object.entries(CK.items).some(([,v])=>v.x&&v.rem))return toast('Add a remark for the X items');
+ if(!CK.sig)return toast('Add your signature');
+ S.checks.push({id:uid(),reg:CK.reg,trailer:truck(CK.reg).type==='Artic'?CK.trailer:'',driver:me().name,date:new Date().toISOString(),odo:CK.odo,remarks:CK.remarks,items:CK.items,nil:CK.nil,photos:CK.photos,sig:CK.sig});
+ CK=null;save();tab('home');toast('Checklist submitted - Agg Loads unlocked');
+}
+
+/* ---- photos ---- */
+function photoBlock(arr,target,title='Photos'){
+ return `<div class="photos-h">${I.camera}${title} (${arr.length}/6)</div><div class="photos">${arr.map((p,i)=>`<div class="ph"><img src="${p}"><button onclick="rmPhoto('${target}',${i})">${I.x}</button></div>`).join('')}${arr.length<6?`<button class="ph-add" onclick="pickPhoto('${target}')">${I.camera}Add Photo</button>`:''}</div>`;
+}
+function photoArr(t){return t==='ck'?CK.photos:LD.photos}
+function rmPhoto(t,i){photoArr(t).splice(i,1);render()}
+let PICK_CB=null;
+function pickPhoto(t){PICK_CB=url=>{photoArr(t).push(url);render()};document.getElementById('filePick').click()}
+document.getElementById('filePick').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!PICK_CB)return;
+ const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const cb=PICK_CB;PICK_CB=null;cb(c.toDataURL('image/jpeg',.7))};img.src=r.result};r.readAsDataURL(f)});
+
+/* ---- agg loads list (client wireframe p1-2) ---- */
+const stCls={Draft:'d',Loaded:'l',Tipped:'t',Complete:'t'};
+const catOf=l=>l.kind==='work'?'Work Docket':(l.cat||'—');
+SCREENS.loads=()=>{
+ const list=S.loads.filter(l=>l.driver===me().name).sort((a,b)=>(a.status==='Draft')!==(b.status==='Draft')?(a.status==='Draft'?-1:1):b.date.localeCompare(a.date));
+ return `${subHeader('Agg Loads')}<div class="lwrap">
+ <table class="ltable"><thead><tr><th style="width:27%">Customer</th><th style="width:23%">Category</th><th style="width:25%">Collection</th><th>Delivery</th></tr></thead><tbody>
+ ${list.map(l=>`<tr onclick="${l.status==='Draft'?`resumeLoad('${l.id}')`:`UI.pdf={type:'load',id:'${l.id}'};render()`}"><td>${esc(l.customer||'—')}<small class="${stCls[l.status]}">${esc(docketNo(l))} · ${l.status}</small></td><td>${esc(catOf(l))}<small>${l.kind==='work'?(l.hours?l.hours+' hrs':''):(l.ltype||'')+(l.weight?' · '+t1(l.weight)+' t':'')}</small></td><td>${esc(short(l.from))}</td><td>${esc(short(l.to))}</td></tr>`).join('')}
+ </tbody></table>${list.length?'':`<div class="empty">${I.tipper}<div>No loads yet</div></div>`}</div>
+ <div class="actbar"><button onclick="openSheet('map')"><span class="rb">${I.map}</span>Map</button><button onclick="UI.picker=true;render()"><span class="rb big">${I.newload}</span>New Load</button><button onclick="openSheet('tip')"><span class="rb">${I.tip}</span>Tip</button></div>
+ ${UI.picker?`<div class="picker" onclick="if(event.target===this){UI.picker=false;render()}"><div class="pickbox"><h3>Please Select</h3><div class="pickrow">
+  <button onclick="newLoad('site')"><span class="circ">${I.tipper}</span>Site Collection</button><button onclick="newLoad('quarry')"><span class="circ">${I.quarry}</span>Quarry Collection</button></div>
+  <div class="pickrow" style="margin-top:16px"><button onclick="newLoad('work')"><span class="circ" style="width:60px;height:60px">${I.doc}</span>Work Docket</button></div></div>
+  <button class="xbtn" onclick="UI.picker=false;render()" aria-label="Close">${I.x}</button></div>`:''}`;
+};
+const short=s=>String(s||'—').split(/[,·]/)[0].trim();
+
+/* ---- agg load form (client wireframe p3-11, fields from the paper dockets) ---- */
+let LD=null;
+const stepsFor=l=>l.kind==='quarry'?['image','info','material','driver','customer']:l.kind==='site'?['info','material','driver','customer']:['info','customer'];
+function newLoad(kind){const u=me(),c=myClock(),reg=c?.reg||u.reg;UI.picker=false;
+ LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',stone:'',comments:'',workDone:'',hours:'',docketImg:null,custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
+ persistLoad();save(); // a started load is a draft straight away, so the office sees it as in progress
+ UI.err=[];go('loadForm',{step:0})}
+function resumeLoad(id){LD=JSON.parse(JSON.stringify(S.loads.find(l=>l.id===id)));const st=stepsFor(LD);
+ const done=k=>k==='image'?LD.docketImg:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&LD.weight:k==='driver'?LD.drvSig:LD.custSig;
+ const i=st.findIndex(k=>!done(k));UI.err=[];go('loadForm',{step:i<0?st.length-1:i})}
+const gopts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const er=k=>(UI.err||[]).includes(k)?'err':'';
+function stepCheck(k){const m=[],l=LD;
+ if(k==='image'&&!l.docketImg)return 'Take an image of the quarry docket';
+ if(k==='info'){if(!l.customer)m.push('customer');
+  if(l.kind==='work'){if(!l.workDone.trim())m.push('workDone')}
+  else{if(!l.from)m.push('from');if(!l.to)m.push('to');if(!l.ltype)m.push('ltype');if(!l.la)m.push('la');if(!m.length&&l.from===l.to)return 'Collected from and delivered to can\'t be the same'}}
+ if(k==='material'){if(!l.cat)m.push('cat');else if(!l.mat&&(MATERIALS[l.cat]||[]).length)m.push('mat')
+  const w=Number(l.weight);if(!w||w<=0)m.push('weight');else if(w>45)return 'Weight can\'t be more than 45 tonnes'}
+ if(k==='driver'&&!l.drvSig)return 'Sign and tap Save';
+ if(k==='customer'){if(!l.custSig)return 'Sign and tap Save';if(!l.signedBy.trim())m.push('signedBy')}
+ UI.err=m;return m.length?'Fill in the highlighted fields':null}
+function loadNext(){const steps=stepsFor(LD),k=steps[R.step],e=stepCheck(k);if(e){render();return toast(e)}
+ if(R.step===steps.length-1)return submitLoad();persistLoad();save();R.step++;render();scrollTop()}
+function loadBack(){if(R.step>0){R.step--;UI.err=[];render();scrollTop()}else back()}
+const addBtn=(list,field,title,ph)=>`<button class="addbtn" onclick="openSheet('add',{list:'${list}',field:'${field}',title:'${title}',ph:'${ph}'})">${I.plus}</button>`;
+SCREENS.loadForm=()=>{
+ const l=LD,steps=stepsFor(l),k=steps[R.step],q=l.kind==='quarry',site=l.kind==='site',work=l.kind==='work',last=R.step===steps.length-1;
+ const title=k==='image'?'Upload Docket Image':work?'Work Docket':(q?'Quarry':'Site')+' Collection Information';
+ const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1>${k==='image'?'<span class="sp"></span>':`<button class="backbtn" onclick="saveDraft()" aria-label="Save draft">${I.bookmark}</button>`}</div>`;
+ let body='';
+ if(k==='image')body=`<div class="uploadbox"><h3>Please Take Image of Quarry Docket</h3><div class="pickrow">
+  <button onclick="pickDocket(true)"><span class="circ">${I.camera}</span>Camera</button><button onclick="scanDocket()"><span class="circ">${I.scan}</span>Scan</button><button onclick="pickDocket(false)"><span class="circ">${I.folder}</span>Device</button></div></div>
+  ${l.docketImg?`<div class="docprev ${l.docketScanned?'scanned':''}"><img src="${l.docketImg}"><button onclick="LD.docketImg=null;LD.docketScanned=false;render()">${I.x}</button></div><div class="okline">${I.check}${l.docketScanned?'Docket scanned - edges cropped &amp; enhanced':'Docket image attached'}</div>`:''}
+  ${UI.scan?`<div class="scanov"><div class="scanhd">Scanning docket</div><div class="scanvf"><img src="${UI.scan.src}"><div class="corners"><i></i><i></i><i></i><i></i></div><div class="scanline"></div></div>
+   <div class="scansteps">${['Detecting edges','Straightening & cropping','Enhancing for readability'].map((t,i)=>`<div class="${i<UI.scan.step?'done':i===UI.scan.step?'cur':''}">${i<UI.scan.step?icSm(I.check,16):i===UI.scan.step?'<span class="spin"></span>':'<span style="width:16px"></span>'}${t}</div>`).join('')}</div></div>`:''}`;
+ if(k==='info'){
+  body=`<div class="dnum">Docket Number: ${esc(docketNo(l))}</div>
+  ${work?'':`<div class="fl">Load Type</div>
+  <div class="vtypes ${er('ltype')}" style="grid-template-columns:repeat(5,1fr);gap:6px">${Object.keys(LOAD_TYPES).map(v=>`<button class="${l.ltype===v?'on':''}" onclick="LD.ltype='${v}';render()">${v==='Grab'?I.tip:I.truck}${v}</button>`).join('')}</div>`}
+  ${!work&&myTemplates(l.kind).length?`<div class="fl">Start from a Template</div><select class="g-in" onchange="useTemplate(this.value)"><option value="">Select Template</option>${myTemplates(l.kind).map(t=>`<option value="${t.id}">${esc(t.customer)} · ${esc(t.cat)}${t.mat&&t.mat!==t.cat?' '+esc(t.mat):''}</option>`).join('')}</select>`:''}
+  <div class="fl">Customer${addBtn('customers','customer','Add Customer','Customer name')}</div>
+  <select class="g-in ${er('customer')}" onchange="LD.customer=this.value;render()">${gopts(S.customers,l.customer,'Select Customer')}</select>
+  <div class="fl">Vehicle Registration</div>
+  <select class="g-in" onchange="LD.reg=this.value;${work?'':'LD.ltype=truck(this.value).type;'}render()">${TRUCKS.map(t=>`<option value="${t.reg}" ${t.reg===l.reg?'selected':''}>${t.reg} · ${t.desc}</option>`).join('')}</select>
+  <div class="fl">Driver</div><input class="g-in" value="${esc(l.driver)}" disabled>`;
+  if(work)body+=`<div class="fl">Work Done</div>
+  <textarea class="g-in ${er('workDone')}" style="height:160px" placeholder="Describe the work done..." oninput="LD.workDone=this.value">${esc(l.workDone)}</textarea>
+  <div class="fl">Hours</div><input class="g-in" inputmode="decimal" placeholder="Hours" value="${esc(l.hours||'')}" oninput="LD.hours=this.value">`;
+  else body+=`<div class="fl">Customer Order Number</div>
+  <input class="g-in" placeholder="Customer Order Number" value="${esc(l.orderNo)}" oninput="LD.orderNo=this.value">
+  <div class="fl">Site Collected From${q?' (Quarry)':''}${addBtn('sources','from','Add Source Address','Address')}</div>
+  <select class="g-in ${er('from')}" onchange="LD.from=this.value">${gopts(S.sources,l.from,'Select Source Address')}</select>
+  <div class="fl">Local Authority Area</div>
+  <select class="g-in ${er('la')}" onchange="LD.la=this.value">${gopts(COUNCILS,l.la,'Select Local Authority')}</select>
+  <div class="fl">Facility &amp; Licence No Delivered to${addBtn('destinations','to','Add Destination Address','Address')}</div>
+  <select class="g-in ${er('to')}" onchange="LD.to=this.value">${gopts(S.destinations,l.to,'Select Destination Address')}</select>`;
+ }
+ if(k==='material'){
+  {const types=MATERIALS[l.cat]||[],code=ewcOf(l.mat);
+  body=`<div class="fl" style="margin-top:4px">Category</div>
+  <select class="g-in ${er('cat')}" onchange="LD.cat=this.value;LD.mat=(MATERIALS[this.value]||[]).length===1?MATERIALS[this.value][0]:'';render()">${gopts(Object.keys(MATERIALS),l.cat,'Select Category')}</select>
+  <div class="fl">Type</div>
+  ${l.cat&&!types.length?`<input class="g-in" placeholder="Type (optional)" value="${esc(l.mat)}" oninput="LD.mat=this.value">`
+   :`<select class="g-in ${er('mat')}" onchange="LD.mat=this.value;render()" ${l.cat?'':'disabled'}>${gopts(types,l.mat,'Select Type')}</select>`}
+  ${code?`<div style="font-size:12px;color:var(--mute);margin:6px 2px 0">EWC Code <b style="color:var(--ink)">${code}</b></div>`:''}`;}
+  body+=`<div class="fl">Weight (Tonne)</div>
+  <input class="g-in ${er('weight')}" inputmode="decimal" placeholder="Weight" value="${esc(l.weight)}" oninput="LD.weight=this.value">
+  <div class="fl">Comments</div>
+  <textarea class="g-in" placeholder="Comments" oninput="LD.comments=this.value">${esc(l.comments)}</textarea>`;
+ }
+ if(k==='driver'||k==='customer'){const key=k==='driver'?'drvSig':'custSig';R.sigKey=key;
+  body=`<div class="fl" style="margin-top:4px;font-size:15px">${k==='driver'?'Driver Signature':work?'Customer Signature':'Customer Signature - Signed by Loader'}${l[key]?`<span style="color:#15803d;font-size:12px;display:flex;gap:4px;align-items:center">${icSm(I.check,14)}Saved</span>`:''}</div>
+  <canvas class="sigbig ${l[key]?'saved':''}" id="sigpad"></canvas>
+  <div class="sigbtns"><button class="rs" onclick="LD.${key}=null;clearSig()">Reset</button><button class="sv" onclick="saveInlineSig('${key}')">Save</button></div>
+  ${k==='customer'?`<div class="fl">Signed By (print name)</div><input class="g-in ${er('signedBy')}" placeholder="Name" value="${esc(l.signedBy)}" oninput="LD.signedBy=this.value">
+  <label class="tmpl"><input type="checkbox" ${l.saveTmpl?'checked':''} onchange="LD.saveTmpl=this.checked">Save to Templates</label>
+`:''}`}
+ return `${head}<div class="content">${body}</div><button class="pinned ${last?'green':''}" onclick="loadNext()">${last?'Submit Docket':'Next'}</button>`;
+};
+function scanDocket(){const fp=document.getElementById('filePick');fp.setAttribute('capture','environment');
+ PICK_CB=url=>{UI.scan={src:url,step:0};render();
+  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{LD.docketImg=out;LD.docketScanned=true;UI.scan=null;render();toast('Docket scanned')})}};
+  setTimeout(tick,700)};fp.click()}
+// "scanned" look: crop a small border, greyscale, lift the paper to white and darken the ink
+function scanFilter(src,cb){const im=new Image();im.onload=()=>{const mx=im.width*.04,my=im.height*.04,w=im.width-2*mx,h=im.height-2*my,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,mx,my,w,h,0,0,w,h);
+ const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){let g=.3*a[i]+.59*a[i+1]+.11*a[i+2];g=(g-60)*1.7;g=g>200?255:g<0?0:g;a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);cb(c.toDataURL('image/jpeg',.8))};im.src=src}
+const myTemplates=kind=>(S.templates||[]).filter(t=>t.driver===me().name&&t.kind===kind);
+function useTemplate(id){const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;Object.assign(LD,{templateId:t.id,customer:t.customer,from:t.from,to:t.to,cat:t.cat,mat:t.mat,weight:t.full?(LOAD_TYPES[LD.ltype]&&({Artic:28,'5 Axle':20,Grab:12,Rigid:16,Tractor:11}[LD.ltype]))||t.weight:t.weight||''});render();toast('Template filled in')}
+function pickDocket(cam){const fp=document.getElementById('filePick');cam?fp.setAttribute('capture','environment'):fp.removeAttribute('capture');
+ PICK_CB=url=>{LD.docketImg=url;LD.docketScanned=false;render()};fp.click()}
+function saveInlineSig(key){if(!SIG.drawn&&!LD[key])return toast('Please sign first');if(SIG.drawn)LD[key]=document.getElementById('sigpad').toDataURL('image/png');render();toast('Signature saved')}
+function persistLoad(){const book=LD.kind==='work'?'Work':LD.ltype;if(LD.no&&!LD.book)LD.book=book;
+ if(!LD.no||(LD.status==='Draft'&&LD.book!==book)){if(LD.no&&S.nextNo[LD.book]===LD.no+1)S.nextNo[LD.book]--; // hand back an unused number
+  LD.no=S.nextNo[book]++;LD.book=book} // docket number comes from the book for the chosen vehicle type
+ if(!LD.id)LD.id=uid();const i=S.loads.findIndex(x=>x.id===LD.id);if(i>=0)S.loads[i]=LD;else S.loads.unshift(LD)}
+function saveDraft(){LD.status='Draft';persistLoad();const no=docketNo(LD);LD=null;UI.err=[];save();STACK=[{name:'home'}];R={name:'loads'};render();toast('Docket '+no+' saved as draft')}
+function submitLoad(){
+ if(LD.saveTmpl&&LD.kind!=='work')(S.templates=S.templates||[]).unshift({id:uid(),date:new Date().toISOString(),driver:LD.driver,kind:LD.kind,customer:LD.customer,from:LD.from,to:LD.to,cat:LD.cat,mat:LD.mat,weight:LD.weight,full:false});
+ LD.status=LD.kind==='work'?'Complete':'Loaded';LD.date=new Date().toISOString();persistLoad();if(LD.templateId){const tp=(S.templates||[]).find(x=>x.id===LD.templateId);if(tp)tp.loadId=LD.id}const l=LD;LD=null;save();
+ document.getElementById('filePick').setAttribute('capture','environment');
+ STACK=[{name:'home'}];R={name:'loads'};UI.sheet={type:'loadDone',id:l.id};render();
+}
+
+/* ---- profile ---- */
+SCREENS.profile=()=>{const u=me();
+ const certs=[['Driver CPC','Periodic training card',ago(-410,0,0)],['Digital Tachograph Card','',ago(-820,0,0)],['Safe Pass','',ago(-220,0,0)],['Manual Handling','',ago(-95,0,0)],['Quarry Site Induction','Annamoe / Kilmacanogue',ago(-30,0,0)]];
+ return `${statusBar()}<div class="sh"><span class="sp"></span><h1>Profile</h1><span class="sp"></span></div><div class="content">
+ <div class="rec"><h3>Employee Record</h3>${[['Name',u.name],['Employee No.',u.emp],['Phone',u.phone],['Role',u.role],['Usual Vehicle',u.reg],['Start Date',u.start]].map(([a,b])=>`<div class="row"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div>
+ ${certs.map(([n,s,e])=>`<div class="rec"><h3>${n}</h3>${s?`<div style="font-size:12px;color:var(--mute);margin:-6px 0 4px">${s}</div>`:''}<div class="file"><label>Choose file<input type="file" onchange="toast('Certificate uploaded')"></label><span style="color:var(--mute)">No file chosen</span></div><div class="expiry"><span>Expiry</span><input type="date" value="${e.slice(0,10)}"></div></div>`).join('')}
+ <button class="btn-outline" onclick="if(confirm('Reset all demo data?')){localStorage.removeItem(KEY);S=seed();S.user='${u.id}';save();CK=null;LD=null;tab('home');toast('Demo data reset')}">${I.refresh}Reset demo data</button>
+ <button class="btn-brand" style="margin-top:10px" onclick="S.user=null;save();STACK=[];R={name:'login'};render()">${I.logout}Log out</button>
+ </div>${tabs('profile')}`;
+};
+
+/* ---------------- sheets ---------------- */
+const SHEETS={};
+SHEETS.notifs=()=>`<div class="sheet"><h2>Notifications</h2><div class="sub">From the Devlin Haulage office</div>
+ <div class="notif"><span class="oi">${I.tipper}</span><div><b>Loads for today</b><small>4 x Clause 804 from Annamoe Quarry to the Newtownmountkennedy housing site · Kinsella Civils</small></div></div>
+ <div class="notif"><span class="oi">${I.clock}</span><div><b>Quarry opens 07:00</b><small>Take a photo of the quarry docket on every quarry load</small></div></div>
+ <button class="cancel" onclick="closeSheet()">Close</button></div>`;
+const vehOpts=sel=>TRUCKS.map(t=>`<option value="${t.reg}" ${t.reg===sel?'selected':''}>${t.reg} · ${t.desc}</option>`).join('');
+SHEETS.clockin=()=>`<div class="sheet"><h2>Clock In</h2><div class="sub">${DAY[new Date().getDay()]}, ${fmtShort(new Date().toISOString())} · ${nowStr()}</div>
+ <div class="f-lbl">Job Type</div><select class="f-in" id="ci-job">${JOBS.map(j=>`<option>${j}</option>`).join('')}</select>
+ <div class="f-lbl">Vehicle</div><select class="f-in dark" id="ci-reg">${vehOpts(me().reg)}</select>
+ <div class="gps">${I.pin}Location captured · Knockfadda yard, Roundwood</div>
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri green" onclick="doClockIn()">Clock In</button></div></div>`;
+SHEETS.clockout=()=>{const c=myClock();return `<div class="sheet"><h2>Clock Out</h2><div class="sub">Are you sure you want to clock out?</div>
+ <div class="info"><span>Job</span><span>${esc(c.job)}</span><span>Vehicle</span><span>${esc(c.reg)}</span><span>Clocked in</span><span>${hm(c.since)}</span><span>Duration</span><span>${hrsFmt(mins(c.since,new Date()))}</span><span>Loads today</span><span>${myLoadsToday().length}</span></div>
+ <div class="gps">${I.pin}Location captured on clock out</div>
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" style="background:#dc2626" onclick="doClockOut()">Clock Out</button></div></div>`};
+SHEETS.switch=()=>{const c=myClock();return `<div class="sheet"><h2>Update Timesheet</h2><div class="sub">Switch what you're working on - your hours are split at ${nowStr()}</div>
+ <div class="f-lbl">Job Type</div><select class="f-in" id="sw-job">${JOBS.map(j=>`<option ${j===c.job?'selected':''}>${j}</option>`).join('')}</select>
+ <div class="f-lbl">Vehicle</div><select class="f-in dark" id="sw-reg">${vehOpts(c.reg)}</select>
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="doSwitch()">Submit</button></div></div>`};
+SHEETS.loadDone=s=>{const l=S.loads.find(x=>x.id===s.id);return `<div class="sheet" style="text-align:center"><div class="success-ic">${I.check}</div><h2>Docket ${esc(docketNo(l))} submitted</h2><div class="sub">${l.kind==='work'?esc(l.customer):`${esc(catOf(l))} · ${t1(l.weight)} t · ${esc(l.customer)}<br>Tap <b>Tip</b> when you tip at ${esc(short(l.to))}`}</div>
+ <button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
+ <button class="cancel" onclick="closeSheet()">Done</button></div>`};
+SHEETS.add=s=>`<div class="sheet"><h2>${s.title}</h2><div class="sub">Adds it to the list for everyone</div>
+ <input class="g-in" id="addv" placeholder="${s.ph}" autofocus>
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="addItem('${s.list}','${s.field}')">Add</button></div></div>`;
+function addItem(list,field){const v=document.getElementById('addv').value.trim();if(!v)return toast('Enter a value');if(!S[list].includes(v))S[list].push(v);LD[field]=v;save();closeSheet();toast('Added')}
+SHEETS.tip=()=>{const open=S.loads.filter(l=>l.status==='Loaded'&&l.driver===me().name);
+ return `<div class="sheet"><h2>Tip</h2><div class="sub">Confirm the load has been tipped - time and location are recorded</div>
+ ${open.map(l=>`<button class="opt" onclick="tipLoad('${l.id}')"><span class="oi">${I.tip}</span><span><b>${esc(docketNo(l))} · ${esc(catOf(l))} · ${t1(l.weight)} t</b><small>${esc(l.customer)} · tip at ${esc(short(l.to))}</small></span><span class="chev">${I.chev}</span></button>`).join('')||`<div class="empty" style="padding:20px">${I.tip}<div>No loads waiting to tip</div></div>`}
+ <button class="cancel" onclick="closeSheet()">Close</button></div>`};
+function tipLoad(id){const l=S.loads.find(x=>x.id===id);l.status='Tipped';l.tippedAt=new Date().toISOString();save();closeSheet();toast(`Load ${l.no} tipped at ${nowStr()}`)}
+SHEETS.map=()=>{const l=S.loads.find(x=>x.status==='Loaded'&&x.driver===me().name)||S.loads.find(x=>x.status!=='Draft'&&x.kind!=='work');
+ return `<div class="sheet"><h2>Map</h2><div class="sub">${l?`Docket ${esc(docketNo(l))} · ${esc(l.status)}`:'No loads yet'}</div>
+ <div class="mapbox"><svg viewBox="0 0 340 200"><rect width="340" height="200" fill="#e8ecef"/><path d="M0 140 C80 120 120 170 200 150 S300 110 340 120" stroke="#c9d6c4" stroke-width="18" fill="none"/><path d="M40 0 L90 200 M0 60 L340 90 M250 0 L210 200" stroke="#fff" stroke-width="6"/><path d="M60 150 C120 60 200 140 280 50" stroke="#111" stroke-width="3.5" stroke-dasharray="7 6" fill="none"/>
+ <circle cx="60" cy="150" r="9" fill="#7c5a2a" stroke="#fff" stroke-width="3"/><circle cx="280" cy="50" r="9" fill="#16a34a" stroke="#fff" stroke-width="3"/></svg></div>
+ ${l?`<div class="route" style="margin-bottom:8px"><div><i style="border-color:#7c5a2a"></i>${esc(l.from)}</div><span class="ln"></span><div><i style="border-color:#16a34a;background:#16a34a"></i>${esc(l.to)}</div></div>`:''}
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Close</button><button class="pri" onclick="toast('Opens directions in the phone\\'s maps app')">${I.map}Directions</button></div></div>`};
+SHEETS.sig=s=>`<div class="sheet"><h2>${s.title}</h2><div class="sub">Sign inside the box</div><canvas class="sigpad" id="sigpad"></canvas>
+ <div class="sheet-btns"><button class="sec" onclick="clearSig()">Clear</button><button class="pri" onclick="saveSig('${s.target}')">Save</button></div><button class="cancel" onclick="closeSheet()">Cancel</button></div>`;
+let SIG={drawn:false};
+function initSigPad(existing){const c=document.getElementById('sigpad');if(!c)return;const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d3fa3';SIG={drawn:false};let down=false;
+ if(existing){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=existing}
+ const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b)};
+ c.onpointermove=e=>{if(!down)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke();SIG.drawn=true};
+ c.onpointerup=()=>down=false;}
+function clearSig(){const c=document.getElementById('sigpad');c.getContext('2d').clearRect(0,0,c.width,c.height);SIG.drawn=false}
+function saveSig(t){if(!SIG.drawn)return toast('Please sign first');const url=document.getElementById('sigpad').toDataURL('image/png');
+ if(t==='ck')CK.sig=url;closeSheet()}
+
+/* ---------------- PDF viewer ---------------- */
+function timesheetPaper(){const u=me(),ws=weekStart(),c=myClock();
+ const list=S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws).sort((a,b)=>a.in.localeCompare(b.in));
+ if(c)list.push({in:c.since,out:new Date().toISOString(),job:c.job+' (open)',reg:c.reg});
+ return `<div class="paper">${head('Weekly Timesheet','Week from '+fmtShort(ws.toISOString()))}
+ ${row('Employee',esc(u.name)+' · '+esc(u.emp))}
+ <table class="ptable"><tr><th>Day</th><th>In</th><th>Out</th><th>Job</th><th>Vehicle</th><th>Hours</th></tr>${list.map(s=>`<tr><td>${DAY[D(s.in).getDay()]} ${fmtDMY(s.in)}</td><td>${hm(s.in)}</td><td>${hm(s.out)}</td><td>${esc(s.job)}</td><td>${esc(s.reg)}</td><td>${hrsFmt(mins(s.in,s.out))}</td></tr>`).join('')||'<tr><td colspan="6">No shifts this week yet</td></tr>'}
+ <tr><td colspan="5" style="text-align:right;font-weight:700">Total</td><td style="font-weight:700">${hrsFmt(weekMins())}</td></tr></table>
+ ${row('Employee Signature','')}</div>`}
+function pdfViewer(){const p=UI.pdf;let title='',body='';
+ if(p.type==='load'){const l=p.draft?LD:S.loads.find(x=>x.id===p.id);title=`Docket ${docketNo(l)}${p.draft?' (preview)':''}`;body=loadPaper(l)}
+ if(p.type==='check'){const c=S.checks.find(x=>x.id===p.id);title=`Checklist ${c.reg}`;body=checkPaper(c)}
+ if(p.type==='timesheet'){title=`Timesheet ${me().name}`;body=timesheetPaper()}
+ return `<div class="pdfv"><div class="pdfbar"><button onclick="UI.pdf=null;render()">${I.x}</button><b>${esc(title)}.pdf</b>${p.type==='load'&&!p.draft?`<button onclick="toast('Docket re-sent to customer')">${I.mail}</button>`:''}<button onclick="window.print()">${I.print}</button></div><div class="pdfscroll">${body}</div></div>`}
+
+/* ---------------- boot ---------------- */
+const KEEP_USER=true;function onSharedChange(){if(!UI.sheet||UI.sheet.type!=='sig')render()}
+loadState();
+if(S.user&&me())R={name:'home'};
+render();
+setInterval(()=>{const sb=document.querySelector('.sb span');if(sb)sb.textContent=nowStr();const rc=document.getElementById('runclock'),c=S.user&&myClock();if(rc&&c)rc.textContent=hrsFmt(mins(c.since,new Date()))},20000);
+</script>
+</body>
+</html>

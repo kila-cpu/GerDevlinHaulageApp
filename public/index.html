@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ger Devlin Haulage</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--card:#18181a;--card-h:#1d1d20;--line:#2c2c30;--chrome:#d4d8dd;--chrome-2:#9aa1a9;--text:#f4f5f6;--mute:#8e939a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:48px 16px}
+.wrap{width:100%;max-width:700px;text-align:center}
+.logo{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 22px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+h1{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:40px;line-height:1.1;margin:0;
+ background:linear-gradient(180deg,#f7f8f9 0%,#c9ced4 55%,#8f969e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ltd{font-family:'Source Serif 4',Georgia,serif;letter-spacing:.45em;color:var(--chrome-2);font-size:14px;margin:8px 0 0;padding-left:.45em}
+.tag{letter-spacing:.32em;font-size:11.5px;font-weight:700;color:var(--mute);margin:26px 0 0;text-transform:uppercase}
+.pick{letter-spacing:.3em;font-size:11px;font-weight:700;color:var(--mute);margin:56px 0 22px;text-transform:uppercase}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-decoration:none;color:inherit;transition:border-color .15s,background .15s,transform .15s}
+.card:hover,.card:focus-visible{border-color:var(--chrome-2);background:var(--card-h);transform:translateY(-2px);outline:none}
+.ic{width:44px;height:44px;border-radius:11px;background:linear-gradient(180deg,#2e2e32,#1f1f22);border:1px solid #3a3a3f;color:var(--chrome);display:flex;align-items:center;justify-content:center}
+.ic svg{width:22px;height:22px}
+.arrow{position:absolute;top:22px;right:22px;width:14px;height:14px;color:var(--mute)}
+.card:hover .arrow{color:var(--chrome)}
+.card h2{font-size:19px;font-weight:700;margin:28px 0 14px;color:#fff}
+.card p{font-size:14px;line-height:1.6;color:#a7abb1;margin:0 0 22px;flex:1}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px solid #4a4d52;background:#222226;border-radius:999px;padding:8px 14px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--chrome)}
+.pill svg{width:13px;height:13px}
+footer{margin-top:48px;font-size:12px;color:#6c7076}
+@media(max-width:640px){.cards{grid-template-columns:1fr}h1{font-size:30px}.pick{margin-top:40px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <img class="logo" src="logo.jpg" alt="Ger Devlin Haulage logo">
+ <h1>Ger Devlin Haulage</h1>
+ <div class="ltd">&amp; PLANT HIRE LTD.</div>
+ <div class="tag">Haulage &amp; Loads</div>
+ <div class="pick">Select a portal to preview</div>
+ <div class="cards">
+  <a class="card" href="app.html">
+   <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+   <h2>Driver mobile app</h2>
+   <p>Full click-through of the phone app. Sign in &rarr; clock in for the day &rarr; walk-round the truck before the first load &rarr; record each quarry or site load and get the docket signed &rarr; tip &rarr; clock out.</p>
+   <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/></svg>Mobile wireframes &middot; 3 modules</span>
+  </a>
+  <a class="card" href="admin.html">
+   <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M2 8h20M8 21h8M12 17v4"/></svg></span>
+   <h2>Office admin backend</h2>
+   <p>The yard's desktop system. See every load as it's docketed, confirm the rate on each one, run the summary report by customer and vehicle type, set tonne rates, approve the week's timesheets and follow up on checklist defects.</p>
+   <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/></svg>Admin portal &middot; 12 sections</span>
+  </a>
+ </div>
+ <footer>Prepared by DMC Consultancy Ltd &middot; Ger Devlin Haulage &amp; Plant Hire Ltd &middot; November 2026</footer>
+</main>
+</body>
+</html>
