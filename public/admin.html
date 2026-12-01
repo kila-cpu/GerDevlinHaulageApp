@@ -138,6 +138,41 @@ button.tile:hover{border-color:#9ca3af}
 .pg.gap{border:0;background:none}
 .emp .actbtns{flex-direction:row;gap:4px}.emp .abtn{padding:5px 7px}
 .emp .tbl th{white-space:nowrap}
+/* load inner page */
+.dlink{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-decoration-color:#c4c7cc;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.crumb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--ink-3)}.crumb svg{width:14px;height:14px}
+.ph .acts .pill{align-self:center}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.lgrid>div{display:flex;flex-direction:column;gap:16px;min-width:0}.lgrid .card{margin:0}
+.kv2{display:grid;grid-template-columns:1fr 1fr}
+.kv2 div{padding:11px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.kv2 div:nth-child(odd){border-right:1px solid var(--line)}
+.kv2 span{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}.kv2 b{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.cardfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:#fafafa;border-radius:0 0 12px 12px}
+.cardfoot .ctl{flex:1;min-width:120px;height:34px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px}.sigs div{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.sigs small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}.sigs img{height:60px;object-fit:contain;object-position:left}.sigs em{color:var(--ink-3);font-size:12.5px;height:60px;display:flex;align-items:center}
+.prog{height:6px;background:#eceef1;margin:0 16px;border-radius:9px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:var(--green);border-radius:9px}
+.ichk{padding:8px 16px 12px}
+.ichk label{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}.ichk label:last-child{border-bottom:0}
+.ichk input{position:absolute;opacity:0;pointer-events:none}
+.ichk .box{flex:none;width:20px;height:20px;border:1.5px solid #c4c7cc;border-radius:6px;display:flex;align-items:center;justify-content:center;color:transparent;background:#fff}.ichk .box svg{width:13px;height:13px}
+.ichk label.on .box{background:var(--green);border-color:var(--green);color:#fff}
+.ichk label.lock{cursor:default}.ichk small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.invdone{flex:1;display:flex;align-items:center;gap:6px;color:var(--green);font-weight:700;font-size:13px}.invdone svg{width:16px;height:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:14px 16px}
+.up{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer}
+.up img{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:6px;background:#f3f4f6;margin-bottom:4px}.up b{font-size:12.5px}.up small{font-size:11px;color:var(--ink-3)}
+.tline{padding:12px 16px}.tline div{position:relative;padding:0 0 14px 26px}.tline div:last-child{padding-bottom:0}
+.tline i{position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid #c4c7cc;background:#fff}
+.tline div:not(:last-child)::after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:2px;background:#e5e7eb}
+.tline div.on i{background:var(--green);border-color:var(--green)}.tline b{display:block;font-size:13px}.tline small{font-size:12px;color:var(--ink-3)}
+.fsplit{flex-basis:100%;height:0}
+.fbar.in{border:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;margin:0}
+.docform{padding:14px 16px;border-top:1px solid var(--line);align-items:end;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0}
+.docph{display:flex;flex-direction:column;align-items:center;gap:6px;padding:50px 20px;text-align:center}.docph-i svg{width:44px;height:44px;color:#9aa1a9}.docph span{font-size:12px;color:#666}
+@media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 /* address lists */
 .addr .addr-h{background:var(--side);color:#fff;font-weight:700;font-size:14px;padding:13px 16px}
 .addr .tbl td{border-bottom:0;padding:6px 16px}
@@ -244,6 +279,27 @@ button.arow:hover{background:#fafafa}
  .tbl.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 12px;text-align:right}
  .tbl.stack td::before{content:attr(data-l);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:left}
  .tbl.stack .actbtns{flex-direction:row}
+ .tbl.stack td .actbtns{flex-wrap:wrap;justify-content:flex-end}
+ .tbl.stack td:has(.actbtns)::before,.tbl.stack td[data-l=""]::before{display:none}
+ .tbl.stack td[data-l=""]{justify-content:flex-end}
+ .tbl.stack td>b:first-child,.tbl.stack td .cell-sub{text-align:right}
+ .tbl.stack tr:nth-child(odd) td{background:none!important}
+ .tbl.stack td .cb{margin-left:auto}
+ .ph{align-items:flex-start}.ph .acts{margin-left:0;width:100%}.ph .acts .btn{flex:1 1 auto}
+ .ph .acts .ctl.wide{flex:1 1 100%;min-width:0}
+ .fbar .ff,.emp .filters .ff{flex:1 1 calc(50% - 12px);min-width:0}.fbar .ff .ctl,.fbar .ff .ctl.wide{min-width:0;width:100%}
+ .fbar>.btn{flex:1 1 auto}
+ .frow{grid-template-columns:1fr!important}
+ .kv2{grid-template-columns:1fr}.kv2 div:nth-child(odd){border-right:0}
+ .sigs{grid-template-columns:1fr}
+ .pager{justify-content:center}.pager div{flex-wrap:wrap;justify-content:center}
+ .overlay{padding:10px!important;align-items:flex-end}.modal{max-height:92vh;display:flex;flex-direction:column}.m-body{max-height:none;flex:1}
+ .m-foot{flex-wrap:wrap}.m-foot .btn{flex:1 1 auto}
+ .chips{gap:6px}.chips .chip{padding:7px 11px}.chips .ctl{flex:1 1 100%;min-width:0}.chips>span{display:none}
+ .bulkbar{flex-wrap:wrap}.vtsum{grid-template-columns:1fr 1fr!important}
+ .ltools{flex-wrap:wrap}.ltools label{margin-left:0;flex:1 1 100%}.ltools .ctl{flex:1;min-width:0}
+ .card{overflow:hidden}.tbl{min-width:0!important}
+ .totals table{width:100%}
 }
 @media print{.sidebar,.topbar,.m-head,.m-foot,.toast{display:none!important}.main{margin:0}.overlay{position:static;background:none;padding:0}.certwrap{background:none;padding:0}.paper{box-shadow:none}}
 </style>
@@ -256,7 +312,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=5"></script>
+<script src="shared.js?v=6"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -307,19 +363,20 @@ const NAV=[
  {id:'dashboard',label:'Dashboard',ico:'dash'},
  {group:'Load Management',ico:'load',items:[{id:'loads',label:'Loads'},{id:'summary',label:'Summary Report',badge:()=>toConfirm().length,warn:false},{id:'sources',label:'Source Address'},{id:'destinations',label:'Destination Address'},{id:'templates',label:'Templates'},{id:'categories',label:'Category Types'},{id:'rates',label:'Rates'}]},
  {group:'Truck Management',ico:'truck',items:[{id:'registrations',label:'Registrations'},{id:'checks',label:'Vehicle Checks',badge:()=>openDefects().length,warn:true}]},
- {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'shifts',label:'Timesheets'},{id:'timesheets',label:'Weekly Timesheet Summary',badge:()=>pendingTs()}]},
+ {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'documents',label:'Employee Documents',badge:()=>docsDue(),warn:true},{id:'shifts',label:'Timesheets'},{id:'timesheets',label:'Weekly Timesheet Summary',badge:()=>pendingTs()}]},
 ];
-const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',timesheets:'Weekly Timesheet Summary'};
+const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',documents:'Employee Documents',load:'Load',timesheets:'Weekly Timesheet Summary'};
 const OPEN=new Set(); // every group starts collapsed
 function renderSide(){
  const b=(it)=>{const n=it.badge?it.badge():0;return n?`<span class="badge ${it.warn?'warn':''}">${n}</span>`:''};
  document.getElementById('side').innerHTML=`<div class="brand"><img src="logo.jpg" alt=""><div><b>Devlin Haulage</b><span>Office</span></div></div><nav class="nav">
  ${NAV.map(n=>n.group?`<div class="group ${OPEN.has(n.group)?'open':''}"><button class="ghead" onclick="toggleGroup('${n.group}')">${A[n.ico]}${n.group}${A.car.replace('<svg','<svg class="car"')}</button>
-  <div class="gbody">${n.items.map(it=>`<button class="sub ${P===it.id?'on':''}" onclick="nav('${it.id}')">${it.label}${b(it)}</button>`).join('')}</div></div>`
+  <div class="gbody">${n.items.map(it=>`<button class="sub ${P===it.id||(P==='load'&&it.id==='loads')?'on':''}" onclick="nav('${it.id}')">${it.label}${b(it)}</button>`).join('')}</div></div>`
   :`<button class="item ${P===n.id?'on':''}" onclick="nav('${n.id}')">${A[n.ico]}${n.label}</button>`).join('')}</nav>
  <div class="sidefoot"><a class="backbtn" href="index.html">${A.back}Back to portals</a></div>`;
 }
 function toggleGroup(g){OPEN.has(g)?OPEN.delete(g):OPEN.add(g);renderSide()}
+function openLoad(id){try{localStorage.setItem('devlin-admin-load',id)}catch(e){}nav('load')}
 function nav(id){P=id;UI={};try{localStorage.setItem('devlin-admin-page',id)}catch(e){}const g=NAV.find(n=>n.items&&n.items.some(i=>i.id===id));if(g)OPEN.add(g.group);document.body.classList.remove('navopen');render();window.scrollTo(0,0)}
 function render(){renderSide();document.getElementById('ttl').textContent=TITLES[P];document.getElementById('page').innerHTML=(PAGES[P]||PAGES.dashboard)();renderLayer()}
 function renderLayer(){document.getElementById('layer').innerHTML=UI.modal?MODALS[UI.modal.type](UI.modal):UI.drawer?DRAWERS[UI.drawer.type](UI.drawer):''}
@@ -375,7 +432,7 @@ PAGES.loads=()=>{const f=loadFilter();
  <div class="ff"><label>Search</label><input class="ctl wide" placeholder="Docket, customer, site, material..." value="${esc(f.q)}" onchange="UI.lf.q=this.value" onkeydown="if(event.key==='Enter'){UI.lf.q=this.value;render()}"></div>
  <button class="btn" onclick="render()">${A.search}Search</button><button class="btn grey" onclick="UI.lf=null;render()">Clear</button></div>
  <div class="card"><table class="tbl stack"><thead><tr><th>Docket No.</th><th>Date</th><th>Driver</th><th>Vehicle</th><th>Collection</th><th>Customer</th><th>Collected From</th><th>Delivered To</th><th>Category / Type</th><th class="num">Weight</th><th>Status</th><th>Actions</th></tr></thead><tbody>
- ${shown.map(l=>`<tr><td data-l="Docket"><b>${esc(docketNo(l))}</b></td><td data-l="Date">${fmtD(l.date)}<span class="cell-sub">${hm(l.date)}</span></td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Vehicle">${esc(l.reg)}<span class="cell-sub">${l.ltype?`<span class="vt">${l.ltype}</span>`:''}</span></td><td data-l="Collection">${kindPill(l.kind)}</td><td data-l="Customer">${esc(l.customer||'—')}</td><td data-l="From">${esc(l.kind==='work'?'—':shortPlace(l.from))}</td><td data-l="To">${esc(l.kind==='work'?'—':shortPlace(l.to))}</td><td data-l="Category">${l.kind==='work'?esc(l.workDone||'').slice(0,40):esc(l.cat||'—')+`<span class="cell-sub">${esc(l.mat||'')}</span>`}</td><td data-l="Weight" class="num">${l.weight?t1(l.weight)+' t':l.hours?l.hours+' hrs':'—'}</td><td data-l="Status">${statusPill(l.status)}</td><td data-l=""><div class="actbtns">${viewDocketBtn(l)}<button class="abtn dark" onclick="openModal('editLoad',{id:'${l.id}'})">${A.edit}Edit Load</button><button class="abtn del" onclick="openModal('delLoad',{id:'${l.id}'})">${A.trash}Delete Load</button></div></td></tr>`).join('')||'<tr><td colspan="12" class="empty">No loads match the search.</td></tr>'}
+ ${shown.map(l=>`<tr><td data-l="Docket"><button class="dlink" onclick="openLoad('${l.id}')">${esc(docketNo(l))}</button></td><td data-l="Date">${fmtD(l.date)}<span class="cell-sub">${hm(l.date)}</span></td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Vehicle">${esc(l.reg)}<span class="cell-sub">${l.ltype?`<span class="vt">${l.ltype}</span>`:''}</span></td><td data-l="Collection">${kindPill(l.kind)}</td><td data-l="Customer">${esc(l.customer||'—')}</td><td data-l="From">${esc(l.kind==='work'?'—':shortPlace(l.from))}</td><td data-l="To">${esc(l.kind==='work'?'—':shortPlace(l.to))}</td><td data-l="Category">${l.kind==='work'?esc(l.workDone||'').slice(0,40):esc(l.cat||'—')+`<span class="cell-sub">${esc(l.mat||'')}</span>`}</td><td data-l="Weight" class="num">${l.weight?t1(l.weight)+' t':l.hours?l.hours+' hrs':'—'}</td><td data-l="Status">${statusPill(l.status)}</td><td data-l=""><div class="actbtns"><button class="abtn" onclick="openLoad('${l.id}')">${A.eye}View Load</button><button class="abtn dark" onclick="openModal('editLoad',{id:'${l.id}'})">${A.edit}Edit Load</button><button class="abtn del" onclick="openModal('delLoad',{id:'${l.id}'})">${A.trash}Delete Load</button></div></td></tr>`).join('')||'<tr><td colspan="12" class="empty">No loads match the search.</td></tr>'}
  </tbody></table><div class="listfoot">Showing ${shown.length} of ${list.length} loads · ${t1(sum(list,l=>l.weight))} t${list.length>shown.length?` · <button class="btn ghost sm" onclick="UI.lmore=true;render()">Show all</button>`:''}</div></div>`;
 };
 MODALS.docket=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal wide"><div class="m-head"><h3>Docket ${esc(docketNo(l))}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
@@ -383,19 +440,33 @@ MODALS.docket=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="overl
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button><button class="btn green" onclick="toast('Docket ${esc(docketNo(l))} downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
 
 /* ---------------- summary report ---------------- */
-function sumRange(){if(!UI.sr){const d=new Date();UI.sr={from:isoDay(new Date(d.getFullYear(),d.getMonth(),1)),to:isoDay(d),cust:null,sel:new Set()}}return UI.sr}
+function sumRange(){if(!UI.sr){const d=new Date();UI.sr={from:isoDay(new Date(d.getFullYear(),d.getMonth(),d.getDate()-30)),to:isoDay(d),cust:null,sel:new Set()}}return UI.sr}
 const inRange=(l,r)=>isoDay(l.date)>=r.from&&isoDay(l.date)<=r.to;
-PAGES.summary=()=>{const r=sumRange();
+const SF0={driver:'',vt:'',kind:'',cat:'',rate:'',inv:'',q:''};
+function sumFilter(l){const f=UI.sr.f||SF0;return (!f.driver||l.driver===f.driver)&&(!f.vt||l.ltype===f.vt)&&(!f.kind||l.kind===f.kind)&&(!f.cat||l.cat===f.cat)&&(!f.rate||rateStatus(l)===f.rate)&&(!f.inv||invState(l)===f.inv)&&(!f.q||[docketNo(l),l.from,l.to,l.mat,l.reg,l.orderNo].join(' ').toLowerCase().includes(f.q.toLowerCase()))}
+const sumSel=(k,opts,all)=>{const f=UI.sr.f||(UI.sr.f={...SF0});return `<select class="ctl" onchange="UI.sr.f.${k}=this.value;UI.sr.sel=new Set();render()"><option value="">${all}</option>${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${f[k]===v?'selected':''}>${esc(t)}</option>`}).join('')}</select>`};
+const invPill=l=>{const st=invState(l),p=invProg(l);return st==='Invoiced'?`<span class="pill green">Invoiced ${esc(l.invoiced.no)}</span>`:st==='Ready to invoice'?'<span class="pill blue">Ready to invoice</span>':`<span class="pill">Checklist ${p.n}/${p.of}</span>`};
+PAGES.summary=()=>{const r=sumRange();if(!r.f)r.f={...SF0};const f=r.f,nf=Object.values(f).filter(Boolean).length;
  const bar=(back)=>`<div class="fbar"><div class="ff"><label>Date from</label><input type="date" class="ctl" value="${r.from}" onchange="UI.sr.from=this.value"></div><div class="ff"><label>Date to</label><input type="date" class="ctl" value="${r.to}" onchange="UI.sr.to=this.value"></div>
   ${back?`<div class="ff"><label>Customer</label><select class="ctl wide" onchange="UI.sr.cust=this.value;UI.sr.sel=new Set();render()">${S.customers.map(c=>`<option ${c===r.cust?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`:''}
-  <button class="btn red" onclick="UI.sr.sel=new Set();render();toast('Search successful')">${A.search}Search Report</button>${back?`<button class="btn grey" onclick="UI.sr.cust=null;UI.sr.sel=new Set();render()">Back</button>`:''}</div>`;
- const all=haulLoads().filter(l=>inRange(l,r));
+  <button class="btn red" onclick="UI.sr.sel=new Set();render();toast('Search successful')">${A.search}Search Report</button>${back?`<button class="btn grey" onclick="UI.sr.cust=null;UI.sr.sel=new Set();render()">Back</button>`:''}
+  <div class="fsplit"></div>
+  <div class="ff"><label>Driver</label>${sumSel('driver',USERS.map(u=>u.name),'All drivers')}</div>
+  <div class="ff"><label>Vehicle Type</label>${sumSel('vt',Object.keys(LOAD_TYPES),'All vehicle types')}</div>
+  <div class="ff"><label>Collection</label>${sumSel('kind',[['quarry','Quarry'],['site','Site']],'All')}</div>
+  <div class="ff"><label>Category</label>${sumSel('cat',Object.keys(MATERIALS),'All categories')}</div>
+  <div class="ff"><label>Rate Status</label>${sumSel('rate',['Suggested','Confirmed','Changed','Auto-updated'],'All rate statuses')}</div>
+  <div class="ff"><label>Invoicing</label>${sumSel('inv',['Checklist open','Ready to invoice','Invoiced'],'All')}</div>
+  <div class="ff"><label>Search</label><input class="ctl" id="sr-q" placeholder="Docket, address, reg, PO..." value="${esc(f.q)}" onkeydown="if(event.key==='Enter'){UI.sr.f.q=this.value;render()}"></div>
+  <button class="btn" onclick="UI.sr.f.q=document.getElementById('sr-q').value;UI.sr.sel=new Set();render()">${A.search}Search</button>
+  ${nf?`<button class="btn grey" onclick="UI.sr.f={...SF0};UI.sr.sel=new Set();render()">${A.x}Clear Filters (${nf})</button>`:''}</div>`;
+ const all=haulLoads().filter(l=>inRange(l,r)&&sumFilter(l));
  if(!r.cust){
   const custs=S.customers.map(c=>{const ls=all.filter(l=>l.customer===c);return {c,ls}}).filter(x=>x.ls.length);
   return ph('Summary Report','Invoice report by customer and date range')+bar(false)+
   `<div class="card"><div class="card-h"><h3>Invoice For</h3><span class="cnt">Invoice dates: ${fmtD(r.from)} to ${fmtD(r.to)}</span></div>
-  <table class="tbl stack"><thead><tr><th>Sr. No.</th><th>View Report</th><th>Customer Name</th><th class="num">Loads</th><th class="num">Tonnes</th><th>Vehicle Types</th><th>Rates</th><th class="num">Total €</th></tr></thead><tbody>
-  ${custs.map((x,i)=>{const pend=x.ls.filter(l=>rateStatus(l)==='Suggested').length;return `<tr><td data-l="Sr. No.">${i+1}</td><td data-l=""><button class="abtn green" onclick="UI.sr.cust='${jsq(x.c)}';UI.sr.sel=new Set();render()">${A.eye}View invoices</button></td><td data-l="Customer"><b>${esc(x.c)}</b></td><td data-l="Loads" class="num">${x.ls.length}</td><td data-l="Tonnes" class="num">${t1(sum(x.ls,l=>l.weight))}</td><td data-l="Vehicles">${[...new Set(x.ls.map(l=>l.ltype))].map(v=>`<span class="vt">${v}</span>`).join(' ')}</td><td data-l="Rates">${pend?`<span class="pill amber">${pend} to confirm</span>`:'<span class="pill green">All confirmed</span>'}</td><td data-l="Total" class="num"><b>${eur(sum(x.ls,loadCharge))}</b></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No loads in this date range.</td></tr>'}
+  <table class="tbl stack"><thead><tr><th>Sr. No.</th><th>View Report</th><th>Customer Name</th><th class="num">Loads</th><th class="num">Tonnes</th><th>Vehicle Types</th><th>Rates</th><th>Invoicing</th><th class="num">Total €</th></tr></thead><tbody>
+  ${custs.map((x,i)=>{const inv=x.ls.filter(l=>l.invoiced).length,rdy=x.ls.filter(l=>invState(l)==='Ready to invoice').length;const pend=x.ls.filter(l=>rateStatus(l)==='Suggested').length;return `<tr><td data-l="Sr. No.">${i+1}</td><td data-l=""><button class="abtn green" onclick="UI.sr.cust='${jsq(x.c)}';UI.sr.sel=new Set();render()">${A.eye}View invoices</button></td><td data-l="Customer"><b>${esc(x.c)}</b></td><td data-l="Loads" class="num">${x.ls.length}</td><td data-l="Tonnes" class="num">${t1(sum(x.ls,l=>l.weight))}</td><td data-l="Vehicles">${[...new Set(x.ls.map(l=>l.ltype))].map(v=>`<span class="vt">${v}</span>`).join(' ')}</td><td data-l="Rates">${pend?`<span class="pill amber">${pend} to confirm</span>`:'<span class="pill green">All confirmed</span>'}</td><td data-l="Invoicing">${inv===x.ls.length?'<span class="pill green">All invoiced</span>':`${inv} of ${x.ls.length} invoiced`}${rdy?`<span class="cell-sub"><span class="pill blue">${rdy} ready to invoice</span></span>`:''}</td><td data-l="Total" class="num"><b>${eur(sum(x.ls,loadCharge))}</b></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No loads match the filters.</td></tr>'}
   </tbody></table><div class="listfoot">Showing ${custs.length} customers with invoices</div></div>`;
  }
  const ls=all.filter(l=>l.customer===r.cust).sort((a,b)=>a.date.localeCompare(b.date));
@@ -405,10 +476,10 @@ PAGES.summary=()=>{const r=sumRange();
  return ph('Summary Report','Invoice report by customer and date range',`<button class="btn green" onclick="invoicePdf()">${A.pdf}Generate invoice PDF</button><button class="btn ghost" onclick="exportCsv()">${A.down}Export CSV</button>`)+bar(true)+
  `<div class="card"><div class="meta"><div><small>Customer</small><b>${esc(r.cust)}</b></div><div><small>Invoice dates</small><b>${fmtD(r.from)} to ${fmtD(r.to)}</b></div><div><small>Rates</small><b>${pend?`${pend} still to confirm`:'All confirmed'}</b></div></div>
  <div class="vtsum">${byVt.map(o=>`<div><span class="vt">${o.v}</span> <b>${eur(sum(o.x,loadCharge))}</b><small>${o.x.length} loads · ${t1(sum(o.x,l=>l.weight))} t</small></div>`).join('')}</div>
- ${r.sel.size?`<div class="bulkbar">${r.sel.size} load(s) selected <button class="btn green sm" onclick="bulkConfirm()">${A.check}Confirm selected</button><span style="margin-left:8px">Set rate €/t</span><input class="ctl" id="bulkrate" type="number" step="0.01" placeholder="0.00"><button class="btn red sm" onclick="bulkRate()">Apply to group</button></div>`:''}
+ ${r.sel.size?`<div class="bulkbar">${r.sel.size} load(s) selected <button class="btn green sm" onclick="bulkConfirm()">${A.check}Confirm selected</button><span style="margin-left:8px">Set rate €/t</span><input class="ctl" id="bulkrate" type="number" step="0.01" placeholder="0.00"><button class="btn red sm" onclick="bulkRate()">Apply to group</button><button class="btn sm" style="margin-left:auto" onclick="markInvoiced([...UI.sr.sel])">${A.check}Mark Invoiced</button></div>`:''}
  <table class="tbl stack"><thead><tr><th><input type="checkbox" class="cb" ${allSel?'checked':''} onchange="selAll(this.checked)" aria-label="Select all"></th><th>Docket No.</th><th>Date</th><th>Driver</th><th>Vehicle</th><th>Route</th><th>Category</th><th>Type</th><th class="num">Weight (t)</th><th class="num">Rate €</th><th>Status</th><th class="num">Total €</th><th>Actions</th></tr></thead><tbody>
- ${ls.map(l=>`<tr><td data-l=""><input type="checkbox" class="cb" ${r.sel.has(l.id)?'checked':''} onchange="selOne('${l.id}',this.checked)"></td><td data-l="Docket"><b>${esc(docketNo(l))}</b></td><td data-l="Date">${fmtD(l.date)}</td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Vehicle"><span class="vt">${l.ltype}</span><span class="cell-sub">${esc(l.reg)}</span></td><td data-l="Route">${esc(shortPlace(l.from))}<span class="cell-sub">to ${esc(shortPlace(l.to))}</span></td><td data-l="Category">${esc(l.cat)}</td><td data-l="Type">${esc(l.mat||'—')}</td><td data-l="Weight" class="num">${t1(l.weight)}</td>
-  <td data-l="Rate" class="num"><span class="rate">€${rateOf(l).toFixed(2)}/t</span><span class="cell-sub">${l.rateOverride!=null?'Set by office':`€${matRate(l).toFixed(2)} + ${l.ltype} €${vehRate(l).toFixed(2)}`}</span></td><td data-l="Status">${ratePill(rateStatus(l))}</td><td data-l="Total" class="num"><b>${eur(loadCharge(l))}</b></td>
+ ${ls.map(l=>`<tr><td data-l=""><input type="checkbox" class="cb" ${r.sel.has(l.id)?'checked':''} onchange="selOne('${l.id}',this.checked)"></td><td data-l="Docket"><button class="dlink" onclick="openLoad('${l.id}')">${esc(docketNo(l))}</button></td><td data-l="Date">${fmtD(l.date)}</td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Vehicle"><span class="vt">${l.ltype}</span><span class="cell-sub">${esc(l.reg)}</span></td><td data-l="Route">${esc(shortPlace(l.from))}<span class="cell-sub">to ${esc(shortPlace(l.to))}</span></td><td data-l="Category">${esc(l.cat)}</td><td data-l="Type">${esc(l.mat||'—')}</td><td data-l="Weight" class="num">${t1(l.weight)}</td>
+  <td data-l="Rate" class="num"><span class="rate">€${rateOf(l).toFixed(2)}/t</span><span class="cell-sub">${l.rateOverride!=null?'Set by office':`€${matRate(l).toFixed(2)} + ${l.ltype} €${vehRate(l).toFixed(2)}`}</span></td><td data-l="Status">${ratePill(rateStatus(l))}<span class="cell-sub">${invPill(l)}</span></td><td data-l="Total" class="num"><b>${eur(loadCharge(l))}</b></td>
   <td data-l=""><div class="actbtns">${viewDocketBtn(l)}<button class="abtn solid" onclick="confirmRate('${l.id}')">${A.check}Confirm Rate</button><button class="abtn" onclick="openModal('rate',{id:'${l.id}'})">${A.edit}Update Rate</button></div></td></tr>`).join('')||'<tr><td colspan="13" class="empty">No loads for this customer in the date range.</td></tr>'}
  </tbody></table>
  <div class="totals"><table><tr><td>Subtotal</td><td>${eur(sub)}</td></tr><tr><td>VAT @ 23%</td><td>${eur(vat)}</td></tr><tr class="big"><td>Total</td><td>${eur(sub+vat)}</td></tr></table></div></div>`;
@@ -440,7 +511,40 @@ MODALS.invoice=()=>{const r=UI.sr,ls=haulLoads().filter(l=>l.customer===r.cust&&
  <table class="dk-t" style="font-size:9px"><tr><th>Docket</th><th>Date</th><th>Vehicle</th><th>Category / Type</th><th>Tonnes</th><th>€/t</th><th>Total</th></tr>
  ${ls.map(l=>`<tr><td>${esc(docketNo(l))}</td><td>${fmtD(l.date)}</td><td>${l.ltype}</td><td>${esc(l.cat)}${l.mat?' · '+esc(l.mat):''}</td><td style="text-align:right">${t1(l.weight)}</td><td style="text-align:right">${rateOf(l).toFixed(2)}</td><td style="text-align:right">${eur(loadCharge(l))}</td></tr>`).join('')}
  <tr><td colspan="6" style="text-align:right;font-weight:700">Subtotal</td><td style="text-align:right">${eur(sub)}</td></tr><tr><td colspan="6" style="text-align:right;font-weight:700">VAT @ 23%</td><td style="text-align:right">${eur(sub*.23)}</td></tr><tr><td colspan="6" style="text-align:right;font-weight:800">Total</td><td style="text-align:right;font-weight:800">${eur(sub*1.23)}</td></tr></table></div></div></div>
- <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button><button class="btn green" onclick="toast('Invoice downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${ls.some(l=>!l.invoiced)?`<button class="btn" onclick="markInvoiced(${JSON.stringify(ls.filter(l=>!l.invoiced).map(l=>l.id)).replace(/"/g,"'")},'INV-${String(2026000+ls.length).slice(-5)}')">${A.check}Mark loads as Invoiced</button>`:''}<button class="btn green" onclick="toast('Invoice downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
+function nextInvNo(){return 'INV-'+(26100+S.loads.filter(l=>l.invoiced).length)}
+function markInvoiced(ids,no){const ls=ids.map(id=>S.loads.find(x=>x.id===id)).filter(Boolean),bad=ls.filter(l=>invState(l)==='Checklist open');
+ if(bad.length)return toast(`${bad.length} load${bad.length>1?'s':''} still ha${bad.length>1?'ve':'s'} the invoicing checklist open (${bad.slice(0,3).map(docketNo).join(', ')})`);
+ const n=no||nextInvNo(),at=new Date().toISOString();ls.forEach(l=>{if(!l.invoiced)l.invoiced={no:n,at}});if(UI.sr)UI.sr.sel=new Set();save();closeModal();render();toast(`${ls.length} load${ls.length>1?'s':''} marked invoiced · ${n}`)}
+function togInv(id,k,v){const l=S.loads.find(x=>x.id===id);l.ic=l.ic||{};l.ic[k]=v;save();render()}
+function unInvoice(id){const l=S.loads.find(x=>x.id===id);delete l.invoiced;save();render();toast(`Docket ${docketNo(l)} set back to not invoiced`)}
+
+/* ---------------- inner page for one load ---------------- */
+PAGES.load=()=>{const id=localStorage.getItem('devlin-admin-load'),l=S.loads.find(x=>x.id===id);
+ if(!l)return ph('Load','')+`<div class="card"><div class="empty">This load has been deleted. <button class="btn grey sm" onclick="nav('loads')">${A.back}Back to Loads</button></div></div>`;
+ const w=l.kind==='work',haul=!w&&l.status!=='Draft',ups=loadUploads(l),items=w?[]:invItems(l),p=w?null:invProg(l);
+ const kv=rows=>`<div class="kv2">${rows.filter(Boolean).map(([a,b])=>`<div><span>${a}</span><b>${b||'—'}</b></div>`).join('')}</div>`;
+ const tl=[['Load started',l.date,true],l.kind!=='work'?['Loaded and signed',l.status!=='Draft'?l.date:null,l.status!=='Draft']:['Work docket signed',l.status!=='Draft'?l.date:null,l.status!=='Draft'],!w?['Tipped',l.tippedAt,!!l.tippedAt]:null,haul?['Rate '+rateStatus(l).toLowerCase(),null,rateStatus(l)!=='Suggested']:null,haul?['Invoiced'+(l.invoiced?' · '+l.invoiced.no:''),l.invoiced?.at,!!l.invoiced]:null].filter(Boolean);
+ return `<div class="ph"><div><button class="crumb" onclick="nav('loads')">${A.back}Loads</button><h2>Docket ${esc(docketNo(l))}</h2><p>${w?'Work docket':(l.kind==='quarry'?'Quarry':'Site')+' collection · '+esc(l.ltype)} · ${esc(l.driver)} · ${fmtD(l.date)} ${hm(l.date)}</p></div><div class="acts">${statusPill(l.status)}${haul?invPill(l):''}<button class="btn grey" onclick="openModal('docket',{id:'${l.id}'})">${A.pdf}View Docket</button><button class="btn dark" onclick="openModal('editLoad',{id:'${l.id}'})">${A.edit}Edit Load</button><button class="btn red" onclick="openModal('delLoad',{id:'${l.id}'})">${A.trash}Delete Load</button></div></div>
+ <div class="lgrid"><div>
+  <div class="card"><div class="card-h"><h3>Load Details</h3></div>${kv([['Docket No.',`<b>${esc(docketNo(l))}</b>`],['Status',statusPill(l.status)],['Date',fmtD(l.date)+' '+hm(l.date)],['Driver',esc(l.driver)],['Vehicle',`${esc(l.reg)} ${l.ltype?`<span class="vt">${l.ltype}</span>`:''}`],['Collection',kindPill(l.kind)],['Customer',esc(l.customer)],['Customer Order No.',esc(l.orderNo)]])}</div>
+  ${w?`<div class="card"><div class="card-h"><h3>Work Done</h3></div>${kv([['Work Done',esc(l.workDone)],['Hours',l.hours?l.hours+' hrs':'']])}</div>`
+  :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Site Collected From',esc(l.from)],['Local Authority Area',esc(l.la)],['Facility &amp; Licence No. Delivered To',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped']])}</div>
+  <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight',l.weight?t1(l.weight)+' tonnes':''],['Comments',esc(l.comments)]])}</div>`}
+  ${haul?`<div class="card"><div class="card-h"><h3>Charge</h3>${ratePill(rateStatus(l))}</div>${kv([['Tonne rate',`€${matRate(l).toFixed(2)}/t`],[`Haulage rate (${l.ltype})`,`€${vehRate(l).toFixed(2)}/t`],['Rate charged',`€${rateOf(l).toFixed(2)}/t${l.rateOverride!=null?' · set by office':''}`],['Weight',t1(l.weight)+' t'],['Total (ex VAT)',`<span style="font-size:16px">${eur(loadCharge(l))}</span>`]])}
+   <div class="cardfoot">${rateStatus(l)==='Suggested'?`<button class="btn green sm" onclick="confirmRate('${l.id}')">${A.check}Confirm Rate</button>`:''}<button class="btn grey sm" onclick="openModal('rate',{id:'${l.id}'})">${A.edit}Update Rate</button></div></div>`:''}
+  <div class="card"><div class="card-h"><h3>Signatures</h3></div><div class="sigs"><div><small>Driver</small>${l.drvSig?`<img src="${l.drvSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.driver)}</b></div><div><small>${w?'Customer':'Loader / Customer'}</small>${l.custSig?`<img src="${l.custSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.signedBy||'')}</b></div></div></div>
+ </div><div>
+  ${haul?`<div class="card"><div class="card-h"><h3>Invoicing Checklist</h3><span class="cnt">${p.n} of ${p.of} done</span></div><div class="prog"><i style="width:${p.n/p.of*100}%"></i></div>
+   <div class="ichk">${items.map(i=>{const d=invDone(l,i);return `<label class="${i.lock?'lock':''} ${d?'on':''}"><input type="checkbox" ${d?'checked':''} ${i.lock||l.invoiced?'disabled':''} onchange="togInv('${l.id}','${i.k}',this.checked)"><span class="box">${A.check}</span><span>${i.t}${i.lock?`<small>${d?'Done':i.k==='rate'?'Confirm the rate to tick this':i.k==='img'?'Driver uploads it in the app':'Signed in the app'}</small>`:''}</span></label>`}).join('')}</div>
+   <div class="cardfoot">${l.invoiced?`<div class="invdone">${A.check}Invoiced on ${fmtD(l.invoiced.at)} · <b>${esc(l.invoiced.no)}</b></div><button class="btn grey sm" onclick="unInvoice('${l.id}')">Undo</button>`:`<input class="ctl" id="inv-no" placeholder="Invoice No." value="${nextInvNo()}"><button class="btn sm" ${p.n<p.of?'disabled':''} onclick="markInvoiced(['${l.id}'],document.getElementById('inv-no').value.trim()||null)">${A.check}Mark Invoiced</button>`}</div></div>`:''}
+  ${w?'':`<div class="card"><div class="card-h"><h3>Uploaded Dockets</h3><span class="cnt">${ups.length}</span></div>${ups.length?`<div class="ups">${ups.map(u=>`<button class="up" onclick="openModal('upView',{id:'${l.id}',u:'${u.id}'})"><img src="${upSrc(u,l)}" alt=""><b>${esc(u.label)}</b><small>${u.scanned?'Scanned':'Photo'} · ${fmtD(u.at||l.date)}</small></button>`).join('')}</div>`:'<div class="empty">No dockets uploaded for this load.</div>'}</div>`}
+  <div class="card"><div class="card-h"><h3>Timeline</h3></div><div class="tline">${tl.map(([t,at,d])=>`<div class="${d?'on':''}"><i></i><b>${t}</b><small>${at?fmtD(at)+' '+hm(at):d?'':'Waiting'}</small></div>`).join('')}</div></div>
+  <div class="card"><div class="card-h"><h3>Docket</h3><button class="btn green sm" style="margin-left:auto" onclick="toast('Docket ${esc(docketNo(l))} downloaded as PDF')">${A.down}Download PDF</button></div><div class="certwrap" style="border-radius:0 0 12px 12px">${loadPaper(l)}</div></div>
+ </div></div>`};
+MODALS.upView=m=>{const l=S.loads.find(x=>x.id===m.id),u=loadUploads(l).find(x=>x.id===m.u);return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:560px"><div class="m-head"><h3>${esc(u.label)} · ${esc(docketNo(l))}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="certwrap"><img src="${upSrc(u,l)}" style="display:block;max-width:100%;margin:0 auto"></div><div class="small">${u.scanned?'Scanned in the driver app - edges cropped and enhanced':'Photo from the driver app'} · ${fmtD(u.at||l.date)} ${hm(u.at||l.date)}</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button><button class="btn green" onclick="toast('${jsq(u.label)} downloaded')">${A.down}Download</button></div></div></div>`};
 
 /* ---------------- rates ---------------- */
 PAGES.rates=()=>ph('Rates','Haulage rate per tonne for each vehicle type, added to the category tonne rate on every load',`<button class="btn ghost" onclick="nav('categories')">Category Types &amp; Tonne Rates</button>`)+
@@ -474,7 +578,7 @@ function saveLoadEdit(){const l=UI.le,d=gv('le-d'),t=gv('le-t');if(!d||!t)return
 MODALS.delLoad=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:440px"><div class="m-head"><h3>Delete Load</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
  <div class="m-body">Delete docket <b>${esc(docketNo(l))}</b> (${esc(l.driver)}, ${fmtD(l.date)})? It will be removed from Loads, the Summary Report and the driver app.</div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn red" onclick="delLoad('${l.id}')">${A.trash}Delete Load</button></div></div></div>`};
-function delLoad(id){const l=S.loads.find(x=>x.id===id),no=docketNo(l);S.loads=S.loads.filter(x=>x.id!==id);(S.templates||[]).forEach(t=>{if(t.loadId===id)delete t.loadId});save();closeModal();render();toast(`Docket ${no} deleted`)}
+function delLoad(id){const l=S.loads.find(x=>x.id===id),no=docketNo(l);S.loads=S.loads.filter(x=>x.id!==id);(S.templates||[]).forEach(t=>{if(t.loadId===id)delete t.loadId});save();closeModal();if(P==='load')nav('loads');else render();toast(`Docket ${no} deleted`)}
 
 /* ---------------- shared list page bits ---------------- */
 const listTools=(key,ph)=>`<div class="ltools"><button class="btn grey sm" onclick="toast('Exported to CSV')">${A.down}CSV</button><label>Search: <input class="ctl" value="${esc(UI[key]||'')}" placeholder="${ph}" oninput="UI['${key}']=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('.ltools input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></label></div>`;
@@ -581,8 +685,6 @@ MODALS.check=m=>{const c=S.checks.find(x=>x.id===m.id);return `<div class="overl
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${c.defect&&c.defect.status==='Open'?`<button class="btn" onclick="fixDefect('${c.id}')">${A.check}Mark Fixed</button>`:''}<button class="btn green" onclick="toast('Checklist downloaded as PDF')">${A.down}Download PDF</button></div></div></div>`};
 
 /* ---------------- drivers (employees table) ---------------- */
-const EMP_DOCS=['Driving Licence','Driver CPC Card','Digital Tachograph Card','Safe Pass','Medical Certificate'];
-function empDocs(u){S.empDocs=S.empDocs||{};if(!S.empDocs[u.id]){const n=u.num||0;S.empDocs[u.id]=EMP_DOCS.slice(0,3+(n%3)).map((t,i)=>{const d=new Date();d.setMonth(d.getMonth()+((n*7+i*11)%40)-2);return {id:uid(),title:t,file:t.replace(/ /g,'-').toLowerCase()+'.pdf',expiry:d.toISOString(),added:new Date(Date.now()-864e5*(30+i*40)).toISOString()}})}return S.empDocs[u.id]}
 const EMP_COLS=[['num','Id'],['full','Name'],['email','Email'],['job','Job Type'],['access','User Role'],['pin','Pin'],['status','Status']];
 function empSort(k){const e=UI.emp;e.dir=e.sort===k?-e.dir:1;e.sort=k;render()}
 PAGES.drivers=()=>{const e=UI.emp||(UI.emp={sort:'num',dir:-1,page:0,size:10,q:''});
@@ -617,14 +719,37 @@ function saveEmp(id){const full=gv('e-full'),pin=gv('e-pin');if(!full)return toa
  const f={full,email:gv('e-email'),phone:gv('e-phone'),job:gv('e-job'),access:gv('e-access'),pin,reg:gv('e-reg'),status:gv('e-status')};
  if(id)staffSet(id,f);else{const name=full.split(' ')[0],num=Math.max(...BASE_USERS.concat(S.extraUsers||[]).map(u=>u.num||0))+1;S.extraUsers=(S.extraUsers||[]).concat({id:'u'+uid(),num,name,init:name[0].toUpperCase(),emp:'GDH-'+String(num).padStart(3,'0'),role:'HGV Driver',start:fmtD(new Date().toISOString()),...f});save();applyShared()}
  closeModal();render();toast(`${full} saved${id?'':' - can now sign in to the driver app'}`)}
-MODALS.empDocs=m=>{const u=USERS.find(x=>x.id===m.id),docs=empDocs(u),now=new Date(),soon=new Date(Date.now()+864e5*60);
- return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:680px"><div class="m-head"><h3>Documents · ${esc(u.full||u.name)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
- <div class="m-body" style="padding:0"><table class="tbl"><thead><tr><th>Document</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody>
- ${docs.map(dc=>{const ex=D(dc.expiry),st=ex<now?'<span class="pill red">Expired</span>':ex<soon?'<span class="pill amber">Expiring soon</span>':'<span class="pill green">Valid</span>';return `<tr><td><b>${esc(dc.title)}</b><span class="cell-sub">${esc(dc.file)}</span></td><td>${fmtD(dc.expiry)}</td><td>${st}</td><td><div class="actbtns" style="flex-direction:row"><button class="abtn" onclick="toast('Opening ${jsq(dc.file)}')">${A.eye}View</button><button class="abtn del" onclick="S.empDocs['${u.id}']=S.empDocs['${u.id}'].filter(x=>x.id!=='${dc.id}');save();renderLayer();toast('Document deleted')">${A.trash}Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="4" class="empty">No documents uploaded.</td></tr>'}
- </tbody></table>
- <div class="frow" style="padding:14px 16px;border-top:1px solid var(--line);align-items:flex-end"><div class="field"><label>Document</label><select class="ctl" id="d-title">${EMP_DOCS.map(t=>`<option>${t}</option>`).join('')}<option>Other</option></select></div><div class="field"><label>Expiry Date</label><input type="date" class="ctl" id="d-exp"></div><div class="field" style="flex:none"><button class="btn" onclick="addEmpDoc('${u.id}')">${A.down}Upload Document</button></div></div></div>
+/* ---------------- employee documents ---------------- */
+const docPill=dc=>{const st=docStatus(dc);return `<span class="pill ${docPillCls[st]}"><span class="dot"></span>${st}</span>`};
+const docFrom=dc=>dc.by==='driver'?'Uploaded in the driver app':'Added by the office';
+MODALS.empDocs=m=>{const u=USERS.find(x=>x.id===m.id),docs=empDocs(u);
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:720px"><div class="m-head"><h3>Documents · ${esc(u.full||u.name)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body" style="padding:0"><table class="tbl stack"><thead><tr><th>Document</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+ ${docs.map(dc=>`<tr><td data-l="Document"><b>${esc(dc.title)}</b><span class="cell-sub">${esc(dc.file)} · ${docFrom(dc)}</span></td><td data-l="Expiry">${dc.expiry?fmtD(dc.expiry):'—'}</td><td data-l="Status">${docPill(dc)}</td><td data-l=""><div class="actbtns" style="flex-direction:row"><button class="abtn" onclick="openModal('docView',{uid:'${u.id}',id:'${dc.id}',back:'${u.id}'})">${A.eye}View</button><button class="abtn del" onclick="delDoc('${u.id}','${dc.id}',true)">${A.trash}Delete</button></div></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No documents uploaded.</td></tr>'}
+ </tbody></table>${docForm(u.id)}</div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button></div></div></div>`};
-function addEmpDoc(id){const t=gv('d-title'),e=gv('d-exp');if(!e)return toast('Enter the expiry date');const u=USERS.find(x=>x.id===id);empDocs(u).unshift({id:uid(),title:t,file:t.replace(/ /g,'-').toLowerCase()+'.pdf',expiry:new Date(e+'T12:00').toISOString(),added:new Date().toISOString()});save();renderLayer();toast(`${t} uploaded for ${u.full||u.name}`)}
+const docForm=(uid,pick)=>`<div class="frow docform">${pick?`<div class="field"><label>Employee</label><select class="ctl" id="d-emp">${USERS.map(u=>`<option value="${u.id}">${esc(u.full||u.name)}</option>`).join('')}</select></div>`:''}<div class="field"><label>Document</label><select class="ctl" id="d-title">${EMP_DOCS.map(t=>`<option>${t}</option>`).join('')}<option>Other</option></select></div><div class="field"><label>Expiry Date</label><input type="date" class="ctl" id="d-exp"></div><div class="field" style="flex:none"><button class="btn" onclick="addEmpDoc(${pick?"gv('d-emp')":`'${uid}'`},${pick?'true':'false'})">${A.down}Upload Document</button></div></div>`;
+function addEmpDoc(id,page){const t=gv('d-title'),e=gv('d-exp');if(!e)return toast('Enter the expiry date');const u=USERS.find(x=>x.id===id);empDocs(u).unshift({id:uid(),title:t,file:fileOf(t),expiry:new Date(e+'T12:00').toISOString(),added:new Date().toISOString(),by:'office'});save();if(page){closeModal();render()}else renderLayer();renderSide();toast(`${t} uploaded for ${u.full||u.name}`)}
+function delDoc(uid,id,inModal){S.empDocs[uid]=S.empDocs[uid].filter(x=>x.id!==id);save();inModal?renderLayer():(closeModal(),render());renderSide();toast('Document deleted')}
+MODALS.docView=m=>{const u=USERS.find(x=>x.id===m.uid),dc=empDocs(u).find(x=>x.id===m.id);
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:620px"><div class="m-head"><h3>${esc(dc.title)} · ${esc(u.full||u.name)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="kv"><div><span>File</span><b>${esc(dc.file)}</b></div><div><span>Expiry</span><b>${dc.expiry?fmtD(dc.expiry):'—'}</b></div><div><span>Status</span><b>${docPill(dc)}</b></div><div><span>Uploaded</span><b>${fmtD(dc.added)} · ${docFrom(dc)}</b></div></div>
+ <div class="certwrap">${dc.img?`<img src="${dc.img}" style="display:block;max-width:100%;margin:0 auto;border-radius:6px">`:`<div class="paper docph"><div class="docph-i">${A.report}</div><b>${esc(dc.title)}</b><span>${esc(u.full||u.name)} · expires ${dc.expiry?fmtD(dc.expiry):'—'}</span></div>`}</div></div>
+ <div class="m-foot">${m.back?`<button class="btn grey" onclick="openModal('empDocs',{id:'${m.back}'})">${A.back}Back</button>`:`<button class="btn grey" onclick="closeModal()">Close</button>`}<button class="btn green" onclick="toast('${jsq(dc.file)} downloaded')">${A.down}Download</button></div></div></div>`};
+const allDocs=()=>USERS.flatMap(u=>empDocs(u).map(dc=>({...dc,u})));
+const docsDue=()=>allDocs().filter(d=>docStatus(d)!=='Valid').length;
+PAGES.documents=()=>{const f=UI.df||(UI.df={emp:'',doc:'',st:'All'}),all=allDocs();
+ const cnt=k=>all.filter(d=>k==='All'||docStatus(d)===k).length;
+ const list=all.filter(d=>(!f.emp||d.u.id===f.emp)&&(!f.doc||d.title===f.doc)&&(f.st==='All'||docStatus(d)===f.st)).sort((a,b)=>(a.expiry||'9').localeCompare(b.expiry||'9'));
+ return ph('Employee Documents','Licences, cards and certificates for every driver, sorted by expiry',`<button class="btn" onclick="openModal('addDoc')">${A.plus}Add Document</button>`)+
+ `<div class="chips">${['All','Expired','Expiring soon','Valid'].map(k=>`<button class="chip ${f.st===k?'on':''}" onclick="UI.df.st='${k}';render()">${k} (${cnt(k)})</button>`).join('')}</div>
+ <div class="card"><div class="fbar in"><div class="ff"><label>Employee</label><select class="ctl" onchange="UI.df.emp=this.value;render()"><option value="">All employees</option>${USERS.map(u=>`<option value="${u.id}" ${u.id===f.emp?'selected':''}>${esc(u.full||u.name)}</option>`).join('')}</select></div>
+ <div class="ff"><label>Document</label><select class="ctl" onchange="UI.df.doc=this.value;render()"><option value="">All documents</option>${[...new Set(EMP_DOCS.concat(all.map(d=>d.title)))].map(t=>`<option ${t===f.doc?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+ <button class="btn grey" onclick="UI.df={emp:'',doc:'',st:'All'};render()">${A.x}Clear</button></div>
+ <table class="tbl stack"><thead><tr><th>Employee</th><th>Document</th><th>Expiry</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead><tbody>
+ ${list.map(d=>`<tr><td data-l="Employee"><b>${esc(d.u.full||d.u.name)}</b></td><td data-l="Document">${esc(d.title)}<span class="cell-sub">${esc(d.file)}</span></td><td data-l="Expiry">${d.expiry?fmtD(d.expiry):'—'}</td><td data-l="Status">${docPill(d)}</td><td data-l="Uploaded">${fmtD(d.added)}<span class="cell-sub">${docFrom(d)}</span></td><td data-l=""><div class="actbtns"><button class="abtn" onclick="openModal('docView',{uid:'${d.u.id}',id:'${d.id}'})">${A.eye}View</button><button class="abtn del" onclick="delDoc('${d.u.id}','${d.id}')">${A.trash}Delete</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No documents match.</td></tr>'}
+ </tbody></table><div class="listfoot">Showing ${list.length} of ${all.length} documents</div></div>`};
+MODALS.addDoc=()=>`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:620px"><div class="m-head"><h3>Add Document</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="m-body">${docForm('',true)}</div><div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button></div></div></div>`;
 
 /* ---------------- timesheets (one row per shift) ---------------- */
 const TOWNS=['Roundwood','Ashford','Wicklow','Bray','Rathdrum','Blessington','Arklow','Greystones'];

@@ -243,6 +243,13 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 .spin{width:16px;height:16px;border:2.5px solid #444;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 .docprev.scanned{background:#fff;border:1px solid var(--line)}
+.upcard{margin-top:14px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.upcard .docprev{margin-top:0}
+.uplbl{margin-top:10px}.uplbl label,.flabel{display:block;font-size:12.5px;font-weight:700;color:#374151;margin:10px 0 6px}.uplbl .g-in+.g-in{margin-top:8px}.uplbl .okline{justify-content:flex-start}
+.docrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border-bottom:1px solid var(--line);text-align:left;background:none}.docrow:last-of-type{border-bottom:0}
+.docic{width:36px;height:36px;border-radius:10px;background:#f1f2f4;display:flex;align-items:center;justify-content:center;flex:none}.docic svg{width:18px;height:18px}
+.dtx{flex:1;min-width:0}.dtx b{display:block;font-size:14px}.dtx small{font-size:12px;color:var(--mute)}
+.status.bad{background:#fde8e8;color:#c0262d}
+.docph{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 16px;background:#f5f6f8;border-radius:12px;text-align:center}.docph svg{width:40px;height:40px;color:#9aa1a9}.docph small{color:var(--mute)}
 .okline{display:flex;gap:8px;align-items:center;color:#15803d;font-weight:600;font-size:13px;margin-top:10px;justify-content:center}
 .okline svg{width:16px;height:16px}
 .mapbox{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:4px 0 12px}
@@ -316,7 +323,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=5"></script>
+<script src="shared.js?v=6"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -476,16 +483,17 @@ const short=s=>String(s||'—').split(/[,·]/)[0].trim();
 let LD=null;
 const stepsFor=l=>l.kind==='quarry'?['image','info','material','driver','customer']:l.kind==='site'?['info','material','driver','customer']:['info','customer'];
 function newLoad(kind){const u=me(),c=myClock(),reg=c?.reg||u.reg;UI.picker=false;
- LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',stone:'',comments:'',workDone:'',hours:'',docketImg:null,custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
+ LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
  persistLoad();save(); // a started load is a draft straight away, so the office sees it as in progress
  UI.err=[];go('loadForm',{step:0})}
 function resumeLoad(id){LD=JSON.parse(JSON.stringify(S.loads.find(l=>l.id===id)));const st=stepsFor(LD);
- const done=k=>k==='image'?LD.docketImg:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&LD.weight:k==='driver'?LD.drvSig:LD.custSig;
+ const done=k=>k==='image'?loadUploads(LD).length:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&LD.weight:k==='driver'?LD.drvSig:LD.custSig;
  const i=st.findIndex(k=>!done(k));UI.err=[];go('loadForm',{step:i<0?st.length-1:i})}
 const gopts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const er=k=>(UI.err||[]).includes(k)?'err':'';
 function stepCheck(k){const m=[],l=LD;
- if(k==='image'&&!l.docketImg)return 'Take an image of the quarry docket';
+ if(k==='image'&&!loadUploads(l).length)return 'Take an image of the quarry docket';
+ if(k==='image'&&loadUploads(l).some(u=>!u.label||u.label==='Other'))return 'Label each docket upload';
  if(k==='info'){if(!l.customer)m.push('customer');
   if(l.kind==='work'){if(!l.workDone.trim())m.push('workDone')}
   else{if(!l.from)m.push('from');if(!l.to)m.push('to');if(!l.ltype)m.push('ltype');if(!l.la)m.push('la');if(!m.length&&l.from===l.to)return 'Collected from and delivered to can\'t be the same'}}
@@ -503,10 +511,13 @@ SCREENS.loadForm=()=>{
  const title=k==='image'?'Upload Docket Image':work?'Work Docket':(q?'Quarry':'Site')+' Collection Information';
  const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1>${k==='image'?'<span class="sp"></span>':`<button class="backbtn" onclick="saveDraft()" aria-label="Save draft">${I.bookmark}</button>`}</div>`;
  let body='';
- if(k==='image')body=`<div class="uploadbox"><h3>Please Take Image of Quarry Docket</h3><div class="pickrow">
+ if(k==='image'){const ups=loadUploads(l);body=`<div class="uploadbox"><h3>${ups.length?'Add Another Docket':'Please Take Image of Quarry Docket'}</h3><div class="pickrow">
   <button onclick="pickDocket(true)"><span class="circ">${I.camera}</span>Camera</button><button onclick="scanDocket()"><span class="circ">${I.scan}</span>Scan</button><button onclick="pickDocket(false)"><span class="circ">${I.folder}</span>Device</button></div></div>
-  ${l.docketImg?`<div class="docprev ${l.docketScanned?'scanned':''}"><img src="${l.docketImg}"><button onclick="LD.docketImg=null;LD.docketScanned=false;render()">${I.x}</button></div><div class="okline">${I.check}${l.docketScanned?'Docket scanned - edges cropped &amp; enhanced':'Docket image attached'}</div>`:''}
-  ${UI.scan?`<div class="scanov"><div class="scanhd">Scanning docket</div><div class="scanvf"><img src="${UI.scan.src}"><div class="corners"><i></i><i></i><i></i><i></i></div><div class="scanline"></div></div>
+  ${ups.map((u,i)=>{const other=!DOC_LABELS.slice(0,-1).includes(u.label);return `<div class="upcard"><div class="docprev ${u.scanned?'scanned':''}"><img src="${upSrc(u,l)}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div>
+   <div class="uplbl"><label>Label this upload</label><select class="g-in" onchange="setUpLabel('${u.id}',this.value)">${DOC_LABELS.map(o=>`<option ${o===(other?'Other':u.label)?'selected':''}>${o}</option>`).join('')}</select>
+   ${other?`<input class="g-in ${u.label==='Other'||!u.label?'err':''}" placeholder="What is this docket?" value="${esc(u.label==='Other'?'':u.label)}" oninput="setUpLabel('${u.id}',this.value||'Other',true)">`:''}
+   <div class="okline">${I.check}${esc(u.label&&u.label!=='Other'?u.label:'Docket')} ${u.scanned?'scanned - edges cropped &amp; enhanced':'image attached'} · ${esc(docketNo(l))}</div></div></div>`}).join('')}`}
+  if(k==='image')body+=`${UI.scan?`<div class="scanov"><div class="scanhd">Scanning docket</div><div class="scanvf"><img src="${UI.scan.src}"><div class="corners"><i></i><i></i><i></i><i></i></div><div class="scanline"></div></div>
    <div class="scansteps">${['Detecting edges','Straightening & cropping','Enhancing for readability'].map((t,i)=>`<div class="${i<UI.scan.step?'done':i===UI.scan.step?'cur':''}">${i<UI.scan.step?icSm(I.check,16):i===UI.scan.step?'<span class="spin"></span>':'<span style="width:16px"></span>'}${t}</div>`).join('')}</div></div>`:''}`;
  if(k==='info'){
   body=`<div class="dnum">Docket Number: ${esc(docketNo(l))}</div>
@@ -552,9 +563,12 @@ SCREENS.loadForm=()=>{
 `:''}`}
  return `${head}<div class="content">${body}</div><button class="pinned ${last?'green':''}" onclick="loadNext()">${last?'Submit Docket':'Next'}</button>`;
 };
+function addUpload(img,scanned){LD.uploads=loadUploads(LD).slice();const n=LD.uploads.length;LD.uploads.push({id:uid(),img,scanned,label:n?(LD.uploads.some(u=>u.label==='Weighbridge Ticket')?'Delivery Docket':'Weighbridge Ticket'):'Quarry Docket',at:new Date().toISOString()});delete LD.docketImg;render()}
+function rmUpload(id){LD.uploads=loadUploads(LD).filter(u=>u.id!==id);render()}
+function setUpLabel(id,v,typing){const u=LD.uploads.find(x=>x.id===id);u.label=v;if(!typing)render()}
 function scanDocket(){const fp=document.getElementById('filePick');fp.setAttribute('capture','environment');
  PICK_CB=url=>{UI.scan={src:url,step:0};render();
-  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{LD.docketImg=out;LD.docketScanned=true;UI.scan=null;render();toast('Docket scanned')})}};
+  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{UI.scan=null;addUpload(out,true);toast('Docket scanned - add a label')})}};
   setTimeout(tick,700)};fp.click()}
 // "scanned" look: crop a small border, greyscale, lift the paper to white and darken the ink
 function scanFilter(src,cb){const im=new Image();im.onload=()=>{const mx=im.width*.04,my=im.height*.04,w=im.width-2*mx,h=im.height-2*my,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,mx,my,w,h,0,0,w,h);
@@ -562,7 +576,7 @@ function scanFilter(src,cb){const im=new Image();im.onload=()=>{const mx=im.widt
 const myTemplates=kind=>(S.templates||[]).filter(t=>t.driver===me().name&&t.kind===kind);
 function useTemplate(id){const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;Object.assign(LD,{templateId:t.id,customer:t.customer,from:t.from,to:t.to,cat:t.cat,mat:t.mat,weight:t.full?(LOAD_TYPES[LD.ltype]&&({Artic:28,'5 Axle':20,Grab:12,Rigid:16,Tractor:11}[LD.ltype]))||t.weight:t.weight||''});render();toast('Template filled in')}
 function pickDocket(cam){const fp=document.getElementById('filePick');cam?fp.setAttribute('capture','environment'):fp.removeAttribute('capture');
- PICK_CB=url=>{LD.docketImg=url;LD.docketScanned=false;render()};fp.click()}
+ PICK_CB=url=>addUpload(url,false);fp.click()}
 function saveInlineSig(key){if(!SIG.drawn&&!LD[key])return toast('Please sign first');if(SIG.drawn)LD[key]=document.getElementById('sigpad').toDataURL('image/png');render();toast('Signature saved')}
 function persistLoad(){const book=LD.kind==='work'?'Work':LD.ltype;if(LD.no&&!LD.book)LD.book=book;
  if(!LD.no||(LD.status==='Draft'&&LD.book!==book)){if(LD.no&&S.nextNo[LD.book]===LD.no+1)S.nextNo[LD.book]--; // hand back an unused number
@@ -578,10 +592,11 @@ function submitLoad(){
 
 /* ---- profile ---- */
 SCREENS.profile=()=>{const u=me();
- const certs=[['Driver CPC','Periodic training card',ago(-410,0,0)],['Digital Tachograph Card','',ago(-820,0,0)],['Safe Pass','',ago(-220,0,0)],['Manual Handling','',ago(-95,0,0)],['Quarry Site Induction','Annamoe / Kilmacanogue',ago(-30,0,0)]];
+ const docs=empDocs(u);
  return `${statusBar()}<div class="sh"><span class="sp"></span><h1>Profile</h1><span class="sp"></span></div><div class="content">
- <div class="rec"><h3>Employee Record</h3>${[['Name',u.name],['Employee No.',u.emp],['Phone',u.phone],['Role',u.role],['Usual Vehicle',u.reg],['Start Date',u.start]].map(([a,b])=>`<div class="row"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div>
- ${certs.map(([n,s,e])=>`<div class="rec"><h3>${n}</h3>${s?`<div style="font-size:12px;color:var(--mute);margin:-6px 0 4px">${s}</div>`:''}<div class="file"><label>Choose file<input type="file" onchange="toast('Certificate uploaded')"></label><span style="color:var(--mute)">No file chosen</span></div><div class="expiry"><span>Expiry</span><input type="date" value="${e.slice(0,10)}"></div></div>`).join('')}
+ <div class="rec"><h3>Employee Record</h3>${[['Name',u.full||u.name],['Employee No.',u.emp],['Phone',u.phone],['Job Type',u.job||'Driver'],['Usual Vehicle',u.reg],['Start Date',u.start]].map(([a,b])=>`<div class="row"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div>
+ <div class="rec"><h3>My Documents</h3>${docs.length?docs.map(dc=>{const st=docStatus(dc);return `<button class="docrow" onclick="openSheet('docView',{id:'${dc.id}'})"><span class="docic">${I.pdf}</span><span class="dtx"><b>${esc(dc.title)}</b><small>Expires ${dc.expiry?fmtDMY(dc.expiry):'—'}</small></span><span class="status ${st==='Valid'?'ok':st==='Expired'?'bad':'warn'}">${st}</span></button>`}).join(''):'<div style="color:var(--mute);font-size:13px">No documents yet.</div>'}
+ <button class="btn-outline" style="margin-top:12px" onclick="openSheet('doc',{})">${I.plus}Upload Document</button></div>
  <button class="btn-outline" onclick="if(confirm('Reset all demo data?')){localStorage.removeItem(KEY);S=seed();S.user='${u.id}';save();CK=null;LD=null;tab('home');toast('Demo data reset')}">${I.refresh}Reset demo data</button>
  <button class="btn-brand" style="margin-top:10px" onclick="S.user=null;save();STACK=[];R={name:'login'};render()">${I.logout}Log out</button>
  </div>${tabs('profile')}`;
@@ -613,6 +628,18 @@ SHEETS.switch=()=>{const c=myClock();return `<div class="sheet"><h2>Update Times
 SHEETS.loadDone=s=>{const l=S.loads.find(x=>x.id===s.id);return `<div class="sheet" style="text-align:center"><div class="success-ic">${I.check}</div><h2>Docket ${esc(docketNo(l))} submitted</h2><div class="sub">${l.kind==='work'?esc(l.customer):`${esc(catOf(l))} · ${t1(l.weight)} t · ${esc(l.customer)}<br>Tap <b>Tip</b> when you tip at ${esc(short(l.to))}`}</div>
  <button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
  <button class="cancel" onclick="closeSheet()">Done</button></div>`};
+SHEETS.doc=s=>`<div class="sheet"><h2>Upload Document</h2><div class="sub">The office sees it straight away</div>
+ <label class="flabel">Document</label><select class="g-in" id="dc-t">${EMP_DOCS.map(t=>`<option>${t}</option>`).join('')}<option>Other</option></select>
+ <label class="flabel">Expiry Date</label><input type="date" class="g-in" id="dc-e">
+ <div class="pickrow" style="margin-top:16px"><button onclick="pickDoc('cam')"><span class="circ">${I.camera}</span>Camera</button><button onclick="pickDoc('scan')"><span class="circ">${I.scan}</span>Scan</button><button onclick="pickDoc('dev')"><span class="circ">${I.folder}</span>Device</button></div>
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button></div></div>`;
+function pickDoc(mode){const t=document.getElementById('dc-t').value,e=document.getElementById('dc-e').value;if(!e)return toast('Enter the expiry date');
+ const fp=document.getElementById('filePick');mode==='dev'?fp.removeAttribute('capture'):fp.setAttribute('capture','environment');
+ const done=img=>{empDocs(me()).unshift({id:uid(),title:t,file:fileOf(t),expiry:new Date(e+'T12:00').toISOString(),added:new Date().toISOString(),by:'driver',img});save();UI.sheet=null;render();toast(t+' uploaded')};
+ PICK_CB=url=>mode==='scan'?scanFilter(url,done):done(url);fp.click()}
+SHEETS.docView=s=>{const dc=empDocs(me()).find(x=>x.id===s.id);if(!dc)return '<div class="sheet"></div>';const st=docStatus(dc);return `<div class="sheet"><h2>${esc(dc.title)}</h2><div class="sub">Expires ${dc.expiry?fmtDMY(dc.expiry):'—'} · ${st}</div>
+ ${dc.img?`<img src="${dc.img}" style="width:100%;border-radius:10px;border:1px solid var(--line)">`:`<div class="docph">${I.pdf}<b>${esc(dc.file)}</b><small>${dc.by==='driver'?'Uploaded by you':'Added by the office'}</small></div>`}
+ <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Close</button><button class="pri" onclick="if(confirm('Delete this document?')){S.empDocs[me().id]=empDocs(me()).filter(x=>x.id!=='${dc.id}');save();closeSheet();toast('Document deleted')}">Delete</button></div></div>`};
 SHEETS.add=s=>`<div class="sheet"><h2>${s.title}</h2><div class="sub">Adds it to the list for everyone</div>
  <input class="g-in" id="addv" placeholder="${s.ph}" autofocus>
  <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="addItem('${s.list}','${s.field}')">Add</button></div></div>`;
