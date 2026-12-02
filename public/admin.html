@@ -118,7 +118,7 @@ button.tile:hover{border-color:#9ca3af}
 .emp .tbl th.sortable{cursor:pointer;user-select:none}
 .emp .tbl td{padding:10px;font-size:13px}
 .emp .tbl tbody tr:nth-child(odd) td{background:#f6f6f7}
-.sarr{display:inline-flex;flex-direction:column;gap:2px;margin-left:6px;vertical-align:middle;opacity:.5}
+.sarr{display:inline-flex;flex-direction:column;align-items:center;width:8px;gap:2px;margin-left:6px;vertical-align:middle;opacity:.5}
 .sarr i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
 .sarr i:first-child{border-bottom:4px solid #fff}.sarr i:last-child{border-top:4px solid #fff}
 .sarr.up,.sarr.dn{opacity:1}.sarr.up i:last-child,.sarr.dn i:first-child{opacity:.25}
@@ -162,8 +162,8 @@ button.tile:hover{border-color:#9ca3af}
 .invdone{flex:1;display:flex;align-items:center;gap:6px;color:var(--green);font-weight:700;font-size:13px}.invdone svg{width:16px;height:16px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:14px 16px}
-.up{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer}
-.up img{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:6px;background:#f3f4f6;margin-bottom:4px}.up b{font-size:12.5px}.up small{font-size:11px;color:var(--ink-3)}
+.upl{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer}
+.upl img{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:6px;background:#f3f4f6;margin-bottom:4px}.upl b{font-size:12.5px}.upl small{font-size:11px;color:var(--ink-3)}
 .tline{padding:12px 16px}.tline div{position:relative;padding:0 0 14px 26px}.tline div:last-child{padding-bottom:0}
 .tline i{position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid #c4c7cc;background:#fff}
 .tline div:not(:last-child)::after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:2px;background:#e5e7eb}
@@ -316,6 +316,8 @@ button.arow:hover{background:#fafafa}
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
+ idcard:sv('<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.5"/><path d="M4.5 17c.6-1.8 2-2.8 3.5-2.8s2.9 1 3.5 2.8M14 9h5M14 13h5"/>'),
+ building:sv('<path d="M3 21h18M5 21V7l7-4v18M12 21V9l7 3v9M8 9v.01M8 12v.01M8 15v.01M15 14v.01M15 17v.01"/>'),
  dash:sv('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
  load:sv('<path d="M2 15h11l-2-7H4z"/><path d="M13 15h3V9h3l3 3v3h-2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 18h8"/>'),
  truck:I.truck,users:sv('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'),
@@ -361,11 +363,13 @@ const pendingTs=()=>weeks().flatMap(tsRows).filter(r=>!r.approved&&r.ws<weekStar
 /* ---------------- navigation ---------------- */
 const NAV=[
  {id:'dashboard',label:'Dashboard',ico:'dash'},
+ {id:'customers',label:'Customers',ico:'idcard'},
+ {id:'sitelist',label:'Sites',ico:'building'},
  {group:'Load Management',ico:'load',items:[{id:'loads',label:'Loads'},{id:'summary',label:'Summary Report',badge:()=>toConfirm().length,warn:false},{id:'sources',label:'Source Address'},{id:'destinations',label:'Destination Address'},{id:'templates',label:'Templates'},{id:'categories',label:'Category Types'},{id:'rates',label:'Rates'}]},
  {group:'Truck Management',ico:'truck',items:[{id:'registrations',label:'Registrations'},{id:'checks',label:'Vehicle Checks',badge:()=>openDefects().length,warn:true}]},
  {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'documents',label:'Employee Documents',badge:()=>docsDue(),warn:true},{id:'shifts',label:'Timesheets'},{id:'timesheets',label:'Weekly Timesheet Summary',badge:()=>pendingTs()}]},
 ];
-const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',documents:'Employee Documents',load:'Load',timesheets:'Weekly Timesheet Summary'};
+const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',rates:'Rates',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',documents:'Employee Documents',customers:'Customers',sitelist:'Sites',load:'Load',timesheets:'Weekly Timesheet Summary'};
 const OPEN=new Set(); // every group starts collapsed
 function renderSide(){
  const b=(it)=>{const n=it.badge?it.badge():0;return n?`<span class="badge ${it.warn?'warn':''}">${n}</span>`:''};
@@ -531,14 +535,14 @@ PAGES.load=()=>{const id=localStorage.getItem('devlin-admin-load'),l=S.loads.fin
   ${w?`<div class="card"><div class="card-h"><h3>Work Done</h3></div>${kv([['Work Done',esc(l.workDone)],['Hours',l.hours?l.hours+' hrs':'']])}</div>`
   :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Site Collected From',esc(l.from)],['Local Authority Area',esc(l.la)],['Facility &amp; Licence No. Delivered To',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped']])}</div>
   <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight',l.weight?t1(l.weight)+' tonnes':''],['Comments',esc(l.comments)]])}</div>`}
-  ${haul?`<div class="card"><div class="card-h"><h3>Charge</h3>${ratePill(rateStatus(l))}</div>${kv([['Tonne rate',`€${matRate(l).toFixed(2)}/t`],[`Haulage rate (${l.ltype})`,`€${vehRate(l).toFixed(2)}/t`],['Rate charged',`€${rateOf(l).toFixed(2)}/t${l.rateOverride!=null?' · set by office':''}`],['Weight',t1(l.weight)+' t'],['Total (ex VAT)',`<span style="font-size:16px">${eur(loadCharge(l))}</span>`]])}
+  ${haul?`<div class="card"><div class="card-h"><h3>Charge</h3>${ratePill(rateStatus(l))}</div>${kv([['Tonne rate',`€${matRate(l).toFixed(2)}/t`],[`Haulage rate (${l.ltype})`,`€${vehRate(l).toFixed(2)}/t${custRate(l)!=null?' · customer rate':''}`],['Rate charged',`€${rateOf(l).toFixed(2)}/t${l.rateOverride!=null?' · set by office':''}`],['Weight',t1(l.weight)+' t'],['Total (ex VAT)',`<span style="font-size:16px">${eur(loadCharge(l))}</span>`]])}
    <div class="cardfoot">${rateStatus(l)==='Suggested'?`<button class="btn green sm" onclick="confirmRate('${l.id}')">${A.check}Confirm Rate</button>`:''}<button class="btn grey sm" onclick="openModal('rate',{id:'${l.id}'})">${A.edit}Update Rate</button></div></div>`:''}
   <div class="card"><div class="card-h"><h3>Signatures</h3></div><div class="sigs"><div><small>Driver</small>${l.drvSig?`<img src="${l.drvSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.driver)}</b></div><div><small>${w?'Customer':'Loader / Customer'}</small>${l.custSig?`<img src="${l.custSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.signedBy||'')}</b></div></div></div>
  </div><div>
   ${haul?`<div class="card"><div class="card-h"><h3>Invoicing Checklist</h3><span class="cnt">${p.n} of ${p.of} done</span></div><div class="prog"><i style="width:${p.n/p.of*100}%"></i></div>
    <div class="ichk">${items.map(i=>{const d=invDone(l,i);return `<label class="${i.lock?'lock':''} ${d?'on':''}"><input type="checkbox" ${d?'checked':''} ${i.lock||l.invoiced?'disabled':''} onchange="togInv('${l.id}','${i.k}',this.checked)"><span class="box">${A.check}</span><span>${i.t}${i.lock?`<small>${d?'Done':i.k==='rate'?'Confirm the rate to tick this':i.k==='img'?'Driver uploads it in the app':'Signed in the app'}</small>`:''}</span></label>`}).join('')}</div>
    <div class="cardfoot">${l.invoiced?`<div class="invdone">${A.check}Invoiced on ${fmtD(l.invoiced.at)} · <b>${esc(l.invoiced.no)}</b></div><button class="btn grey sm" onclick="unInvoice('${l.id}')">Undo</button>`:`<input class="ctl" id="inv-no" placeholder="Invoice No." value="${nextInvNo()}"><button class="btn sm" ${p.n<p.of?'disabled':''} onclick="markInvoiced(['${l.id}'],document.getElementById('inv-no').value.trim()||null)">${A.check}Mark Invoiced</button>`}</div></div>`:''}
-  ${w?'':`<div class="card"><div class="card-h"><h3>Uploaded Dockets</h3><span class="cnt">${ups.length}</span></div>${ups.length?`<div class="ups">${ups.map(u=>`<button class="up" onclick="openModal('upView',{id:'${l.id}',u:'${u.id}'})"><img src="${upSrc(u,l)}" alt=""><b>${esc(u.label)}</b><small>${u.scanned?'Scanned':'Photo'} · ${fmtD(u.at||l.date)}</small></button>`).join('')}</div>`:'<div class="empty">No dockets uploaded for this load.</div>'}</div>`}
+  ${w?'':`<div class="card"><div class="card-h"><h3>Uploaded Dockets</h3><span class="cnt">${ups.length}</span></div>${ups.length?`<div class="ups">${ups.map(u=>`<button class="upl" onclick="openModal('upView',{id:'${l.id}',u:'${u.id}'})"><img src="${upSrc(u,l)}" alt=""><b>${esc(u.label)}</b><small>${u.scanned?'Scanned':'Photo'} · ${fmtD(u.at||l.date)}</small></button>`).join('')}</div>`:'<div class="empty">No dockets uploaded for this load.</div>'}</div>`}
   <div class="card"><div class="card-h"><h3>Timeline</h3></div><div class="tline">${tl.map(([t,at,d])=>`<div class="${d?'on':''}"><i></i><b>${t}</b><small>${at?fmtD(at)+' '+hm(at):d?'':'Waiting'}</small></div>`).join('')}</div></div>
   <div class="card"><div class="card-h"><h3>Docket</h3><button class="btn green sm" style="margin-left:auto" onclick="toast('Docket ${esc(docketNo(l))} downloaded as PDF')">${A.down}Download PDF</button></div><div class="certwrap" style="border-radius:0 0 12px 12px">${loadPaper(l)}</div></div>
  </div></div>`};
@@ -579,6 +583,65 @@ MODALS.delLoad=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="over
  <div class="m-body">Delete docket <b>${esc(docketNo(l))}</b> (${esc(l.driver)}, ${fmtD(l.date)})? It will be removed from Loads, the Summary Report and the driver app.</div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn red" onclick="delLoad('${l.id}')">${A.trash}Delete Load</button></div></div></div>`};
 function delLoad(id){const l=S.loads.find(x=>x.id===id),no=docketNo(l);S.loads=S.loads.filter(x=>x.id!==id);(S.templates||[]).forEach(t=>{if(t.loadId===id)delete t.loadId});save();closeModal();if(P==='load')nav('loads');else render();toast(`Docket ${no} deleted`)}
+
+
+/* ---------------- customers + sites (client's list pages) ---------------- */
+const CUST_INFO={'Kinsella Civils Ltd':['accounts@kinsellacivils.ie','Unit 4 Rathnew Business Park, Rathnew, Co. Wicklow','Declan Kinsella'],"O'Toole Building Contractors":['info@otoolebuilding.ie','Main Street, Ashford, Co. Wicklow','Mick O\'Toole'],'Murphy Groundworks':['','Ballinahinch, Newtownmountkennedy, Co. Wicklow','087 214 6630'],'Wicklow County Council':['roads@wicklowcoco.ie','County Buildings, Station Road, Wicklow Town','Roads Section'],'Private / Cash Sale':['','','']};
+function ensureCust(){S.custMeta=S.custMeta||{};let n=Math.max(0,...Object.values(S.custMeta).map(c=>c.id||0));S.customers.forEach(c=>{if(!S.custMeta[c]){const i=CUST_INFO[c]||['','',''];S.custMeta[c]={id:++n,email:i[0],address:i[1],contact:i[2],rates:{}}}})}
+const SITE_SEED=[['Housing site, Newtownmountkennedy','','Sean'],['N11 junction works, Kilmacanogue','n11works@wicklowcoco.ie','Gerard'],['School extension, Ashford','site@otoolebuilding.ie','Marie'],['Farmyard, Roundwood','','Gerard'],['Main St, Rathdrum','','Sean'],['Knockfadda yard, Roundwood','','Gerard'],['Rathnew Business Park, Rathnew','accounts@kinsellacivils.ie','Kila','Inactive']];
+function ensureSites(){if(!S.siteList){S.siteList=SITE_SEED.map((x,i)=>({id:uid(),no:i+1,name:x[0],email:x[1],manager:x[2],status:x[3]||'Active'}))}}
+// shared sortable / searchable / paged table in the client's list style
+function listPage({key,title,cols,rows,cells,actions,addFn,size=10,search}){const e=UI[key]||(UI[key]={sort:cols[0][0],dir:1,page:0,q:''});
+ const q=e.q.toLowerCase(),list=rows.filter(r=>!q||search(r).toLowerCase().includes(q)).sort((x,y)=>{const a=x[e.sort]??'',b=y[e.sort]??'';return (typeof a==='number'?a-b:String(a).localeCompare(String(b)))*e.dir});
+ const pages=Math.max(1,Math.ceil(list.length/size));if(e.page>=pages)e.page=pages-1;const shown=list.slice(e.page*size,(e.page+1)*size),from=list.length?e.page*size+1:0;
+ const arrow=k=>`<span class="sarr ${e.sort===k?(e.dir>0?'up':'dn'):''}"><i></i><i></i></span>`;
+ return `<div class="ph emp-ph"><div><h2>${title}</h2></div><div class="acts"><button class="btn grey" onclick="nav('dashboard')">${A.back}Back</button><input class="ctl wide" placeholder="Search..." value="${esc(e.q)}" oninput="UI.${key}.q=this.value;UI.${key}.page=0;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('.emp-ph input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"><button class="btn grey" onclick="toast('${title} exported to CSV')">${A.down}CSV</button><button class="btn" onclick="${addFn}">${A.plus}Add</button></div></div>
+ <div class="card emp"><table class="tbl stack"><thead><tr>${cols.map(([k,l])=>k?`<th class="sortable" onclick="lpSort('${key}','${k}')">${l}${arrow(k)}</th>`:`<th>${l}</th>`).join('')}<th>Actions</th></tr></thead><tbody>
+ ${shown.map(r=>`<tr>${cells(r).map((c,i)=>`<td data-l="${cols[i][1]}">${c}</td>`).join('')}<td data-l="">${actions(r)}</td></tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="empty">Nothing matches the search.</td></tr>`}
+ </tbody></table><div class="pager"><span>Showing ${from} to ${from?from+shown.length-1:0} of ${list.length} entries</span><div><button class="pg" ${e.page?'':'disabled'} onclick="UI.${key}.page--;render()">Previous</button>${Array.from({length:pages},(_,i)=>`<button class="pg num ${i===e.page?'on':''}" onclick="UI.${key}.page=${i};render()">${i+1}</button>`).join('')}<button class="pg" ${e.page<pages-1?'':'disabled'} onclick="UI.${key}.page++;render()">Next</button></div></div></div>`}
+function lpSort(key,k){const e=UI[key];e.dir=e.sort===k?-e.dir:1;e.sort=k;render()}
+const custRows=()=>{ensureCust();return S.customers.map(c=>({name:c,...S.custMeta[c]}))};
+PAGES.customers=()=>listPage({key:'cl',title:'Customers',addFn:"openModal('cust',{})",search:r=>[r.id,r.name,r.email,r.address,r.contact].join(' '),
+ cols:[['id','Company Id'],['name','Company Name'],['email','Email'],['address','Address'],['contact','Company Contact'],['','Rate']],rows:custRows(),
+ cells:r=>{const n=Object.values(r.rates||{}).filter(v=>v!==''&&v!=null).length;return [r.id,`<b>${esc(r.name)}</b>`,esc(r.email||''),esc(r.address||''),esc(r.contact||''),`<button class="spill ${n?'docs':'on'}" onclick="openModal('custRate',{c:'${jsq(r.name)}'})">${n?`Edit Rate (${n})`:'Add Rate'}</button>`]},
+ actions:r=>`<div class="actbtns"><button class="abtn" onclick="openModal('custView',{c:'${jsq(r.name)}'})">${A.eye}View</button><button class="abtn dark" onclick="openModal('cust',{c:'${jsq(r.name)}'})">${A.edit}Edit</button><button class="abtn del" onclick="confirmDel('${jsq(r.name)}',&quot;delCust('${jsq(r.name)}')&quot;)">${A.trash}Delete</button></div>`});
+function delCust(c){S.customers=S.customers.filter(x=>x!==c);delete S.custMeta[c]}
+MODALS.cust=m=>{ensureCust();const r=m.c?{name:m.c,...S.custMeta[m.c]}:{name:'',email:'',address:'',contact:''};
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>${m.c?'Edit Customer':'Add Customer'}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="frow">${fld('c-name','Company Name',r.name)}${fld('c-email','Email',r.email,'type="email"')}</div><div class="frow">${fld('c-addr','Address',r.address)}${fld('c-contact','Company Contact',r.contact)}</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveCust('${m.c?jsq(m.c):''}')">${A.check}Save Customer</button></div></div></div>`};
+function saveCust(old){const name=gv('c-name');if(!name)return toast('Enter the company name');if(name!==old&&S.customers.includes(name))return toast('That customer already exists');ensureCust();
+ const f={email:gv('c-email'),address:gv('c-addr'),contact:gv('c-contact')};
+ if(old){const meta={...S.custMeta[old],...f};if(name!==old){delete S.custMeta[old];S.customers[S.customers.indexOf(old)]=name;S.loads.forEach(l=>{if(l.customer===old)l.customer=name});(S.templates||[]).forEach(t=>{if(t.customer===old)t.customer=name})}S.custMeta[name]=meta}
+ else{S.customers.push(name);S.custMeta[name]={id:Math.max(0,...Object.values(S.custMeta).map(c=>c.id))+1,rates:{},...f}}
+ save();closeModal();render();toast(`${name} saved${old?'':' - drivers can pick it in the app'}`)}
+MODALS.custRate=m=>{ensureCust();const r=S.custMeta[m.c].rates||{};
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:560px"><div class="m-head"><h3>Rate · ${esc(m.c)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body" style="padding:0"><table class="tbl"><thead><tr><th>Vehicle Type</th><th class="num">Standard Haulage €/t</th><th class="num">${esc(m.c)} €/t</th></tr></thead><tbody>
+ ${Object.keys(LOAD_TYPES).map(v=>`<tr><td><span class="vt">${v}</span></td><td class="num">€${(S.rates.vehicle[v]??0).toFixed(2)}</td><td class="num"><input class="rin" data-cv="${v}" type="number" step="0.01" placeholder="Standard" value="${r[v]??''}"></td></tr>`).join('')}
+ </tbody></table><div class="small" style="padding:0 16px 14px">Leave blank to charge the standard haulage rate. Applies to rates not yet confirmed.</div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn green" onclick="saveCustRate('${jsq(m.c)}')">${A.check}Save Rate</button></div></div></div>`};
+function saveCustRate(c){const r={};document.querySelectorAll('[data-cv]').forEach(i=>{if(i.value!=='')r[i.dataset.cv]=+i.value});S.custMeta[c].rates=r;save();closeModal();render();toast(Object.keys(r).length?`Rate saved for ${c}`:`${c} back on the standard rate`)}
+MODALS.custView=m=>{ensureCust();const r=S.custMeta[m.c],ls=S.loads.filter(l=>l.customer===m.c&&l.status!=='Draft').sort((a,b)=>b.date.localeCompare(a.date)),haul=ls.filter(l=>l.kind!=='work'),rates=Object.entries(r.rates||{});
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:680px"><div class="m-head"><h3>${esc(m.c)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="kv"><div><span>Company Id</span><b>${r.id}</b></div><div><span>Email</span><b>${esc(r.email||'—')}</b></div><div><span>Address</span><b>${esc(r.address||'—')}</b></div><div><span>Company Contact</span><b>${esc(r.contact||'—')}</b></div><div><span>Rate</span><b>${rates.length?rates.map(([v,x])=>`${v} €${(+x).toFixed(2)}/t`).join(' · '):'Standard haulage rates'}</b></div><div><span>Loads</span><b>${ls.length} · ${t1(sum(haul,l=>l.weight))} t · ${eur(sum(haul,loadCharge))}</b></div><div><span>Not yet invoiced</span><b>${haul.filter(l=>!l.invoiced).length} loads</b></div></div>
+ <div style="font-weight:800;margin:4px 0 8px">Recent Loads</div><table class="tbl stack"><thead><tr><th>Docket</th><th>Date</th><th>Driver</th><th>Category / Type</th><th class="num">Weight</th><th>Invoicing</th></tr></thead><tbody>
+ ${ls.slice(0,8).map(l=>`<tr><td data-l="Docket"><button class="dlink" onclick="closeModal();openLoad('${l.id}')">${esc(docketNo(l))}</button></td><td data-l="Date">${fmtD(l.date)}</td><td data-l="Driver">${esc(l.driver)}</td><td data-l="Category">${l.kind==='work'?'Work Docket':esc(l.cat)+`<span class="cell-sub">${esc(l.mat||'')}</span>`}</td><td data-l="Weight" class="num">${l.weight?t1(l.weight)+' t':l.hours?l.hours+' hrs':'—'}</td><td data-l="Invoicing">${l.kind==='work'?'—':invPill(l)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No loads yet.</td></tr>'}</tbody></table></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button><button class="btn" onclick="UI.sr=null;nav('summary');sumRange().cust='${jsq(m.c)}';render()">${A.report}Summary Report</button></div></div></div>`};
+PAGES.sitelist=()=>{ensureSites();return listPage({key:'stl',title:'Sites',addFn:"openModal('site',{})",search:r=>[r.no,r.name,r.email,r.manager,r.status].join(' '),
+ cols:[['no','Sr. No.'],['name','Sites'],['email','Email'],['manager','Site Manager'],['status','Status']],rows:S.siteList,
+ cells:r=>[r.no,esc(r.name),r.email?esc(r.email):'<b>N/A</b>',esc(r.manager||'—'),`<button class="spill ${r.status==='Active'?'on':'off'}" onclick="togSite('${r.id}')">${r.status}</button>`],
+ actions:r=>`<div class="actbtns"><button class="abtn dark" onclick="openModal('site',{id:'${r.id}'})">${A.edit}Edit</button><button class="abtn del" onclick="confirmDel('${jsq(r.name)}',&quot;S.siteList=S.siteList.filter(x=>x.id!=='${r.id}')&quot;)">${A.trash}Delete</button></div>`})};
+function togSite(id){const s=S.siteList.find(x=>x.id===id);s.status=s.status==='Active'?'Inactive':'Active';save();render();toast(`${s.name} is now ${s.status}`)}
+MODALS.site=m=>{ensureSites();const r=m.id?S.siteList.find(x=>x.id===m.id):{name:'',email:'',manager:'',status:'Active'};
+ return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>${m.id?'Edit Site':'Add Site'}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
+ <div class="m-body"><div class="field" style="margin-bottom:12px"><label>Site</label><input class="ctl" id="st-name" value="${esc(r.name)}" placeholder="Site name and address"></div>
+ <div class="frow">${fld('st-email','Email',r.email,'type="email" placeholder="N/A"')}<div class="field"><label>Site Manager</label><input class="ctl" id="st-mgr" list="st-mgrs" value="${esc(r.manager)}"><datalist id="st-mgrs">${USERS.map(u=>`<option>${esc(u.name)}</option>`).join('')}</datalist></div></div>
+ <div class="frow"><div class="field"><label>Status</label><select class="ctl" id="st-status">${['Active','Inactive'].map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></div></div></div>
+ <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveSite('${m.id||''}')">${A.check}Save Site</button></div></div></div>`};
+function saveSite(id){const name=gv('st-name');if(!name)return toast('Enter the site');const f={name,email:gv('st-email'),manager:gv('st-mgr'),status:gv('st-status')};
+ if(id)Object.assign(S.siteList.find(x=>x.id===id),f);else{S.siteList.push({id:uid(),no:Math.max(0,...S.siteList.map(x=>x.no))+1,...f});[S.sources,S.destinations].forEach(a=>{if(a&&!a.includes(name))a.push(name)})}
+ save();closeModal();render();toast(`${name} saved${id?'':' - added to the source and destination addresses in the app'}`)}
 
 /* ---------------- shared list page bits ---------------- */
 const listTools=(key,ph)=>`<div class="ltools"><button class="btn grey sm" onclick="toast('Exported to CSV')">${A.down}CSV</button><label>Search: <input class="ctl" value="${esc(UI[key]||'')}" placeholder="${ph}" oninput="UI['${key}']=this.value;clearTimeout(window._st);window._st=setTimeout(()=>{render();const i=document.querySelector('.ltools input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></label></div>`;

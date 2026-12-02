@@ -246,7 +246,8 @@ const weekMins=()=>{const ws=weekStart();let m=S.shifts.filter(s=>s.driver===me(
 /* ---------------- charging (office) ---------------- */
 const matKey=l=>l.cat+'|'+(l.mat||'');
 const matRate=l=>S.rates.material[matKey(l)]??0;        // tonne rate for the category/type
-const vehRate=l=>S.rates.vehicle[l.ltype]??0;            // haulage rate for the vehicle type
+const custRate=l=>{const r=S.custMeta?.[l.customer]?.rates;return r&&r[l.ltype]!=null&&r[l.ltype]!==''?+r[l.ltype]:null};
+const vehRate=l=>custRate(l)??S.rates.vehicle[l.ltype]??0;            // haulage rate for the vehicle type
 const suggestedRate=l=>+(matRate(l)+vehRate(l)).toFixed(2);
 const rateOf=l=>l.rateOverride!=null?l.rateOverride:suggestedRate(l);
 const rateStatus=l=>l.rateStatus||'Suggested';
