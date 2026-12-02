@@ -221,8 +221,7 @@ const invItems=l=>[
  {k:'signed',t:'Docket signed by driver and customer',auto:!!(l.custSig&&l.drvSig),lock:true},
  l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).length>0,lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
  {k:'weight',t:'Weight checked against the docket',auto:false},
- {k:'po',t:'Customer order / PO number',auto:!!l.orderNo},
- {k:'rate',t:'Rate confirmed',auto:rateStatus(l)!=='Suggested',lock:true}];
+ {k:'po',t:'Customer order / PO number',auto:!!l.orderNo}];
 const invDone=(l,i)=>i.lock?i.auto:(l.ic&&l.ic[i.k]!==undefined?!!l.ic[i.k]:i.auto);
 const invProg=l=>{const it=invItems(l);return {n:it.filter(i=>invDone(l,i)).length,of:it.length}};
 const invState=l=>l.invoiced?'Invoiced':(p=>p.n===p.of?'Ready to invoice':'Checklist open')(invProg(l));
