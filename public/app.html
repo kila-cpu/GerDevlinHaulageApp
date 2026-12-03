@@ -490,7 +490,7 @@ const short=s=>String(s||'—').split(/[,·]/)[0].trim();
 let LD=null;
 const stepsFor=l=>l.kind==='work'?['info','customer']:['info','material','customer','driver','image'];
 function newLoad(kind){const u=me(),c=myClock(),reg=c?.reg||u.reg;UI.picker=false;
- LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',full:false,retLoad:'',locType:kind==='quarry'?'Tip':'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
+ LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',full:false,retLoad:'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
  persistLoad();save(); // a started load is a draft straight away, so the office sees it as in progress
  UI.err=[];go('loadForm',{step:0})}
 function resumeLoad(id){LD=JSON.parse(JSON.stringify(S.loads.find(l=>l.id===id)));const st=stepsFor(LD);
@@ -509,11 +509,11 @@ function stepCheck(k){const m=[],l=LD;
  if(k==='driver'&&!l.drvSig)return 'Sign and tap Save';
  if(k==='customer'){if(!l.custSig)return 'Sign and tap Save';if(!l.signedBy.trim())m.push('signedBy')}
  UI.err=m;return m.length?'Fill in the highlighted fields':null}
-function loadNext(){const steps=stepsFor(LD),k=steps[R.step],e=stepCheck(k);if(e){render();return toast(e)}
+function loadNext(){if(!LD){STACK=[{name:'home'}];R={name:'loads'};return render()}const steps=stepsFor(LD),k=steps[R.step],e=stepCheck(k);if(e){render();return toast(e)}
  if(R.step===steps.length-1)return submitLoad();persistLoad();save();R.step++;render();scrollTop()}
 function loadBack(){if(R.step>0){R.step--;UI.err=[];render();scrollTop()}else back()}
 const addBtn=(list,field,title,ph)=>`<button class="addbtn" onclick="openSheet('add',{list:'${list}',field:'${field}',title:'${title}',ph:'${ph}'})">${I.plus}</button>`;
-SCREENS.loadForm=()=>{
+SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCREENS.loads()}
  const l=LD,steps=stepsFor(l),k=steps[R.step],q=l.kind==='quarry',site=l.kind==='site',work=l.kind==='work',last=R.step===steps.length-1;
  const title=work?'Work Docket':(q?'Quarry':'Site')+' Collection';
  const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1><span class="sp"></span></div>${work?'':`<div class="stagebar">${steps.map((x,i)=>`<i class="${i<R.step?'done':i===R.step?'on':''}"></i>`).join('')}<span>${R.step+1} of ${steps.length} · ${{info:'Collection Details',material:'Material & Weight',customer:'Customer Signature',driver:'Driver Signature',image:'Dockets & Photos'}[k]}</span></div>`}`;
@@ -550,8 +550,7 @@ SCREENS.loadForm=()=>{
   <select class="g-in ${er('from')}" onchange="LD.from=this.value">${gopts(S.sources,l.from,q?'Select Quarry Address':'Select Collection Address')}</select>
   <div class="fl">Local Authority Area</div>
   <select class="g-in ${er('la')}" onchange="LD.la=this.value">${gopts(COUNCILS,l.la,'Select Local Authority')}</select>
-  ${q?`<div class="fl">Select Location Type</div><select class="g-in" onchange="LD.locType=this.value;render()">${['Tip','Site'].map(x=>`<option ${x===l.locType?'selected':''}>${x}</option>`).join('')}</select>`:''}
-  <div class="fl">${q?(l.locType==='Site'?'Site Location':'Tip Location'):'Delivery Address'}${addBtn('destinations','to',q?'Add Site Location':'Add Delivery Address','Address')}</div>
+  <div class="fl">${q?'Site Location':'Delivery Address'}${addBtn('destinations','to',q?'Add Site Location':'Add Delivery Address','Address')}</div>
   <select class="g-in ${er('to')}" onchange="LD.to=this.value">${gopts(S.destinations,l.to,q?'Select Site Location':'Select Delivery Address')}</select>`;
  }
  if(k==='material'){
