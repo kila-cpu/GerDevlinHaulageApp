@@ -60,7 +60,6 @@ const TRUCKS=[
  {reg:'221-WW-8840',type:'5 Axle',desc:'Volvo FMX 5-axle tipper'},
  {reg:'182-WW-2263',type:'Grab',desc:'MAN TGS 8-wheel grab'},
  {reg:'171-WW-3390',type:'Rigid',desc:'DAF CF 4-axle rigid tipper'},
- {reg:'211-WW-5502',type:'Tractor',desc:'Fendt 724 · dump trailer'},
 ];
 const JOBS=['Driver'];
 const QUARRIES=['Annamoe Quarry, Annamoe','Kilmacanogue Quarry, Kilmacanogue','Ballinaclash Sand Pit, Rathdrum','Hollywood Quarry, Hollywood'];
@@ -74,9 +73,8 @@ const LOAD_TYPES={
  '5 Axle':{prefix:'5A ',title:'5 AXLE',col:'5 AXLE',start:2651},
  Grab:{prefix:'',title:'GRAB LOAD',col:'Loaded by GRAB',start:3452},
  Rigid:{prefix:'RG ',title:'RIGID LOAD',col:'RIGID Load',start:1201},
- Tractor:{prefix:'TR ',title:'TRACTOR LOAD',col:'TRACTOR Load',start:801},
 };
-const FULL_LOAD={Artic:28,'5 Axle':20,Grab:12,Rigid:16,Tractor:11}; // tonnes ticked as a full load
+const FULL_LOAD={Artic:28,'5 Axle':20,Grab:12,Rigid:16}; // tonnes ticked as a full load
 const WORK_START=3651;
 const WASTE=[['Concrete','17 01 01'],['Bituminous mixtures','17 03 02'],['Soil and stones','17 05 04'],['Mixed construction & Demolition Waste','17 09 04']];
 const ewc=d=>(WASTE.find(w=>w[0]===d)||[])[1]||'';
@@ -134,7 +132,7 @@ function fakeSig(seed){let s=seed*9301%233;const r=()=>{s=(s*9301+49297)%233280;
  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70"><path d="${d}" stroke="#1d3fa3" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`)}
 
 /* ---------------- state ---------------- */
-const KEY='devlin-demo-v19';
+const KEY='devlin-demo-v20';
 let S;
 function seed(){
  const st={user:null,clock:{},shifts:[],checks:[],loads:[],nextNo:{...Object.fromEntries(Object.entries(LOAD_TYPES).map(([k,v])=>[k,v.start])),Work:WORK_START},customers:[...CUSTOMERS],quarries:[...QUARRIES],sites:[...SITES],facilities:[...FACILITIES],sigTemplates:{}};
@@ -152,7 +150,7 @@ function seed(){
   custSig:status!=='Draft'?fakeSig(sd):null,drvSig:status!=='Draft'?fakeSig(sd+5):null,signedBy:status!=='Draft'?signed[sd%5]:'',...f}};
  // a few weeks of loads so the office side has something to report on
  let rs=7;const rnd=()=>{rs=(rs*9301+49297)%233280;return rs/233280};const pick=a=>a[Math.floor(rnd()*a.length)];
- const CAP={Artic:[26,29],'5 Axle':[18,21],Grab:[10,14],Rigid:[14,17],Tractor:[10,12]};
+ const CAP={Artic:[26,29],'5 Axle':[18,21],Grab:[10,14],Rigid:[14,17]};
  const QCATS=['Stone','Stone','Stone','Sand','Topsoil'],SCATS=['Soil & Stone','Concrete / Rubble','Tar','Concrete & Tar Mixed','CAT C Soil Stone','Soil & Stone (Clay)','Scraw'];
  const raw=[];
  for(let d=19;d>=1;d--){const x=new Date();x.setDate(x.getDate()-d);if(x.getDay()===0||x.getDay()===6)continue;
@@ -176,7 +174,7 @@ function seed(){
   {id:'t4',date:tday,driver:'Gerard',kind:'quarry',customer:CUSTOMERS[3],from:QUARRIES[3],to:SITES[1],cat:'Shale',mat:'Shale',weight:26.58,full:false},
   {id:'t5',date:tday,driver:'Kila',kind:'quarry',customer:CUSTOMERS[0],from:QUARRIES[0],to:SITES[0],cat:'Stone',mat:'6F2',weight:'',full:true},
  ];
- st.rates={material:{},vehicle:{Artic:9.5,'5 Axle':10.5,Grab:12,Rigid:11,Tractor:8},subsistence:40};
+ st.rates={material:{},vehicle:{Artic:9.5,'5 Axle':10.5,Grab:12,Rigid:11},subsistence:40};
  MATERIALS.Stone.forEach((t,i)=>st.rates.material['Stone|'+t]=i<12?10:0); // tonne rates as supplied by the client
  const lastWk=new Date(weekStart());lastWk.setDate(lastWk.getDate()-7); // older weeks already invoiced, last week still to check
  st.loads.forEach(l=>{if(l.kind!=='work'&&l.status==='Tipped'&&D(l.date)<lastWk)l.rateStatus='Confirmed'});

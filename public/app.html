@@ -330,7 +330,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=9"></script>
+<script src="shared.js?v=10"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -534,7 +534,7 @@ SCREENS.loadForm=()=>{
  if(k==='info'){
   body=`<div class="dnum">Docket Number: ${esc(docketNo(l))}</div>
   ${work?'':`<div class="fl">Load Type</div>
-  <div class="vtypes ${er('ltype')}" style="grid-template-columns:repeat(5,1fr);gap:6px">${Object.keys(LOAD_TYPES).map(v=>`<button class="${l.ltype===v?'on':''}" onclick="LD.ltype='${v}';render()">${v==='Grab'?I.tip:I.truck}${v}</button>`).join('')}</div>`}
+  <div class="vtypes ${er('ltype')}" style="grid-template-columns:repeat(4,1fr);gap:6px">${Object.keys(LOAD_TYPES).map(v=>`<button class="${l.ltype===v?'on':''}" onclick="LD.ltype='${v}';render()">${v==='Grab'?I.tip:I.truck}${v}</button>`).join('')}</div>`}
   ${!work&&myTemplates(l.kind).length?`<div class="fl">Start from a Template</div><select class="g-in" onchange="useTemplate(this.value)"><option value="">Select Template</option>${myTemplates(l.kind).map(t=>`<option value="${t.id}">${esc(t.customer)} · ${esc(t.cat)}${t.mat&&t.mat!==t.cat?' '+esc(t.mat):''}</option>`).join('')}</select>`:''}
   <div class="fl">Customer${addBtn('customers','customer','Add Customer','Customer name')}</div>
   <select class="g-in ${er('customer')}" onchange="LD.customer=this.value;render()">${gopts(S.customers,l.customer,'Select Customer')}</select>
