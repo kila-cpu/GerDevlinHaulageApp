@@ -76,6 +76,7 @@ const LOAD_TYPES={
  Rigid:{prefix:'RG ',title:'RIGID LOAD',col:'RIGID Load',start:1201},
  Tractor:{prefix:'TR ',title:'TRACTOR LOAD',col:'TRACTOR Load',start:801},
 };
+const FULL_LOAD={Artic:28,'5 Axle':20,Grab:12,Rigid:16,Tractor:11}; // tonnes ticked as a full load
 const WORK_START=3651;
 const WASTE=[['Concrete','17 01 01'],['Bituminous mixtures','17 03 02'],['Soil and stones','17 05 04'],['Mixed construction & Demolition Waste','17 09 04']];
 const ewc=d=>(WASTE.find(w=>w[0]===d)||[])[1]||'';
@@ -220,7 +221,7 @@ const shortOf=s=>String(s||'').split(/[,·]/)[0].trim();
 /* ---------------- invoicing checklist (per load) ---------------- */
 const invItems=l=>[
  {k:'signed',t:'Docket signed by driver and customer',auto:!!(l.custSig&&l.drvSig),lock:true},
- l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).length>0,lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
+ l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).some(u=>u.label!=='Load Photo'),lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
  ...(l.kind==='site'?[{k:'tip',t:'Tip docket number and photo',auto:!!l.tipNo&&loadUploads(l).some(u=>u.label==='Tip Docket'),lock:true}]:[]),
  {k:'weight',t:'Weight checked against the docket',auto:false},
  {k:'po',t:'Customer order / PO number',auto:!!l.orderNo}];

@@ -252,6 +252,10 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 .docph{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 16px;background:#f5f6f8;border-radius:12px;text-align:center}.docph svg{width:40px;height:40px;color:#9aa1a9}.docph small{color:var(--mute)}
 .tipnote{display:flex;gap:10px;align-items:flex-start;background:#f1f4f7;border-radius:10px;padding:12px;margin-top:14px;font-size:13px;color:#374151}.tipnote svg{width:22px;height:22px;flex:none}.tipnote span>b{display:block;color:#111;margin-bottom:2px}
 .upsub{font-size:13px;color:var(--mute);margin:-4px 0 12px}
+.stagebar{display:flex;align-items:center;gap:5px;padding:10px 16px 0}.stagebar i{flex:1;height:4px;border-radius:2px;background:#dde1e6}.stagebar i.done{background:#111}.stagebar i.on{background:var(--brand);opacity:.55}.stagebar span{flex:none;font-size:11.5px;font-weight:600;color:var(--mute);margin-left:6px;white-space:nowrap}
+.pinrow{flex:none;display:flex;background:var(--brand)}.pinrow .pinned{flex:1;width:auto}.draftbtn{flex:none;height:54px;padding:0 16px;background:#2b2e33;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}.draftbtn svg{width:17px;height:17px}
+.wrow{display:flex;gap:8px;align-items:center}.wrow .g-in{flex:1}.fullchk{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;height:46px;font-size:13px;font-weight:600;background:#fff}
+.uploadbox.err{outline:1.5px solid #dc2626}
 .errbox{outline:1.5px solid #dc2626;border-radius:10px;padding:6px 0}
 .okline{display:flex;gap:8px;align-items:center;color:#15803d;font-weight:600;font-size:13px;margin-top:10px;justify-content:center}
 .okline svg{width:16px;height:16px}
@@ -326,7 +330,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=8"></script>
+<script src="shared.js?v=9"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -484,18 +488,18 @@ const short=s=>String(s||'—').split(/[,·]/)[0].trim();
 
 /* ---- agg load form (client wireframe p3-11, fields from the paper dockets) ---- */
 let LD=null;
-const stepsFor=l=>l.kind==='quarry'?['image','info','material','driver','customer']:l.kind==='site'?['image','info','material','driver','customer']:['info','customer'];
+const stepsFor=l=>l.kind==='work'?['info','customer']:['info','material','customer','driver','image'];
 function newLoad(kind){const u=me(),c=myClock(),reg=c?.reg||u.reg;UI.picker=false;
- LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
+ LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',full:false,retLoad:'',locType:kind==='quarry'?'Tip':'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
  persistLoad();save(); // a started load is a draft straight away, so the office sees it as in progress
  UI.err=[];go('loadForm',{step:0})}
 function resumeLoad(id){LD=JSON.parse(JSON.stringify(S.loads.find(l=>l.id===id)));const st=stepsFor(LD);
- const done=k=>k==='image'?loadUploads(LD).length||LD.tipLater:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&(LD.kind!=='quarry'||LD.weight):k==='driver'?LD.drvSig:LD.custSig;
+ const done=k=>k==='image'?loadUploads(LD).some(u=>u.label!=='Load Photo')||LD.tipLater:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&(LD.kind!=='quarry'||LD.weight):k==='driver'?LD.drvSig:LD.custSig;
  const i=st.findIndex(k=>!done(k));UI.err=[];go('loadForm',{step:i<0?st.length-1:i})}
 const gopts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const er=k=>(UI.err||[]).includes(k)?'err':'';
 function stepCheck(k){const m=[],l=LD;
- if(k==='image'&&!loadUploads(l).length&&!(l.kind==='site'&&l.tipLater))return l.kind==='site'?'Take an image of the tip docket, or tap Add it when I tip':'Take an image of the quarry docket';
+ if(k==='image'&&!loadUploads(l).some(u=>u.label!=='Load Photo')&&!(l.kind==='site'&&l.tipLater))return l.kind==='site'?'Take an image of the tip docket, or tap Add it when I tip':'Take an image of the quarry docket';
  if(k==='image'&&loadUploads(l).some(u=>!u.label||u.label==='Other'))return 'Label each docket upload';
  if(k==='info'){if(!l.customer)m.push('customer');
   if(l.kind==='work'){if(!l.workDone.trim())m.push('workDone')}
@@ -511,16 +515,20 @@ function loadBack(){if(R.step>0){R.step--;UI.err=[];render();scrollTop()}else ba
 const addBtn=(list,field,title,ph)=>`<button class="addbtn" onclick="openSheet('add',{list:'${list}',field:'${field}',title:'${title}',ph:'${ph}'})">${I.plus}</button>`;
 SCREENS.loadForm=()=>{
  const l=LD,steps=stepsFor(l),k=steps[R.step],q=l.kind==='quarry',site=l.kind==='site',work=l.kind==='work',last=R.step===steps.length-1;
- const title=k==='image'?(site?'Upload Tip Docket':'Upload Docket Image'):work?'Work Docket':(q?'Quarry':'Site')+' Collection Information';
- const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1>${k==='image'?'<span class="sp"></span>':`<button class="backbtn" onclick="saveDraft()" aria-label="Save draft">${I.bookmark}</button>`}</div>`;
+ const title=work?'Work Docket':(q?'Quarry':'Site')+' Collection';
+ const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1><span class="sp"></span></div>${work?'':`<div class="stagebar">${steps.map((x,i)=>`<i class="${i<R.step?'done':i===R.step?'on':''}"></i>`).join('')}<span>${R.step+1} of ${steps.length} · ${{info:'Collection Details',material:'Material & Weight',customer:'Customer Signature',driver:'Driver Signature',image:'Dockets & Photos'}[k]}</span></div>`}`;
  let body='';
- if(k==='image'){const ups=loadUploads(l);body=`<div class="uploadbox"><h3>${ups.length?'Add Another Docket':site?'Please Take Image of Tip Docket':'Please Take Image of Quarry Docket'}</h3>${site&&!ups.length?'<div class="upsub">The paper tip docket from the facility</div>':''}<div class="pickrow">
-  <button onclick="pickDocket(true)"><span class="circ">${I.camera}</span>Camera</button><button onclick="scanDocket()"><span class="circ">${I.scan}</span>Scan</button><button onclick="pickDocket(false)"><span class="circ">${I.folder}</span>Device</button></div></div>
-  ${ups.map((u,i)=>{const other=!DOC_LABELS.slice(0,-1).includes(u.label);return `<div class="upcard"><div class="docprev ${u.scanned?'scanned':''}"><img src="${upSrc(u,l)}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div>
+ if(k==='image'){const all=loadUploads(l),ups=all.filter(u=>u.label!=='Load Photo'),pics=all.filter(u=>u.label==='Load Photo');
+  const pick=ph=>`<div class="pickrow"><button onclick="pickDocket(true,${ph})"><span class="circ">${I.camera}</span>Camera</button><button onclick="pickDocket(false,${ph})"><span class="circ">${I.folder}</span>Gallery</button><button onclick="scanDocket(${ph})"><span class="circ">${I.scan}</span>Scanner</button></div>`;
+  body=`<div class="uploadbox ${er('img')}"><h3>${ups.length?'Add Another Docket':site?'Please Take Image of the Tip Docket':'Please Take Image of the Quarry Docket'}</h3>${site&&!ups.length?'<div class="upsub">The paper tip docket from the facility</div>':''}${pick(false)}</div>
+  ${ups.map(u=>{const other=!DOC_LABELS.slice(0,-1).includes(u.label);return `<div class="upcard"><div class="docprev ${u.scanned?'scanned':''}"><img src="${upSrc(u,l)}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div>
    <div class="uplbl"><label>Label this upload</label><select class="g-in" onchange="setUpLabel('${u.id}',this.value)">${DOC_LABELS.map(o=>`<option ${o===(other?'Other':u.label)?'selected':''}>${o}</option>`).join('')}</select>
    ${other?`<input class="g-in ${u.label==='Other'||!u.label?'err':''}" placeholder="What is this docket?" value="${esc(u.label==='Other'?'':u.label)}" oninput="setUpLabel('${u.id}',this.value||'Other',true)">`:''}
    <div class="okline">${I.check}${esc(u.label&&u.label!=='Other'?u.label:'Docket')} ${u.scanned?'scanned - edges cropped &amp; enhanced':'image attached'} · ${esc(docketNo(l))}</div></div></div>`}).join('')}
-  ${site&&!ups.length?`<button class="btn-outline" style="margin-top:14px" onclick="LD.tipLater=true;loadNext()">${I.tip}Add it when I tip</button>`:''}`}
+  ${site&&!ups.length?`<label class="tmpl" style="margin-top:10px"><input type="checkbox" ${l.tipLater?'checked':''} onchange="LD.tipLater=this.checked">No tip docket yet - I'll add it when I tip</label>`:''}
+  <div class="uploadbox" style="margin-top:16px"><h3>${pics.length?'Add Another Photo':q?'Please Take Image of the Quarry':'Please Take Image of the Load'}</h3><div class="upsub">Optional</div>${pick(true)}</div>
+  ${pics.map(u=>`<div class="upcard"><div class="docprev"><img src="${u.img}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div><div class="okline">${I.check}${q?'Quarry':'Load'} photo attached</div></div>`).join('')}
+  <label class="tmpl"><input type="checkbox" ${l.saveTmpl?'checked':''} onchange="LD.saveTmpl=this.checked">Save to Templates</label>`}
   if(k==='image')body+=`${UI.scan?`<div class="scanov"><div class="scanhd">Scanning docket</div><div class="scanvf"><img src="${UI.scan.src}"><div class="corners"><i></i><i></i><i></i><i></i></div><div class="scanline"></div></div>
    <div class="scansteps">${['Detecting edges','Straightening & cropping','Enhancing for readability'].map((t,i)=>`<div class="${i<UI.scan.step?'done':i===UI.scan.step?'cur':''}">${i<UI.scan.step?icSm(I.check,16):i===UI.scan.step?'<span class="spin"></span>':'<span style="width:16px"></span>'}${t}</div>`).join('')}</div></div>`:''}`;
  if(k==='info'){
@@ -530,7 +538,7 @@ SCREENS.loadForm=()=>{
   ${!work&&myTemplates(l.kind).length?`<div class="fl">Start from a Template</div><select class="g-in" onchange="useTemplate(this.value)"><option value="">Select Template</option>${myTemplates(l.kind).map(t=>`<option value="${t.id}">${esc(t.customer)} · ${esc(t.cat)}${t.mat&&t.mat!==t.cat?' '+esc(t.mat):''}</option>`).join('')}</select>`:''}
   <div class="fl">Customer${addBtn('customers','customer','Add Customer','Customer name')}</div>
   <select class="g-in ${er('customer')}" onchange="LD.customer=this.value;render()">${gopts(S.customers,l.customer,'Select Customer')}</select>
-  <div class="fl">Vehicle Registration</div>
+  <div class="fl">Truck</div>
   <select class="g-in" onchange="LD.reg=this.value;${work?'':'LD.ltype=truck(this.value).type;'}render()">${TRUCKS.map(t=>`<option value="${t.reg}" ${t.reg===l.reg?'selected':''}>${t.reg} · ${t.desc}</option>`).join('')}</select>
   <div class="fl">Driver</div><input class="g-in" value="${esc(l.driver)}" disabled>`;
   if(work)body+=`<div class="fl">Work Done</div>
@@ -538,12 +546,13 @@ SCREENS.loadForm=()=>{
   <div class="fl">Hours</div><input class="g-in" inputmode="decimal" placeholder="Hours" value="${esc(l.hours||'')}" oninput="LD.hours=this.value">`;
   else body+=`<div class="fl">Customer Order Number</div>
   <input class="g-in" placeholder="Customer Order Number" value="${esc(l.orderNo)}" oninput="LD.orderNo=this.value">
-  <div class="fl">Site Collected From${q?' (Quarry)':''}${addBtn('sources','from','Add Source Address','Address')}</div>
-  <select class="g-in ${er('from')}" onchange="LD.from=this.value">${gopts(S.sources,l.from,'Select Source Address')}</select>
+  <div class="fl">${q?'Quarry Address':'Site Collection Address'}${addBtn('sources','from',q?'Add Quarry Address':'Add Collection Address','Address')}</div>
+  <select class="g-in ${er('from')}" onchange="LD.from=this.value">${gopts(S.sources,l.from,q?'Select Quarry Address':'Select Collection Address')}</select>
   <div class="fl">Local Authority Area</div>
   <select class="g-in ${er('la')}" onchange="LD.la=this.value">${gopts(COUNCILS,l.la,'Select Local Authority')}</select>
-  <div class="fl">Facility &amp; Licence No Delivered to${addBtn('destinations','to','Add Destination Address','Address')}</div>
-  <select class="g-in ${er('to')}" onchange="LD.to=this.value">${gopts(S.destinations,l.to,'Select Destination Address')}</select>`;
+  ${q?`<div class="fl">Select Location Type</div><select class="g-in" onchange="LD.locType=this.value;render()">${['Tip','Site'].map(x=>`<option ${x===l.locType?'selected':''}>${x}</option>`).join('')}</select>`:''}
+  <div class="fl">${q?(l.locType==='Site'?'Site Location':'Tip Location'):'Delivery Address'}${addBtn('destinations','to',q?'Add Site Location':'Add Delivery Address','Address')}</div>
+  <select class="g-in ${er('to')}" onchange="LD.to=this.value">${gopts(S.destinations,l.to,q?'Select Site Location':'Select Delivery Address')}</select>`;
  }
  if(k==='material'){
   {const types=MATERIALS[l.cat]||[],code=ewcOf(l.mat);
@@ -554,9 +563,11 @@ SCREENS.loadForm=()=>{
    :`<select class="g-in ${er('mat')}" onchange="LD.mat=this.value;render()" ${l.cat?'':'disabled'}>${gopts(types,l.mat,'Select Type')}</select>`}
   ${code?`<div style="font-size:12px;color:var(--mute);margin:6px 2px 0">EWC Code <b style="color:var(--ink)">${code}</b></div>`:''}`;}
   body+=q?`<div class="fl">Weight (Tonne)</div>
-  <input class="g-in ${er('weight')}" inputmode="decimal" placeholder="Weight" value="${esc(l.weight)}" oninput="LD.weight=this.value">`
+  <div class="wrow"><input class="g-in ${er('weight')}" inputmode="decimal" placeholder="0.0" value="${esc(l.weight)}" ${l.full?'disabled':''} oninput="LD.weight=this.value"><label class="fullchk"><input type="checkbox" ${l.full?'checked':''} onchange="setFull(this.checked)">Full Load</label></div>`
   :`<div class="tipnote">${I.tip}<span><b>Tonnage goes on the tip docket</b>When you tip, tap Tip to add the tip docket number, the tonnage and a photo of the tip docket.</span></div>`;
-  body+=`<div class="fl">Comments</div>
+  body+=`<div class="fl">Return Load</div>
+  <select class="g-in" onchange="LD.retLoad=this.value">${gopts(['No return load','Yes - return load from the delivery address'],l.retLoad,'Select Return Load')}</select>
+  <div class="fl">Comments</div>
   <textarea class="g-in" placeholder="Comments" oninput="LD.comments=this.value">${esc(l.comments)}</textarea>`;
  }
  if(k==='driver'||k==='customer'){const key=k==='driver'?'drvSig':'custSig';R.sigKey=key;
@@ -564,30 +575,31 @@ SCREENS.loadForm=()=>{
   <canvas class="sigbig ${l[key]?'saved':''}" id="sigpad"></canvas>
   <div class="sigbtns"><button class="rs" onclick="LD.${key}=null;clearSig()">Reset</button><button class="sv" onclick="saveInlineSig('${key}')">Save</button></div>
   ${k==='customer'?`<div class="fl">Signed By (print name)</div><input class="g-in ${er('signedBy')}" placeholder="Name" value="${esc(l.signedBy)}" oninput="LD.signedBy=this.value">
-  <label class="tmpl"><input type="checkbox" ${l.saveTmpl?'checked':''} onchange="LD.saveTmpl=this.checked">Save to Templates</label>
 `:''}`}
- return `${head}<div class="content">${body}</div><button class="pinned ${last?'green':''}" onclick="loadNext()">${last?'Submit Docket':'Next'}</button>`;
+ return `${head}<div class="content">${body}</div><div class="pinrow"><button class="draftbtn" onclick="saveDraft()">${I.bookmark}Save Draft</button><button class="pinned ${last?'green':''}" onclick="loadNext()">${last?'Submit Docket':'Next'}</button></div>`;
 };
-function addUpload(img,scanned){LD.uploads=loadUploads(LD).slice();const n=LD.uploads.length;LD.uploads.push({id:uid(),img,scanned,label:LD.kind==='site'?(LD.uploads.some(u=>u.label==='Tip Docket')?'Delivery Docket':'Tip Docket'):n?(LD.uploads.some(u=>u.label==='Weighbridge Ticket')?'Delivery Docket':'Weighbridge Ticket'):'Quarry Docket',at:new Date().toISOString()});delete LD.docketImg;render()}
+function addUpload(img,scanned,photo){LD.uploads=loadUploads(LD).slice();const n=LD.uploads.filter(u=>u.label!=='Load Photo').length;if(photo){LD.uploads.push({id:uid(),img,scanned:false,label:'Load Photo',at:new Date().toISOString()});return render()}if(LD.kind==='site')LD.tipLater=false;LD.uploads.push({id:uid(),img,scanned,label:LD.kind==='site'?(LD.uploads.some(u=>u.label==='Tip Docket')?'Delivery Docket':'Tip Docket'):n?(LD.uploads.some(u=>u.label==='Weighbridge Ticket')?'Delivery Docket':'Weighbridge Ticket'):'Quarry Docket',at:new Date().toISOString()});delete LD.docketImg;render()}
 function rmUpload(id){LD.uploads=loadUploads(LD).filter(u=>u.id!==id);render()}
 function setUpLabel(id,v,typing){const u=LD.uploads.find(x=>x.id===id);u.label=v;if(!typing)render()}
-function scanDocket(){const fp=document.getElementById('filePick');fp.setAttribute('capture','environment');
+function setFull(v){LD.full=v;if(v)LD.weight=String(FULL_LOAD[LD.ltype]||'');render()}
+function scanDocket(photo){const fp=document.getElementById('filePick');fp.setAttribute('capture','environment');
  PICK_CB=url=>{UI.scan={src:url,step:0};render();
-  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{UI.scan=null;addUpload(out,true);toast('Docket scanned - add a label')})}};
+  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{UI.scan=null;addUpload(out,!photo,photo);toast(photo?'Photo added':'Docket scanned - add a label')})}};
   setTimeout(tick,700)};fp.click()}
 // "scanned" look: crop a small border, greyscale, lift the paper to white and darken the ink
 function scanFilter(src,cb){const im=new Image();im.onload=()=>{const mx=im.width*.04,my=im.height*.04,w=im.width-2*mx,h=im.height-2*my,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,mx,my,w,h,0,0,w,h);
  const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){let g=.3*a[i]+.59*a[i+1]+.11*a[i+2];g=(g-60)*1.7;g=g>200?255:g<0?0:g;a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);cb(c.toDataURL('image/jpeg',.8))};im.src=src}
 const myTemplates=kind=>(S.templates||[]).filter(t=>t.driver===me().name&&t.kind===kind);
-function useTemplate(id){const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;Object.assign(LD,{templateId:t.id,customer:t.customer,from:t.from,to:t.to,cat:t.cat,mat:t.mat,weight:t.full?(LOAD_TYPES[LD.ltype]&&({Artic:28,'5 Axle':20,Grab:12,Rigid:16,Tractor:11}[LD.ltype]))||t.weight:t.weight||''});render();toast('Template filled in')}
-function pickDocket(cam){const fp=document.getElementById('filePick');cam?fp.setAttribute('capture','environment'):fp.removeAttribute('capture');
- PICK_CB=url=>addUpload(url,false);fp.click()}
+function useTemplate(id){const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;Object.assign(LD,{templateId:t.id,customer:t.customer,from:t.from,to:t.to,cat:t.cat,mat:t.mat,weight:LD.kind==='site'?'':t.full?FULL_LOAD[LD.ltype]||t.weight:t.weight||'',full:LD.kind!=='site'&&!!t.full});render();toast('Template filled in')}
+function pickDocket(cam,photo){const fp=document.getElementById('filePick');cam?fp.setAttribute('capture','environment'):fp.removeAttribute('capture');
+ PICK_CB=url=>addUpload(url,false,photo);fp.click()}
 function saveInlineSig(key){if(!SIG.drawn&&!LD[key])return toast('Please sign first');if(SIG.drawn)LD[key]=document.getElementById('sigpad').toDataURL('image/png');render();toast('Signature saved')}
 function persistLoad(){const book=LD.kind==='work'?'Work':LD.ltype;if(LD.no&&!LD.book)LD.book=book;
  if(!LD.no||(LD.status==='Draft'&&LD.book!==book)){if(LD.no&&S.nextNo[LD.book]===LD.no+1)S.nextNo[LD.book]--; // hand back an unused number
   LD.no=S.nextNo[book]++;LD.book=book} // docket number comes from the book for the chosen vehicle type
  if(!LD.id)LD.id=uid();const i=S.loads.findIndex(x=>x.id===LD.id);if(i>=0)S.loads[i]=LD;else S.loads.unshift(LD)}
 function saveDraft(){LD.status='Draft';persistLoad();const no=docketNo(LD);LD=null;UI.err=[];save();STACK=[{name:'home'}];R={name:'loads'};render();toast('Docket '+no+' saved as draft')}
+function startReturn(id){const o=S.loads.find(x=>x.id===id);UI.sheet=null;newLoad(o.kind==='quarry'?'site':o.kind);Object.assign(LD,{customer:o.customer,orderNo:o.orderNo,from:o.to,to:o.from,la:o.la,reg:o.reg,ltype:o.ltype});persistLoad();save();render();toast('Return load started - from '+short(o.to))}
 function submitLoad(){
  if(LD.saveTmpl&&LD.kind!=='work')(S.templates=S.templates||[]).unshift({id:uid(),date:new Date().toISOString(),driver:LD.driver,kind:LD.kind,customer:LD.customer,from:LD.from,to:LD.to,cat:LD.cat,mat:LD.mat,weight:LD.weight,full:false});
  LD.status=LD.kind==='work'?'Complete':'Loaded';LD.date=new Date().toISOString();persistLoad();if(LD.templateId){const tp=(S.templates||[]).find(x=>x.id===LD.templateId);if(tp)tp.loadId=LD.id}const l=LD;LD=null;save();
@@ -631,7 +643,7 @@ SHEETS.switch=()=>{const c=myClock();return `<div class="sheet"><h2>Update Times
  <div class="f-lbl">Vehicle</div><select class="f-in dark" id="sw-reg">${vehOpts(c.reg)}</select>
  <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="doSwitch()">Submit</button></div></div>`};
 SHEETS.loadDone=s=>{const l=S.loads.find(x=>x.id===s.id);return `<div class="sheet" style="text-align:center"><div class="success-ic">${I.check}</div><h2>Docket ${esc(docketNo(l))} submitted</h2><div class="sub">${l.kind==='work'?esc(l.customer):`${esc(catOf(l))}${l.weight?` · ${t1(l.weight)} t`:''} · ${esc(l.customer)}<br>Tap <b>Tip</b> when you tip at ${esc(short(l.to))}${l.kind==='site'?' to add the tip docket and tonnage':''}`}</div>
- <button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
+ ${l.retLoad&&l.retLoad.startsWith('Yes')?`<button class="btn-brand" style="margin-bottom:10px" onclick="startReturn('${l.id}')">${I.newload}Start Return Load</button>`:''}<button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
  <button class="cancel" onclick="closeSheet()">Done</button></div>`};
 SHEETS.doc=s=>`<div class="sheet"><h2>Upload Document</h2><div class="sub">The office sees it straight away</div>
  <label class="flabel">Document</label><select class="g-in" id="dc-t">${EMP_DOCS.map(t=>`<option>${t}</option>`).join('')}<option>Other</option></select>
@@ -657,7 +669,7 @@ function tipLoad(id){const l=S.loads.find(x=>x.id===id);if(l.kind==='site'){cons
 SHEETS.tipDocket=s=>{const l=S.loads.find(x=>x.id===s.id),t=UI.tip||(UI.tip={id:s.id,no:'',w:'',img:null});
  return `<div class="sheet"><h2>Tip Docket</h2><div class="sub">${esc(docketNo(l))} · ${esc(catOf(l))} · ${esc(l.customer)}<br>Tipping at ${esc(short(l.to))}</div>
  <label class="flabel">Tip Docket Number</label><input class="g-in ${t.err&&!t.no.trim()?'err':''}" placeholder="Number on the tip docket" value="${esc(t.no)}" oninput="UI.tip.no=this.value">
- <label class="flabel">Weight (Tonne)</label><input class="g-in ${t.err&&!(+t.w>0)?'err':''}" inputmode="decimal" placeholder="Tonnage on the tip docket" value="${esc(t.w)}" oninput="UI.tip.w=this.value">
+ <label class="flabel">Weight (Tonne)</label><div class="wrow"><input class="g-in ${t.err&&!(+t.w>0)?'err':''}" inputmode="decimal" placeholder="Tonnage on the tip docket" value="${esc(t.w)}" oninput="UI.tip.w=this.value"><label class="fullchk"><input type="checkbox" onchange="if(this.checked){UI.tip.w=String(FULL_LOAD[S.loads.find(x=>x.id===UI.tip.id).ltype]||'');render()}">Full Load</label></div>
  <label class="flabel">Photo of the Tip Docket</label>
  ${t.img?`<div class="docprev ${t.scanned?'scanned':''}"><img src="${t.img}"><button onclick="UI.tip.img=null;UI.tip.had=false;render()" aria-label="Remove">${I.x}</button></div><div class="okline">${I.check}Tip docket ${t.had?'uploaded with the load':t.scanned?'scanned':'photo attached'}</div>`
  :`<div class="pickrow ${t.err?'errbox':''}" style="margin-top:6px"><button onclick="tipPhoto('cam')"><span class="circ">${I.camera}</span>Camera</button><button onclick="tipPhoto('scan')"><span class="circ">${I.scan}</span>Scan</button><button onclick="tipPhoto('dev')"><span class="circ">${I.folder}</span>Device</button></div>`}

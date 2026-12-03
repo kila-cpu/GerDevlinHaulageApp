@@ -312,7 +312,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=8"></script>
+<script src="shared.js?v=9"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -529,7 +529,7 @@ PAGES.load=()=>{const id=localStorage.getItem('devlin-admin-load'),l=S.loads.fin
  const tl=[['Load started',l.date,true],l.kind!=='work'?['Loaded and signed',l.status!=='Draft'?l.date:null,l.status!=='Draft']:['Work docket signed',l.status!=='Draft'?l.date:null,l.status!=='Draft'],!w?['Tipped',l.tippedAt,!!l.tippedAt]:null,haul?['Invoiced'+(l.invoiced?' · '+l.invoiced.no:''),l.invoiced?.at,!!l.invoiced]:null].filter(Boolean);
  return `<div class="ph"><div><button class="crumb" onclick="nav('loads')">${A.back}Loads</button><h2>Docket ${esc(docketNo(l))}</h2><p>${w?'Work docket':(l.kind==='quarry'?'Quarry':'Site')+' collection · '+esc(l.ltype)} · ${esc(l.driver)} · ${fmtD(l.date)} ${hm(l.date)}</p></div><div class="acts">${statusPill(l.status)}${haul?invPill(l):''}<button class="btn grey" onclick="openModal('docket',{id:'${l.id}'})">${A.pdf}View Docket</button><button class="btn dark" onclick="openModal('editLoad',{id:'${l.id}'})">${A.edit}Edit Load</button><button class="btn red" onclick="openModal('delLoad',{id:'${l.id}'})">${A.trash}Delete Load</button></div></div>
  <div class="lgrid"><div>
-  <div class="card"><div class="card-h"><h3>Load Details</h3></div>${kv([['Docket No.',`<b>${esc(docketNo(l))}</b>`],['Status',statusPill(l.status)],['Date',fmtD(l.date)+' '+hm(l.date)],['Driver',esc(l.driver)],['Vehicle',`${esc(l.reg)} ${l.ltype?`<span class="vt">${l.ltype}</span>`:''}`],['Collection',kindPill(l.kind)],['Customer',esc(l.customer)],['Customer Order No.',esc(l.orderNo)]])}</div>
+  <div class="card"><div class="card-h"><h3>Load Details</h3></div>${kv([['Docket No.',`<b>${esc(docketNo(l))}</b>`],['Status',statusPill(l.status)],['Date',fmtD(l.date)+' '+hm(l.date)],['Driver',esc(l.driver)],['Vehicle',`${esc(l.reg)} ${l.ltype?`<span class="vt">${l.ltype}</span>`:''}`],['Collection',kindPill(l.kind)],['Customer',esc(l.customer)],['Customer Order No.',esc(l.orderNo)],...(l.kind==='quarry'&&l.locType?[['Location Type',esc(l.locType)]]:[]),...(l.kind!=='work'?[['Full Load',l.full?'Yes':'No'],['Return Load',l.retLoad&&l.retLoad.startsWith('Yes')?'Yes':'No']]:[])])}</div>
   ${w?`<div class="card"><div class="card-h"><h3>Work Done</h3></div>${kv([['Work Done',esc(l.workDone)],['Hours',l.hours?l.hours+' hrs':'']])}</div>`
   :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Site Collected From',esc(l.from)],['Local Authority Area',esc(l.la)],['Facility &amp; Licence No. Delivered To',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped'],...(l.kind==='site'?[['Tip Docket No.',esc(l.tipNo||'Added by the driver at tipping')]]:[])])}</div>
   <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight'+(l.kind==='site'?' (tip docket)':' (loading)'),l.weight?t1(l.weight)+' tonnes':l.kind==='site'?'Added at tipping':''],['Comments',esc(l.comments)]])}</div>`}
