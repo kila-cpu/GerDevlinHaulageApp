@@ -546,12 +546,12 @@ SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCRE
   <div class="fl">Hours</div><input class="g-in" inputmode="decimal" placeholder="Hours" value="${esc(l.hours||'')}" oninput="LD.hours=this.value">`;
   else body+=`<div class="fl">Customer Order Number</div>
   <input class="g-in" placeholder="Customer Order Number" value="${esc(l.orderNo)}" oninput="LD.orderNo=this.value">
-  <div class="fl">${q?'Quarry Address':'Site Collection Address'}${addBtn('sources','from',q?'Add Quarry Address':'Add Collection Address','Address')}</div>
-  <select class="g-in ${er('from')}" onchange="LD.from=this.value">${gopts(S.sources,l.from,q?'Select Quarry Address':'Select Collection Address')}</select>
+  <div class="fl">${q?'Quarry':'Site'}${addBtn('sources','from','Add Source Address','Source address')}</div>
+  <select class="g-in ${er('from')}" onchange="LD.from=this.value">${gopts(S.sources,l.from,'Select Source Address')}</select>
   <div class="fl">Local Authority Area</div>
   <select class="g-in ${er('la')}" onchange="LD.la=this.value">${gopts(COUNCILS,l.la,'Select Local Authority')}</select>
-  <div class="fl">${q?'Site Location':'Delivery Address'}${addBtn('destinations','to',q?'Add Site Location':'Add Delivery Address','Address')}</div>
-  <select class="g-in ${er('to')}" onchange="LD.to=this.value">${gopts(S.destinations,l.to,q?'Select Site Location':'Select Delivery Address')}</select>`;
+  <div class="fl">Destination${addBtn('destinations','to','Add Destination Address','Destination address')}</div>
+  <select class="g-in ${er('to')}" onchange="LD.to=this.value">${gopts(S.destinations,l.to,'Select Destination Address')}</select>`;
  }
  if(k==='material'){
   {const types=MATERIALS[l.cat]||[],code=ewcOf(l.mat);
