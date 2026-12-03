@@ -312,7 +312,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=7"></script>
+<script src="shared.js?v=8"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -446,7 +446,7 @@ MODALS.docket=m=>{const l=S.loads.find(x=>x.id===m.id);return `<div class="overl
 function sumRange(){if(!UI.sr){const d=new Date();UI.sr={from:isoDay(new Date(d.getFullYear(),d.getMonth(),d.getDate()-30)),to:isoDay(d),cust:null,sel:new Set()}}return UI.sr}
 const inRange=(l,r)=>isoDay(l.date)>=r.from&&isoDay(l.date)<=r.to;
 const SF0={driver:'',vt:'',kind:'',cat:'',inv:'',q:''};
-function sumFilter(l){const f=UI.sr.f||SF0;return (!f.driver||l.driver===f.driver)&&(!f.vt||l.ltype===f.vt)&&(!f.kind||l.kind===f.kind)&&(!f.cat||l.cat===f.cat)&&(!f.inv||invState(l)===f.inv)&&(!f.q||[docketNo(l),l.from,l.to,l.mat,l.reg,l.orderNo].join(' ').toLowerCase().includes(f.q.toLowerCase()))}
+function sumFilter(l){const f=UI.sr.f||SF0;return (!f.driver||l.driver===f.driver)&&(!f.vt||l.ltype===f.vt)&&(!f.kind||l.kind===f.kind)&&(!f.cat||l.cat===f.cat)&&(!f.inv||invState(l)===f.inv)&&(!f.q||[docketNo(l),l.from,l.to,l.mat,l.reg,l.orderNo,l.tipNo].join(' ').toLowerCase().includes(f.q.toLowerCase()))}
 const sumSel=(k,opts,all)=>{const f=UI.sr.f||(UI.sr.f={...SF0});return `<select class="ctl" onchange="UI.sr.f.${k}=this.value;UI.sr.sel=new Set();render()"><option value="">${all}</option>${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${f[k]===v?'selected':''}>${esc(t)}</option>`}).join('')}</select>`};
 const invPill=l=>{const st=invState(l),p=invProg(l);return st==='Invoiced'?`<span class="pill green">Invoiced ${esc(l.invoiced.no)}</span>`:st==='Ready to invoice'?'<span class="pill blue">Ready to invoice</span>':`<span class="pill">Checklist ${p.n}/${p.of}</span>`};
 PAGES.summary=()=>{const r=sumRange();if(!r.f)r.f={...SF0};const f=r.f,nf=Object.values(f).filter(Boolean).length;
@@ -531,8 +531,8 @@ PAGES.load=()=>{const id=localStorage.getItem('devlin-admin-load'),l=S.loads.fin
  <div class="lgrid"><div>
   <div class="card"><div class="card-h"><h3>Load Details</h3></div>${kv([['Docket No.',`<b>${esc(docketNo(l))}</b>`],['Status',statusPill(l.status)],['Date',fmtD(l.date)+' '+hm(l.date)],['Driver',esc(l.driver)],['Vehicle',`${esc(l.reg)} ${l.ltype?`<span class="vt">${l.ltype}</span>`:''}`],['Collection',kindPill(l.kind)],['Customer',esc(l.customer)],['Customer Order No.',esc(l.orderNo)]])}</div>
   ${w?`<div class="card"><div class="card-h"><h3>Work Done</h3></div>${kv([['Work Done',esc(l.workDone)],['Hours',l.hours?l.hours+' hrs':'']])}</div>`
-  :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Site Collected From',esc(l.from)],['Local Authority Area',esc(l.la)],['Facility &amp; Licence No. Delivered To',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped']])}</div>
-  <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight',l.weight?t1(l.weight)+' tonnes':''],['Comments',esc(l.comments)]])}</div>`}
+  :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Site Collected From',esc(l.from)],['Local Authority Area',esc(l.la)],['Facility &amp; Licence No. Delivered To',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped'],...(l.kind==='site'?[['Tip Docket No.',esc(l.tipNo||'Added by the driver at tipping')]]:[])])}</div>
+  <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight'+(l.kind==='site'?' (tip docket)':' (loading)'),l.weight?t1(l.weight)+' tonnes':l.kind==='site'?'Added at tipping':''],['Comments',esc(l.comments)]])}</div>`}
   <div class="card"><div class="card-h"><h3>Signatures</h3></div><div class="sigs"><div><small>Driver</small>${l.drvSig?`<img src="${l.drvSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.driver)}</b></div><div><small>${w?'Customer':'Loader / Customer'}</small>${l.custSig?`<img src="${l.custSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.signedBy||'')}</b></div></div></div>
  </div><div>
   ${haul?`<div class="card"><div class="card-h"><h3>Invoicing Checklist</h3><span class="cnt">${p.n} of ${p.of} done</span></div><div class="prog"><i style="width:${p.n/p.of*100}%"></i></div>
@@ -561,7 +561,8 @@ MODALS.editLoad=m=>{const l=UI.le||(UI.le={...S.loads.find(x=>x.id===m.id)}),w=l
  <div class="frow"><div class="field"><label>Hours</label><input type="number" step="0.5" class="ctl" value="${l.hours??''}" onchange="UI.le.hours=+this.value"></div></div>`
  :`<div class="frow"><div class="field"><label>Collected From</label><select class="ctl" ${set('from')}>${lopt(S.sources,l.from,'Select Source Address')}</select></div><div class="field"><label>Delivered To</label><select class="ctl" ${set('to')}>${lopt(S.destinations,l.to,'Select Destination Address')}</select></div></div>
  <div class="frow"><div class="field"><label>Local Authority Area</label><select class="ctl" ${set('la')}>${lopt(COUNCILS,l.la,'Select Local Authority')}</select></div><div class="field"><label>Order No.</label><input class="ctl" value="${esc(l.orderNo||'')}" ${set('orderNo')}></div></div>
- <div class="frow"><div class="field"><label>Category</label><select class="ctl" onchange="UI.le.cat=this.value;UI.le.mat=(MATERIALS[this.value]||[])[0]||'';renderLayer()">${lopt(Object.keys(MATERIALS),l.cat,'Select Category')}</select></div><div class="field"><label>Type</label><select class="ctl" ${set('mat')}>${lopt(types,l.mat,'Select Type')}</select></div><div class="field"><label>Weight (tonnes)</label><input type="number" step="0.1" class="ctl" value="${l.weight??''}" onchange="UI.le.weight=this.value===''?'':+this.value"></div></div>`}
+ <div class="frow"><div class="field"><label>Category</label><select class="ctl" onchange="UI.le.cat=this.value;UI.le.mat=(MATERIALS[this.value]||[])[0]||'';renderLayer()">${lopt(Object.keys(MATERIALS),l.cat,'Select Category')}</select></div><div class="field"><label>Type</label><select class="ctl" ${set('mat')}>${lopt(types,l.mat,'Select Type')}</select></div><div class="field"><label>Weight (tonnes)${l.kind==='site'?' - from tip docket':''}</label><input type="number" step="0.1" class="ctl" value="${l.weight??''}" onchange="UI.le.weight=this.value===''?'':+this.value"></div></div>
+ ${l.kind==='site'?`<div class="frow"><div class="field"><label>Tip Docket No.</label><input class="ctl" value="${esc(l.tipNo||'')}" ${set('tipNo')}></div></div>`:''}`}
  <div class="field"><label>Comments</label><input class="ctl" value="${esc(l.comments||'')}" ${set('comments')}></div></div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveLoadEdit()">${A.check}Save Load</button></div></div></div>`};
 function saveLoadEdit(){const l=UI.le,d=gv('le-d'),t=gv('le-t');if(!d||!t)return toast('Enter the date and time');

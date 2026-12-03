@@ -133,7 +133,7 @@ function fakeSig(seed){let s=seed*9301%233;const r=()=>{s=(s*9301+49297)%233280;
  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70"><path d="${d}" stroke="#1d3fa3" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`)}
 
 /* ---------------- state ---------------- */
-const KEY='devlin-demo-v18';
+const KEY='devlin-demo-v19';
 let S;
 function seed(){
  const st={user:null,clock:{},shifts:[],checks:[],loads:[],nextNo:{...Object.fromEntries(Object.entries(LOAD_TYPES).map(([k,v])=>[k,v.start])),Work:WORK_START},customers:[...CUSTOMERS],quarries:[...QUARRIES],sites:[...SITES],facilities:[...FACILITIES],sigTemplates:{}};
@@ -193,6 +193,7 @@ function seed(){
  [[USERS[0],6,58],[USERS[1],6,32],[USERS[2],6,47]].forEach(([u,h,m])=>st.clock[u.id]={since:ago(0,h,m),job:'Driver',reg:u.reg});
  // quarry loads carry the scanned quarry docket; older weeks are checked and invoiced
  st.loads.forEach((l,i)=>{if(l.kind==='quarry'&&l.status!=='Draft')l.uploads=[{id:uid(),label:'Quarry Docket',gen:true,scanned:true,at:l.date}].concat(i%4===0?[{id:uid(),label:'Weighbridge Ticket',gen:true,scanned:true,at:l.date}]:[]);
+  if(l.kind==='site'){if(l.status==='Tipped'){l.tipNo='TD-'+(51000+((l.no||0)*13)%8999);l.uploads=[{id:uid(),label:'Tip Docket',gen:true,scanned:true,at:l.tippedAt||l.date}]}else l.weight=''}
   if(l.kind!=='work'&&l.status==='Tipped'){l.ic={weight:D(l.date)<lastWk||i%3!==0};if(D(l.date)<lastWk){const d=new Date(D(l.date));l.invoiced={no:'INV-'+(26000+d.getMonth()*10+(d.getDate()>15?1:0)),at:new Date(d.getTime()+3*864e5).toISOString()}}}});
  st.empDocs={};USERS.forEach(u=>{const n=u.num;st.empDocs[u.id]=EMP_DOCS.slice(0,3+(n%3)).map((t,i)=>{const d=new Date();d.setMonth(d.getMonth()+((n*7+i*11)%40)-2);d.setDate(10+i);return {id:uid(),title:t,file:fileOf(t),expiry:d.toISOString(),added:new Date(Date.now()-864e5*(30+i*40)).toISOString(),by:'office'}})});
  return st;
@@ -204,22 +205,23 @@ function empDocs(u){S.empDocs=S.empDocs||{};return S.empDocs[u.id]||(S.empDocs[u
 const docStatus=dc=>{if(!dc.expiry)return 'Valid';const e=D(dc.expiry),n=new Date();return e<n?'Expired':e<new Date(Date.now()+60*864e5)?'Expiring soon':'Valid'};
 const docPillCls={Expired:'red','Expiring soon':'amber',Valid:'green'};
 /* ---------------- docket uploads (scanned / photographed, each labelled) ---------------- */
-const DOC_LABELS=['Quarry Docket','Weighbridge Ticket','Delivery Docket','Waste Transfer Form','Other'];
+const DOC_LABELS=['Quarry Docket','Weighbridge Ticket','Delivery Docket','Tip Docket','Waste Transfer Form','Other'];
 const loadUploads=l=>l.uploads||(l.docketImg?[{id:'d0',img:l.docketImg,label:'Quarry Docket',scanned:l.docketScanned}]:[]);
-function upSrc(u,l){if(u.img)return u.img;const q=shortOf(l.from),w=+l.weight||0,tare=l.ltype==='Artic'?14.6:l.ltype==='5 Axle'?12.2:9.8,g=(w+tare).toFixed(2);
+function upSrc(u,l){if(u.img)return u.img;const tip=u.label==='Tip Docket',q=shortOf(tip?l.to:l.from),w=+l.weight||0,tare=l.ltype==='Artic'?14.6:l.ltype==='5 Axle'?12.2:9.8,g=(w+tare).toFixed(2);
  const t=(y,txt,sz=13,wt=400,x=24)=>`<text x="${x}" y="${y}" font-family="Courier New,monospace" font-size="${sz}" font-weight="${wt}" fill="#222">${txt}</text>`;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480"><rect width="360" height="480" fill="#fbfaf6"/><rect x="8" y="8" width="344" height="464" fill="none" stroke="#bbb" stroke-dasharray="4 3"/>`+
-  t(44,q.toUpperCase(),17,700)+t(64,u.label.toUpperCase(),12,700)+t(84,'Ticket No: '+(40000+(l.no||0)*7%9999))+`<line x1="24" x2="336" y1="98" y2="98" stroke="#999"/>`+
+  t(44,q.toUpperCase(),17,700)+t(64,u.label.toUpperCase(),12,700)+t(84,'Ticket No: '+(tip&&l.tipNo?l.tipNo:40000+(l.no||0)*7%9999))+`<line x1="24" x2="336" y1="98" y2="98" stroke="#999"/>`+
   t(124,'Date: '+fmtDMY(l.date))+t(146,'Time: '+hm(l.date))+t(168,'Reg : '+l.reg)+t(190,'Haulier: Ger Devlin Haulage')+t(212,'Cust: '+String(l.customer||'').slice(0,26).replace(/&/g,'&amp;'))+
   t(234,'Product: '+String(l.mat||l.cat||'').slice(0,22).replace(/&/g,'&amp;').replace(/"/g,'in'))+`<line x1="24" x2="336" y1="252" y2="252" stroke="#999"/>`+
   t(280,'GROSS  '+g+' t',15,700)+t(306,'TARE   '+tare.toFixed(2)+' t',15,700)+t(332,'NETT   '+w.toFixed(2)+' t',15,700)+`<line x1="24" x2="336" y1="350" y2="350" stroke="#999"/>`+
-  t(380,'Weighbridge operator',11)+`<path d="M40 420c20-24 34 10 52-8s30-6 46 4 22-14 40-2" fill="none" stroke="#1a3a8a" stroke-width="2"/>`+t(456,'Not a tax invoice',10)+`</svg>`;
+  t(380,tip?'Received by facility':'Weighbridge operator',11)+`<path d="M40 420c20-24 34 10 52-8s30-6 46 4 22-14 40-2" fill="none" stroke="#1a3a8a" stroke-width="2"/>`+t(456,'Not a tax invoice',10)+`</svg>`;
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 const shortOf=s=>String(s||'').split(/[,·]/)[0].trim();
 /* ---------------- invoicing checklist (per load) ---------------- */
 const invItems=l=>[
  {k:'signed',t:'Docket signed by driver and customer',auto:!!(l.custSig&&l.drvSig),lock:true},
  l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).length>0,lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
+ ...(l.kind==='site'?[{k:'tip',t:'Tip docket number and photo',auto:!!l.tipNo&&loadUploads(l).some(u=>u.label==='Tip Docket'),lock:true}]:[]),
  {k:'weight',t:'Weight checked against the docket',auto:false},
  {k:'po',t:'Customer order / PO number',auto:!!l.orderNo}];
 const invDone=(l,i)=>i.lock?i.auto:(l.ic&&l.ic[i.k]!==undefined?!!l.ic[i.k]:i.auto);
@@ -272,7 +274,7 @@ function loadPaper(l){const work=l.kind==='work',lt=LOAD_TYPES[l.ltype]||{},q=l.
   <tr><td>${esc(l.cat||'')}</td><td class="v">${esc(l.mat||'')}</td><td class="v">${l.weight?t1(l.weight)+' t':''}</td></tr>
   <tr><td>Signed by Loader:</td><td colspan="2" class="v">${sig(l.custSig,l.signedBy)}</td></tr></table>
   <div class="prow" style="margin-top:6px"><span class="pl">Driver Signature</span><span class="pv">${sig(l.drvSig,'')}</span></div>
-  ${l.orderNo?row('Customer Order No.',esc(l.orderNo)):''}${l.comments?row('Comments',esc(l.comments)):''}${l.tippedAt?row('Tipped',fmtLong(l.tippedAt)):''}`;
+  ${l.orderNo?row('Customer Order No.',esc(l.orderNo)):''}${l.comments?row('Comments',esc(l.comments)):''}${l.tippedAt?row('Tipped',fmtLong(l.tippedAt)):''}${l.tipNo?row('Tip Docket No.',esc(l.tipNo)):''}${l.kind==='site'&&!l.weight?row('Weight','Recorded from the tip docket when tipped'):''}`;
  h+=`${loadUploads(l).map(u=>`<div style="margin-top:8px;font-weight:700">${esc(u.label)}</div><img src="${upSrc(u,l)}" style="width:100%;max-width:360px;border:1px solid #ccc;margin-top:4px">`).join('')}
  <div class="pmeta">${l.status==='Draft'?'DRAFT - not yet signed':`Signed ${fmtLong(l.date)} · generated by the Devlin Haulage app · sent to customer &amp; office`}</div></div>`;
  return h}

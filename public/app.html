@@ -250,6 +250,8 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 .dtx{flex:1;min-width:0}.dtx b{display:block;font-size:14px}.dtx small{font-size:12px;color:var(--mute)}
 .status.bad{background:#fde8e8;color:#c0262d}
 .docph{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 16px;background:#f5f6f8;border-radius:12px;text-align:center}.docph svg{width:40px;height:40px;color:#9aa1a9}.docph small{color:var(--mute)}
+.tipnote{display:flex;gap:10px;align-items:flex-start;background:#f1f4f7;border-radius:10px;padding:12px;margin-top:14px;font-size:13px;color:#374151}.tipnote svg{width:22px;height:22px;flex:none}.tipnote span>b{display:block;color:#111;margin-bottom:2px}
+.errbox{outline:1.5px solid #dc2626;border-radius:10px;padding:6px 0}
 .okline{display:flex;gap:8px;align-items:center;color:#15803d;font-weight:600;font-size:13px;margin-top:10px;justify-content:center}
 .okline svg{width:16px;height:16px}
 .mapbox{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:4px 0 12px}
@@ -323,7 +325,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=7"></script>
+<script src="shared.js?v=8"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -487,7 +489,7 @@ function newLoad(kind){const u=me(),c=myClock(),reg=c?.reg||u.reg;UI.picker=fals
  persistLoad();save(); // a started load is a draft straight away, so the office sees it as in progress
  UI.err=[];go('loadForm',{step:0})}
 function resumeLoad(id){LD=JSON.parse(JSON.stringify(S.loads.find(l=>l.id===id)));const st=stepsFor(LD);
- const done=k=>k==='image'?loadUploads(LD).length:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&LD.weight:k==='driver'?LD.drvSig:LD.custSig;
+ const done=k=>k==='image'?loadUploads(LD).length:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&(LD.kind!=='quarry'||LD.weight):k==='driver'?LD.drvSig:LD.custSig;
  const i=st.findIndex(k=>!done(k));UI.err=[];go('loadForm',{step:i<0?st.length-1:i})}
 const gopts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const er=k=>(UI.err||[]).includes(k)?'err':'';
@@ -498,7 +500,7 @@ function stepCheck(k){const m=[],l=LD;
   if(l.kind==='work'){if(!l.workDone.trim())m.push('workDone')}
   else{if(!l.from)m.push('from');if(!l.to)m.push('to');if(!l.ltype)m.push('ltype');if(!l.la)m.push('la');if(!m.length&&l.from===l.to)return 'Collected from and delivered to can\'t be the same'}}
  if(k==='material'){if(!l.cat)m.push('cat');else if(!l.mat&&(MATERIALS[l.cat]||[]).length)m.push('mat')
-  const w=Number(l.weight);if(!w||w<=0)m.push('weight');else if(w>45)return 'Weight can\'t be more than 45 tonnes'}
+  if(l.kind==='quarry'){const w=Number(l.weight);if(!w||w<=0)m.push('weight');else if(w>45)return 'Weight can\'t be more than 45 tonnes'}}
  if(k==='driver'&&!l.drvSig)return 'Sign and tap Save';
  if(k==='customer'){if(!l.custSig)return 'Sign and tap Save';if(!l.signedBy.trim())m.push('signedBy')}
  UI.err=m;return m.length?'Fill in the highlighted fields':null}
@@ -549,9 +551,10 @@ SCREENS.loadForm=()=>{
   ${l.cat&&!types.length?`<input class="g-in" placeholder="Type (optional)" value="${esc(l.mat)}" oninput="LD.mat=this.value">`
    :`<select class="g-in ${er('mat')}" onchange="LD.mat=this.value;render()" ${l.cat?'':'disabled'}>${gopts(types,l.mat,'Select Type')}</select>`}
   ${code?`<div style="font-size:12px;color:var(--mute);margin:6px 2px 0">EWC Code <b style="color:var(--ink)">${code}</b></div>`:''}`;}
-  body+=`<div class="fl">Weight (Tonne)</div>
-  <input class="g-in ${er('weight')}" inputmode="decimal" placeholder="Weight" value="${esc(l.weight)}" oninput="LD.weight=this.value">
-  <div class="fl">Comments</div>
+  body+=q?`<div class="fl">Weight (Tonne)</div>
+  <input class="g-in ${er('weight')}" inputmode="decimal" placeholder="Weight" value="${esc(l.weight)}" oninput="LD.weight=this.value">`
+  :`<div class="tipnote">${I.tip}<span><b>Tonnage goes on the tip docket</b>When you tip, tap Tip to add the tip docket number, the tonnage and a photo of the tip docket.</span></div>`;
+  body+=`<div class="fl">Comments</div>
   <textarea class="g-in" placeholder="Comments" oninput="LD.comments=this.value">${esc(l.comments)}</textarea>`;
  }
  if(k==='driver'||k==='customer'){const key=k==='driver'?'drvSig':'custSig';R.sigKey=key;
@@ -625,7 +628,7 @@ SHEETS.switch=()=>{const c=myClock();return `<div class="sheet"><h2>Update Times
  <div class="f-lbl">Job Type</div><select class="f-in" id="sw-job">${JOBS.map(j=>`<option ${j===c.job?'selected':''}>${j}</option>`).join('')}</select>
  <div class="f-lbl">Vehicle</div><select class="f-in dark" id="sw-reg">${vehOpts(c.reg)}</select>
  <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="doSwitch()">Submit</button></div></div>`};
-SHEETS.loadDone=s=>{const l=S.loads.find(x=>x.id===s.id);return `<div class="sheet" style="text-align:center"><div class="success-ic">${I.check}</div><h2>Docket ${esc(docketNo(l))} submitted</h2><div class="sub">${l.kind==='work'?esc(l.customer):`${esc(catOf(l))} · ${t1(l.weight)} t · ${esc(l.customer)}<br>Tap <b>Tip</b> when you tip at ${esc(short(l.to))}`}</div>
+SHEETS.loadDone=s=>{const l=S.loads.find(x=>x.id===s.id);return `<div class="sheet" style="text-align:center"><div class="success-ic">${I.check}</div><h2>Docket ${esc(docketNo(l))} submitted</h2><div class="sub">${l.kind==='work'?esc(l.customer):`${esc(catOf(l))}${l.weight?` · ${t1(l.weight)} t`:''} · ${esc(l.customer)}<br>Tap <b>Tip</b> when you tip at ${esc(short(l.to))}${l.kind==='site'?' to add the tip docket and tonnage':''}`}</div>
  <button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
  <button class="cancel" onclick="closeSheet()">Done</button></div>`};
 SHEETS.doc=s=>`<div class="sheet"><h2>Upload Document</h2><div class="sub">The office sees it straight away</div>
@@ -645,10 +648,25 @@ SHEETS.add=s=>`<div class="sheet"><h2>${s.title}</h2><div class="sub">Adds it to
  <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="addItem('${s.list}','${s.field}')">Add</button></div></div>`;
 function addItem(list,field){const v=document.getElementById('addv').value.trim();if(!v)return toast('Enter a value');if(!S[list].includes(v))S[list].push(v);LD[field]=v;save();closeSheet();toast('Added')}
 SHEETS.tip=()=>{const open=S.loads.filter(l=>l.status==='Loaded'&&l.driver===me().name);
- return `<div class="sheet"><h2>Tip</h2><div class="sub">Confirm the load has been tipped - time and location are recorded</div>
- ${open.map(l=>`<button class="opt" onclick="tipLoad('${l.id}')"><span class="oi">${I.tip}</span><span><b>${esc(docketNo(l))} · ${esc(catOf(l))} · ${t1(l.weight)} t</b><small>${esc(l.customer)} · tip at ${esc(short(l.to))}</small></span><span class="chev">${I.chev}</span></button>`).join('')||`<div class="empty" style="padding:20px">${I.tip}<div>No loads waiting to tip</div></div>`}
+ return `<div class="sheet"><h2>Tip</h2><div class="sub">Pick the load you've tipped - time and location are recorded. Site collections need the tip docket.</div>
+ ${open.map(l=>`<button class="opt" onclick="tipLoad('${l.id}')"><span class="oi">${I.tip}</span><span><b>${esc(docketNo(l))} · ${esc(catOf(l))}${l.weight?` · ${t1(l.weight)} t`:''}</b><small>${esc(l.customer)} · tip at ${esc(short(l.to))}</small></span><span class="chev">${I.chev}</span></button>`).join('')||`<div class="empty" style="padding:20px">${I.tip}<div>No loads waiting to tip</div></div>`}
  <button class="cancel" onclick="closeSheet()">Close</button></div>`};
-function tipLoad(id){const l=S.loads.find(x=>x.id===id);l.status='Tipped';l.tippedAt=new Date().toISOString();save();closeSheet();toast(`Load ${l.no} tipped at ${nowStr()}`)}
+function tipLoad(id){const l=S.loads.find(x=>x.id===id);if(l.kind==='site'){UI.tip={id,no:l.tipNo||'',w:l.weight||'',img:null,scanned:false};return openSheet('tipDocket',{id})}l.status='Tipped';l.tippedAt=new Date().toISOString();save();closeSheet();toast(`Load ${l.no} tipped at ${nowStr()}`)}
+SHEETS.tipDocket=s=>{const l=S.loads.find(x=>x.id===s.id),t=UI.tip||(UI.tip={id:s.id,no:'',w:'',img:null});
+ return `<div class="sheet"><h2>Tip Docket</h2><div class="sub">${esc(docketNo(l))} · ${esc(catOf(l))} · ${esc(l.customer)}<br>Tipping at ${esc(short(l.to))}</div>
+ <label class="flabel">Tip Docket Number</label><input class="g-in ${t.err&&!t.no.trim()?'err':''}" placeholder="Number on the tip docket" value="${esc(t.no)}" oninput="UI.tip.no=this.value">
+ <label class="flabel">Weight (Tonne)</label><input class="g-in ${t.err&&!(+t.w>0)?'err':''}" inputmode="decimal" placeholder="Tonnage on the tip docket" value="${esc(t.w)}" oninput="UI.tip.w=this.value">
+ <label class="flabel">Photo of the Tip Docket</label>
+ ${t.img?`<div class="docprev ${t.scanned?'scanned':''}"><img src="${t.img}"><button onclick="UI.tip.img=null;render()" aria-label="Remove">${I.x}</button></div><div class="okline">${I.check}Tip docket ${t.scanned?'scanned':'photo attached'}</div>`
+ :`<div class="pickrow ${t.err?'errbox':''}" style="margin-top:6px"><button onclick="tipPhoto('cam')"><span class="circ">${I.camera}</span>Camera</button><button onclick="tipPhoto('scan')"><span class="circ">${I.scan}</span>Scan</button><button onclick="tipPhoto('dev')"><span class="circ">${I.folder}</span>Device</button></div>`}
+ <div class="sheet-btns"><button class="sec" onclick="UI.tip=null;closeSheet()">Cancel</button><button class="pri green" onclick="confirmTip()">Confirm Tipped</button></div></div>`};
+function tipPhoto(mode){const fp=document.getElementById('filePick');mode==='dev'?fp.removeAttribute('capture'):fp.setAttribute('capture','environment');
+ const done=(img,sc)=>{UI.tip.img=img;UI.tip.scanned=sc;render()};PICK_CB=url=>mode==='scan'?scanFilter(url,out=>{done(out,true);toast('Tip docket scanned')}):done(url,false);fp.click()}
+function confirmTip(){const t=UI.tip,l=S.loads.find(x=>x.id===t.id),w=Number(t.w);
+ if(!t.no.trim()||!(w>0)||!t.img){t.err=true;render();return toast(!t.no.trim()?'Enter the tip docket number':!(w>0)?'Enter the tonnage from the tip docket':'Take a photo of the tip docket')}
+ if(w>45)return toast('Weight can\'t be more than 45 tonnes');
+ l.tipNo=t.no.trim();l.weight=w;l.uploads=loadUploads(l).concat([{id:uid(),img:t.img,scanned:!!t.scanned,label:'Tip Docket',at:new Date().toISOString()}]);
+ l.status='Tipped';l.tippedAt=new Date().toISOString();UI.tip=null;save();closeSheet();toast(`Load ${l.no} tipped · ${t1(w)} t · tip docket ${l.tipNo}`)}
 SHEETS.map=()=>{const l=S.loads.find(x=>x.status==='Loaded'&&x.driver===me().name)||S.loads.find(x=>x.status!=='Draft'&&x.kind!=='work');
  return `<div class="sheet"><h2>Map</h2><div class="sub">${l?`Docket ${esc(docketNo(l))} · ${esc(l.status)}`:'No loads yet'}</div>
  <div class="mapbox"><svg viewBox="0 0 340 200"><rect width="340" height="200" fill="#e8ecef"/><path d="M0 140 C80 120 120 170 200 150 S300 110 340 120" stroke="#c9d6c4" stroke-width="18" fill="none"/><path d="M40 0 L90 200 M0 60 L340 90 M250 0 L210 200" stroke="#fff" stroke-width="6"/><path d="M60 150 C120 60 200 140 280 50" stroke="#111" stroke-width="3.5" stroke-dasharray="7 6" fill="none"/>
