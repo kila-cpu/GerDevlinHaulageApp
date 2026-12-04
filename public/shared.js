@@ -55,8 +55,8 @@ const USERS=[
 ];
 const BASE_USERS=JSON.parse(JSON.stringify(USERS));
 const TRUCKS=[
- {reg:'201-WW-1187',type:'Artic',desc:'Scania R500 · tipper trailer'},
- {reg:'191-WW-4127',type:'Artic',desc:'DAF XF 480 · tipper trailer'},
+ {reg:'201-WW-1187',type:'Artic',desc:'Scania R500 · artic tipper'},
+ {reg:'191-WW-4127',type:'Artic',desc:'DAF XF 480 · artic tipper'},
  {reg:'221-WW-8840',type:'5 Axle',desc:'Volvo FMX 5-axle tipper'},
  {reg:'182-WW-2263',type:'Grab',desc:'MAN TGS 8-wheel grab'},
  {reg:'171-WW-3390',type:'Rigid',desc:'DAF CF 4-axle rigid tipper'},
@@ -132,7 +132,7 @@ function fakeSig(seed){let s=seed*9301%233;const r=()=>{s=(s*9301+49297)%233280;
  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70"><path d="${d}" stroke="#1d3fa3" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`)}
 
 /* ---------------- state ---------------- */
-const KEY='devlin-demo-v20';
+const KEY='devlin-demo-v21';
 let S;
 function seed(){
  const st={user:null,clock:{},shifts:[],checks:[],loads:[],nextNo:{...Object.fromEntries(Object.entries(LOAD_TYPES).map(([k,v])=>[k,v.start])),Work:WORK_START},customers:[...CUSTOMERS],quarries:[...QUARRIES],sites:[...SITES],facilities:[...FACILITIES],sigTemplates:{}};
@@ -140,7 +140,7 @@ function seed(){
  USERS.forEach((u,ui)=>{let n=0;for(let d=1;n<6&&d<14;d++){const x=new Date();x.setDate(x.getDate()-d);if(x.getDay()===0||x.getDay()===6)continue;n++;
   const inH=6+(d+ui)%2,inM=[2,15,48,30,5,51][(d+ui)%6],outH=16+(d+ui)%3,outM=[12,40,5,55,20,33][(d*2+ui)%6];
   const night=(d+ui*3)%7===2; // the odd overnight away
-  st.shifts.push({id:uid(),driver:u.name,in:ago(d,inH,inM),out:ago(d,outH,outM),job:'Driver',reg:u.reg,km:120+((d*37+ui*53)%260),overnight:night,subsistence:null})}});
+  st.shifts.push({id:uid(),driver:u.name,in:ago(d,inH,inM),out:ago(d,outH,outM),job:'Driver',reg:u.reg,brk:30,km:120+((d*37+ui*53)%260),overnight:night,subsistence:null})}});
  const allOk={};CHECK_ITEMS.forEach(([,it])=>it.forEach(i=>allOk[i]={ok:true,rem:''}));
  const mkCk=(u,d,h,m,odo,rem,sd)=>({id:uid(),reg:u.reg,driver:u.name,date:ago(d,h,m),odo,remarks:rem,items:allOk,nil:!rem,photos:[],sig:fakeSig(sd)});
  st.checks=[mkCk(USERS[3],1,6,58,'318,442','',2),mkCk(USERS[1],1,6,21,'318,442','',3),mkCk(USERS[2],1,7,9,'204,117','Nearside wing mirror loose - tightened at yard',5),mkCk(USERS[3],2,7,4,'318,206','',7),mkCk(USERS[0],2,6,40,'402,881','',9)];
@@ -189,7 +189,6 @@ function seed(){
  st.checks.push(mkCk(USERS[1],0,6,40,'319,010','',11),mkCk(USERS[2],0,6,55,'204,388','',12),mkCk(USERS[0],0,7,2,'403,120','',13));
  job('t2',USERS[2],7,20,'Tipped',21);job('t7',USERS[0],7,45,'Tipped',22);job('t6',USERS[2],9,40,'Tipped',23);job('t1',USERS[1],8,5,'Loaded',24);job('t4',USERS[0],10,50,'Draft',25);
  st.loads.filter(l=>sameDay(l.date,new Date())).forEach(l=>{if(l.status==='Tipped')l.tippedAt=new Date(D(l.date).getTime()+70*60000).toISOString()});
- [[USERS[0],6,58],[USERS[1],6,32],[USERS[2],6,47]].forEach(([u,h,m])=>st.clock[u.id]={since:ago(0,h,m),job:'Driver',reg:u.reg});
  // quarry loads carry the scanned quarry docket; older weeks are checked and invoiced
  st.loads.forEach((l,i)=>{if(l.kind==='quarry'&&l.status!=='Draft')l.uploads=[{id:uid(),label:'Quarry Docket',gen:true,scanned:true,at:l.date}].concat(i%4===0?[{id:uid(),label:'Weighbridge Ticket',gen:true,scanned:true,at:l.date}]:[]);
   if(l.kind==='site'){if(l.status==='Tipped'){l.tipNo='TD-'+(51000+((l.no||0)*13)%8999);l.uploads=[{id:uid(),label:'Tip Docket',gen:true,scanned:true,at:l.tippedAt||l.date}]}else l.weight=''}
@@ -219,7 +218,7 @@ const shortOf=s=>String(s||'').split(/[,·]/)[0].trim();
 /* ---------------- invoicing checklist (per load) ---------------- */
 const invItems=l=>[
  {k:'signed',t:'Docket signed by driver and customer',auto:!!(l.custSig&&l.drvSig),lock:true},
- l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).some(u=>u.label!=='Load Photo'),lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
+ l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).some(u=>u.label!=='Customer Site Docket'),lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
  ...(l.kind==='site'?[{k:'tip',t:'Tip docket number and photo',auto:!!l.tipNo&&loadUploads(l).some(u=>u.label==='Tip Docket'),lock:true}]:[]),
  {k:'weight',t:'Weight checked against the docket',auto:false},
  {k:'po',t:'Customer order / PO number',auto:!!l.orderNo}];
@@ -241,7 +240,7 @@ const me=()=>USERS.find(u=>u.id===S.user);
 const myClock=()=>S.clock[S.user];
 const checkedToday=()=>S.checks.some(c=>c.driver===me()?.name&&sameDay(c.date,new Date()));
 const myLoadsToday=()=>S.loads.filter(l=>l.driver===me().name&&l.status!=='Draft'&&sameDay(l.date,new Date()));
-const weekMins=()=>{const ws=weekStart();let m=S.shifts.filter(s=>s.driver===me().name&&D(s.in)>=ws).reduce((a,s)=>a+mins(s.in,s.out),0);const c=myClock();if(c)m+=mins(c.since,new Date());return m};
+const weekMins=()=>{const ws=weekStart();let m=S.shifts.filter(s=>s.driver===me().name&&D(s.in)>=ws).reduce((a,s)=>a+mins(s.in,s.out),0);return m};
 
 /* ---------------- charging (office) ---------------- */
 const matKey=l=>l.cat+'|'+(l.mat||'');

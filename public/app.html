@@ -278,6 +278,8 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 .seg2{display:flex;background:#eef0f3;border-radius:10px;padding:3px}.seg2 button{flex:1;height:40px;border-radius:8px;font-weight:600;color:#4b5563}.seg2 button.on{background:#111;color:#fff}
 .night{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;background:#e0e7ff;color:#3730a3;border-radius:6px;padding:2px 7px}
 .shift.live{border:1.5px solid #86efac}
+button.shift{width:100%;text-align:left}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 /* sheets */
 .overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
@@ -330,7 +332,7 @@ textarea.g-in{height:84px;padding:12px 13px;resize:none}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=10"></script>
+<script src="shared.js?v=11"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -369,45 +371,50 @@ function doLogin(){const u=document.getElementById('lu').value,p=document.getEle
 
 SCREENS.home=()=>{
  const u=me(),h=new Date().getHours(),greet=h<12?'Good Morning':h<18?'Good Afternoon':'Good Evening';
- const ok=checkedToday(),c=myClock(),today=myLoadsToday(),drafts=S.loads.filter(l=>l.driver===u.name&&l.status==='Draft').length;
+ const ok=checkedToday(),tt=todayShift(),today=myLoadsToday(),drafts=S.loads.filter(l=>l.driver===u.name&&l.status==='Draft').length;
  const card=(icon,title,sub,on,locked,extra='')=>locked
   ?`<button class="qa locked" onclick="toast('Complete your vehicle checklist first')"><span class="ic">${icon}</span><span><b>${title}</b><small>${sub}</small></span><span class="lockpill">${I.lock}Checklist first</span></button>`
   :`<button class="qa" onclick="${on}"><span class="ic">${icon}</span><span><b>${title}</b><small>${sub}</small></span>${extra||`<span class="chev">${I.chev}</span>`}</button>`;
- return `${statusBar()}<div class="hh"><div class="hh-top"><div class="avatar">${u.init}</div><div style="flex:1"><div class="hh-name">${greet}, ${esc(u.name.split(' ')[0])}</div><div class="hh-time"><span class="dot ${c?'':'off'}"></span>${c?'Clocked in '+hm(c.since)+' · '+esc(c.reg):'Not clocked in · '+nowStr()}</div></div>
+ return `${statusBar()}<div class="hh"><div class="hh-top"><div class="avatar">${u.init}</div><div style="flex:1"><div class="hh-name">${greet}, ${esc(u.name.split(' ')[0])}</div><div class="hh-time"><span class="dot ${tt?'':'off'}"></span>${tt?'Times entered today · '+hm(tt.in)+' – '+hm(tt.out):'No times entered today · '+nowStr()}</div></div>
  <button class="round-btn" onclick="toast('Display mode: light')">${I.sun}</button><button class="round-btn" onclick="openSheet('notifs')">${I.bell}<span class="badge">2</span></button></div>
- <div class="hh-actions">${c?`<button class="btn-clockout" onclick="openSheet('clockout')">${I.clock}Clock Out</button>`:`<button class="btn-clockin" onclick="openSheet('clockin')">${I.check}Clock In</button>`}<button class="btn-switch" onclick="${c?"openSheet('switch')":"toast('Clock in first')"}">${I.swap}Switch</button></div></div>
+ <div class="hh-actions"><button class="btn-clockin" onclick="openTimes(${tt?`'${tt.id}'`:''})">${I.clock}${tt?"Edit Today's Times":"Enter Today's Times"}</button></div></div>
  <div class="content">
  <div class="stats"><div class="stat"><b>${today.length}</b><small>Loads today</small></div><div class="stat"><b>${hrsFmt(weekMins()).replace(/ \d+m$/,'')}</b><small>Hours this week</small></div></div>
  <div class="sect-title">Quick Access</div>
  ${card(I.clip,'Vehicle Checklist',ok?'Completed today':'Daily walkaround - complete before first load',"go('checkForm')",false,ok?`<span class="count">Done</span>`:'')}
  ${card(I.tipper,'Agg Loads','Quarry & site collections · dockets',"go('loads')",!ok,today.length||drafts?`<span class="count">${drafts?drafts+' draft':today.length+' today'}</span>`:'')}
- ${card(I.clock,'Clock In / Out',c?`On the clock since ${hm(c.since)} · ${esc(c.job)}`:'Timesheet · '+hrsFmt(weekMins())+' this week',"go('clock')",false,c?`<span class="count green">On</span>`:'')}
+ ${card(I.clock,'Timesheet','Enter start, finish & overnight · '+hrsFmt(weekMins())+' this week',"go('clock')",false,tt?`<span class="count green">Today done</span>`:'')}
  <div class="ver">App Version : 1.0.0 (demo)</div></div>${tabs('home')}`;
 };
 
-/* ---- clock in / out ---- */
+/* ---- timesheet: times entered manually ---- */
+const todayShift=()=>S.shifts.filter(x=>x.driver===me().name&&sameDay(x.in,new Date())).sort((a,b)=>b.in.localeCompare(a.in))[0];
+const netMins=s=>mins(s.in,s.out);
 SCREENS.clock=()=>{
- const u=me(),c=myClock(),ws=weekStart();
- const list=S.shifts.filter(s=>s.driver===u.name).sort((a,b)=>b.in.localeCompare(a.in)).slice(0,10);
- const run=c?mins(c.since,new Date()):0;
- const row=(s,live)=>{const d=D(s.in),m=live?run:mins(s.in,s.out);return `<div class="shift ${live?'live':''}"><div class="day"><small>${DAY[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="mid"><b>${hm(s.in)} – ${live?'now':hm(s.out)}</b><small>${esc(s.job)} · ${esc(s.reg)}${s.km!=null?' · '+s.km+' km':''}</small>${s.overnight?`<span class="night">Overnight</span>`:''}</div><div class="hrs">${hrsFmt(m)}</div></div>`};
- return `${subHeader('Clock In / Out')}<div class="content">
- <div class="clockcard"><div class="st"><span class="dot ${c?'':'off'}"></span>${c?'Clocked in':'Not clocked in'}</div>
-  <div class="big" id="runclock">${c?hrsFmt(run):nowStr()}</div>
-  <div class="meta">${c?`Since ${hm(c.since)} · ${esc(c.job)} · ${esc(c.reg)}`:`${DAY[new Date().getDay()]}, ${fmtShort(new Date().toISOString())}`}</div>
-  <div class="acts">${c?`<button style="background:rgba(255,255,255,.14)" onclick="openSheet('switch')">${I.swap}Switch</button><button style="background:#dc2626" onclick="openSheet('clockout')">${I.clock}Clock Out</button>`:`<button style="background:var(--green)" onclick="openSheet('clockin')">${I.check}Clock In</button>`}</div></div>
+ const u=me(),ws=weekStart();
+ const list=S.shifts.filter(s=>s.driver===u.name).sort((a,b)=>b.in.localeCompare(a.in)).slice(0,14);
+ const row=s=>{const d=D(s.in);return `<button class="shift" onclick="openTimes('${s.id}')"><div class="day"><small>${DAY[d.getDay()]}</small><b>${d.getDate()}</b></div><div class="mid"><b>${hm(s.in)} – ${hm(s.out)}${!sameDay(s.in,s.out)?' <small style="display:inline">(next day)</small>':''}</b><small>${esc(s.job)} · ${esc(s.reg)}${s.km!=null?' · '+s.km+' km':''}${s.brk?' · '+s.brk+' min break':''}</small>${s.overnight?`<span class="night">Overnight</span>`:''}</div><div class="hrs">${hrsFmt(netMins(s))}</div></button>`};
+ return `${subHeader('Timesheet')}<div class="content">
+ <button class="btn-brand" style="margin-bottom:14px" onclick="openTimes()">${I.plus}Enter Times</button>
  <div class="lbl-row"><span>This week's hours</span><span>${fmtShort(ws.toISOString())} · <b style="color:var(--ink)">${hrsFmt(weekMins())}</b></span></div>
- ${c?row({in:c.since,job:c.job,reg:c.reg},true):''}
- ${list.map(s=>row(s)).join('')||`<div class="empty">${I.clock}<div>No shifts yet</div></div>`}
+ ${list.map(row).join('')||`<div class="empty">${I.clock}<div>No times entered yet</div></div>`}
+ <div style="font-size:12px;color:var(--mute);margin-top:10px;text-align:center">Tap a day to change it</div>
  </div><button class="pinned" onclick="UI.pdf={type:'timesheet'};render()">${I.pdf}View Timesheet PDF</button>`;
 };
-function doClockIn(){const job=document.getElementById('ci-job').value,reg=document.getElementById('ci-reg').value;
- S.clock[S.user]={since:new Date().toISOString(),job,reg};save();closeSheet();toast('Clocked in at '+nowStr())}
-function doClockOut(){const c=myClock(),co=UI.co,km=parseFloat(co.km);if(!(km>=0)||co.km==='')return toast('Enter the distance travelled');
- S.shifts.push({id:uid(),driver:me().name,in:c.since,out:new Date().toISOString(),job:c.job,reg:c.reg,km,overnight:co.night,subsistence:null});UI.co=null;delete S.clock[S.user];save();closeSheet();toast('Clocked out · '+hrsFmt(mins(c.since,new Date())))}
-function doSwitch(){const c=myClock(),job=document.getElementById('sw-job').value,reg=document.getElementById('sw-reg').value;
- const now=new Date().toISOString();if(mins(c.since,now)>0)S.shifts.push({id:uid(),driver:me().name,in:c.since,out:now,job:c.job,reg:c.reg});
- S.clock[S.user]={since:now,job,reg};save();closeSheet();toast('Timesheet updated')}
+function openTimes(id){const x=id&&S.shifts.find(s=>s.id===id),u=me(),d=new Date();
+ UI.tm=x?{id,date:isoDay(x.in),start:hm(x.in),end:hm(x.out),brk:String(x.brk??30),job:x.job||'Driver',reg:x.reg,km:x.km==null?'':String(x.km),night:!!x.overnight}
+  :{id:null,date:isoDay(d.toISOString()),start:'07:00',end:'',brk:'30',job:'Driver',reg:u.reg,km:'',night:false};
+ openSheet('times')}
+function saveTimes(){const t=UI.tm;if(!t.date||!t.start||!t.end){t.err=true;render();return toast('Enter the date, start and finish time')}
+ const km=t.km===''?null:parseFloat(t.km);if(t.km!==''&&!(km>=0))return toast('Distance must be a number');
+ const inD=new Date(t.date+'T'+t.start),outD=new Date(t.date+'T'+t.end);if(outD<=inD)outD.setDate(outD.getDate()+1);
+ if(mins(inD,outD)>20*60)return toast('Check the times - that is over 20 hours');
+ const f={in:inD.toISOString(),out:outD.toISOString(),brk:+t.brk||0,job:t.job,reg:t.reg,km,overnight:t.night};
+ if(t.id){const sh=S.shifts.find(s=>s.id===t.id);Object.assign(sh,f);if(!f.overnight)sh.subsistence=null}
+ else S.shifts.push({id:uid(),driver:me().name,subsistence:null,...f});
+ UI.tm=null;save();closeSheet();toast('Times saved · '+hrsFmt(mins(inD,outD)))}
+function delTimes(){const id=UI.tm.id;S.shifts=S.shifts.filter(s=>s.id!==id);UI.tm=null;save();closeSheet();toast('Times deleted')}
+function isoDay(iso){const d=D(iso);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
 
 /* ---- checklist list ---- */
 SCREENS.checks=()=>{
@@ -490,16 +497,16 @@ const short=s=>String(s||'—').split(/[,·]/)[0].trim();
 let LD=null;
 const stepsFor=l=>l.kind==='work'?['info','customer']:['info','material','customer','driver','image'];
 function newLoad(kind){const u=me(),c=myClock(),reg=c?.reg||u.reg;UI.picker=false;
- LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',full:false,retLoad:'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:'',saveTmpl:false};
+ LD={id:null,no:null,kind,ltype:kind==='work'?null:truck(reg).type,status:'Draft',date:new Date().toISOString(),driver:u.name,reg,customer:'',orderNo:'',from:'',to:'',la:kind==='work'?'':COUNCILS[0],cat:'',mat:'',weight:'',stone:'',comments:'',workDone:'',hours:'',uploads:[],custSig:null,drvSig:null,signedBy:''};
  persistLoad();save(); // a started load is a draft straight away, so the office sees it as in progress
  UI.err=[];go('loadForm',{step:0})}
 function resumeLoad(id){LD=JSON.parse(JSON.stringify(S.loads.find(l=>l.id===id)));const st=stepsFor(LD);
- const done=k=>k==='image'?loadUploads(LD).some(u=>u.label!=='Load Photo')||LD.tipLater:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&(LD.kind!=='quarry'||LD.weight):k==='driver'?LD.drvSig:LD.custSig;
+ const done=k=>k==='image'?loadUploads(LD).some(u=>u.label!=='Customer Site Docket')||LD.tipLater:k==='info'?LD.customer&&(LD.kind==='work'?LD.workDone:LD.from&&LD.to):k==='material'?LD.cat&&(LD.mat||!(MATERIALS[LD.cat]||[]).length)&&(LD.kind!=='quarry'||LD.weight):k==='driver'?LD.drvSig:LD.custSig;
  const i=st.findIndex(k=>!done(k));UI.err=[];go('loadForm',{step:i<0?st.length-1:i})}
 const gopts=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const er=k=>(UI.err||[]).includes(k)?'err':'';
 function stepCheck(k){const m=[],l=LD;
- if(k==='image'&&!loadUploads(l).some(u=>u.label!=='Load Photo')&&!(l.kind==='site'&&l.tipLater))return l.kind==='site'?'Take an image of the tip docket, or tap Add it when I tip':'Take an image of the quarry docket';
+ if(k==='image'&&!loadUploads(l).some(u=>u.label!=='Customer Site Docket')&&!(l.kind==='site'&&l.tipLater))return l.kind==='site'?'Take an image of the tip docket, or tap Add it when I tip':'Take an image of the quarry docket';
  if(k==='image'&&loadUploads(l).some(u=>!u.label||u.label==='Other'))return 'Label each docket upload';
  if(k==='info'){if(!l.customer)m.push('customer');
   if(l.kind==='work'){if(!l.workDone.trim())m.push('workDone')}
@@ -518,24 +525,22 @@ SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCRE
  const title=work?'Work Docket':(q?'Quarry':'Site')+' Collection';
  const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1><span class="sp"></span></div>${work?'':`<div class="stagebar">${steps.map((x,i)=>`<i class="${i<R.step?'done':i===R.step?'on':''}"></i>`).join('')}<span>${R.step+1} of ${steps.length} · ${{info:'Collection Details',material:'Material & Weight',customer:'Customer Signature',driver:'Driver Signature',image:'Dockets & Photos'}[k]}</span></div>`}`;
  let body='';
- if(k==='image'){const all=loadUploads(l),ups=all.filter(u=>u.label!=='Load Photo'),pics=all.filter(u=>u.label==='Load Photo');
-  const pick=ph=>`<div class="pickrow"><button onclick="pickDocket(true,${ph})"><span class="circ">${I.camera}</span>Camera</button><button onclick="pickDocket(false,${ph})"><span class="circ">${I.folder}</span>Gallery</button><button onclick="scanDocket(${ph})"><span class="circ">${I.scan}</span>Scanner</button></div>`;
+ if(k==='image'){const all=loadUploads(l),ups=all.filter(u=>u.label!=='Customer Site Docket'),pics=all.filter(u=>u.label==='Customer Site Docket');
+  const pick=ph=>`<div class="pickrow two"><button onclick="scanDocket(${ph})"><span class="circ">${I.scan}</span>Scan</button><button onclick="pickDocket(false,${ph})"><span class="circ">${I.folder}</span>Camera Roll</button></div>`;
   body=`<div class="uploadbox ${er('img')}"><h3>${ups.length?'Add Another Docket':site?'Please Take Image of the Tip Docket':'Please Take Image of the Quarry Docket'}</h3>${site&&!ups.length?'<div class="upsub">The paper tip docket from the facility</div>':''}${pick(false)}</div>
   ${ups.map(u=>{const other=!DOC_LABELS.slice(0,-1).includes(u.label);return `<div class="upcard"><div class="docprev ${u.scanned?'scanned':''}"><img src="${upSrc(u,l)}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div>
    <div class="uplbl"><label>Label this upload</label><select class="g-in" onchange="setUpLabel('${u.id}',this.value)">${DOC_LABELS.map(o=>`<option ${o===(other?'Other':u.label)?'selected':''}>${o}</option>`).join('')}</select>
    ${other?`<input class="g-in ${u.label==='Other'||!u.label?'err':''}" placeholder="What is this docket?" value="${esc(u.label==='Other'?'':u.label)}" oninput="setUpLabel('${u.id}',this.value||'Other',true)">`:''}
    <div class="okline">${I.check}${esc(u.label&&u.label!=='Other'?u.label:'Docket')} ${u.scanned?'scanned - edges cropped &amp; enhanced':'image attached'} · ${esc(docketNo(l))}</div></div></div>`}).join('')}
   ${site&&!ups.length?`<label class="tmpl" style="margin-top:10px"><input type="checkbox" ${l.tipLater?'checked':''} onchange="LD.tipLater=this.checked">No tip docket yet - I'll add it when I tip</label>`:''}
-  <div class="uploadbox" style="margin-top:16px"><h3>${pics.length?'Add Another Photo':q?'Please Take Image of the Quarry':'Please Take Image of the Load'}</h3><div class="upsub">Optional</div>${pick(true)}</div>
-  ${pics.map(u=>`<div class="upcard"><div class="docprev"><img src="${u.img}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div><div class="okline">${I.check}${q?'Quarry':'Load'} photo attached</div></div>`).join('')}
-  <label class="tmpl"><input type="checkbox" ${l.saveTmpl?'checked':''} onchange="LD.saveTmpl=this.checked">Save to Templates</label>`}
+  <div class="uploadbox" style="margin-top:16px"><h3>${pics.length?'Add Another Customer Site Docket':'Customer Site Docket'}</h3><div class="upsub">Optional - any extra docket the customer gives you leaving the site</div>${pick(true)}</div>
+  ${pics.map(u=>`<div class="upcard"><div class="docprev ${u.scanned?'scanned':''}"><img src="${u.img}"><button onclick="rmUpload('${u.id}')" aria-label="Remove">${I.x}</button></div><div class="okline">${I.check}Customer site docket ${u.scanned?'scanned':'attached'}</div></div>`).join('')}`}
   if(k==='image')body+=`${UI.scan?`<div class="scanov"><div class="scanhd">Scanning docket</div><div class="scanvf"><img src="${UI.scan.src}"><div class="corners"><i></i><i></i><i></i><i></i></div><div class="scanline"></div></div>
    <div class="scansteps">${['Detecting edges','Straightening & cropping','Enhancing for readability'].map((t,i)=>`<div class="${i<UI.scan.step?'done':i===UI.scan.step?'cur':''}">${i<UI.scan.step?icSm(I.check,16):i===UI.scan.step?'<span class="spin"></span>':'<span style="width:16px"></span>'}${t}</div>`).join('')}</div></div>`:''}`;
  if(k==='info'){
   body=`<div class="dnum">Docket Number: ${esc(docketNo(l))}</div>
   ${work?'':`<div class="fl">Load Type</div>
   <div class="vtypes ${er('ltype')}" style="grid-template-columns:repeat(4,1fr);gap:6px">${Object.keys(LOAD_TYPES).map(v=>`<button class="${l.ltype===v?'on':''}" onclick="LD.ltype='${v}';render()">${v==='Grab'?I.tip:I.truck}${v}</button>`).join('')}</div>`}
-  ${!work&&myTemplates(l.kind).length?`<div class="fl">Start from a Template</div><select class="g-in" onchange="useTemplate(this.value)"><option value="">Select Template</option>${myTemplates(l.kind).map(t=>`<option value="${t.id}">${esc(t.customer)} · ${esc(t.cat)}${t.mat&&t.mat!==t.cat?' '+esc(t.mat):''}</option>`).join('')}</select>`:''}
   <div class="fl">Customer${addBtn('customers','customer','Add Customer','Customer name')}</div>
   <select class="g-in ${er('customer')}" onchange="LD.customer=this.value;render()">${gopts(S.customers,l.customer,'Select Customer')}</select>
   <div class="fl">Truck</div>
@@ -562,11 +567,9 @@ SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCRE
    :`<select class="g-in ${er('mat')}" onchange="LD.mat=this.value;render()" ${l.cat?'':'disabled'}>${gopts(types,l.mat,'Select Type')}</select>`}
   ${code?`<div style="font-size:12px;color:var(--mute);margin:6px 2px 0">EWC Code <b style="color:var(--ink)">${code}</b></div>`:''}`;}
   body+=q?`<div class="fl">Weight (Tonne)</div>
-  <div class="wrow"><input class="g-in ${er('weight')}" inputmode="decimal" placeholder="0.0" value="${esc(l.weight)}" ${l.full?'disabled':''} oninput="LD.weight=this.value"><label class="fullchk"><input type="checkbox" ${l.full?'checked':''} onchange="setFull(this.checked)">Full Load</label></div>`
+  <input class="g-in ${er('weight')}" inputmode="decimal" placeholder="Exact tonnes, e.g. 27.84" value="${esc(l.weight)}" oninput="LD.weight=this.value">`
   :`<div class="tipnote">${I.tip}<span><b>Tonnage goes on the tip docket</b>When you tip, tap Tip to add the tip docket number, the tonnage and a photo of the tip docket.</span></div>`;
-  body+=`<div class="fl">Return Load</div>
-  <select class="g-in" onchange="LD.retLoad=this.value">${gopts(['No return load','Yes - return load from the delivery address'],l.retLoad,'Select Return Load')}</select>
-  <div class="fl">Comments</div>
+  body+=`<div class="fl">Comments</div>
   <textarea class="g-in" placeholder="Comments" oninput="LD.comments=this.value">${esc(l.comments)}</textarea>`;
  }
  if(k==='driver'||k==='customer'){const key=k==='driver'?'drvSig':'custSig';R.sigKey=key;
@@ -577,19 +580,16 @@ SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCRE
 `:''}`}
  return `${head}<div class="content">${body}</div><div class="pinrow"><button class="draftbtn" onclick="saveDraft()">${I.bookmark}Save Draft</button><button class="pinned ${last?'green':''}" onclick="loadNext()">${last?'Submit Docket':'Next'}</button></div>`;
 };
-function addUpload(img,scanned,photo){LD.uploads=loadUploads(LD).slice();const n=LD.uploads.filter(u=>u.label!=='Load Photo').length;if(photo){LD.uploads.push({id:uid(),img,scanned:false,label:'Load Photo',at:new Date().toISOString()});return render()}if(LD.kind==='site')LD.tipLater=false;LD.uploads.push({id:uid(),img,scanned,label:LD.kind==='site'?(LD.uploads.some(u=>u.label==='Tip Docket')?'Delivery Docket':'Tip Docket'):n?(LD.uploads.some(u=>u.label==='Weighbridge Ticket')?'Delivery Docket':'Weighbridge Ticket'):'Quarry Docket',at:new Date().toISOString()});delete LD.docketImg;render()}
+function addUpload(img,scanned,photo){LD.uploads=loadUploads(LD).slice();const n=LD.uploads.filter(u=>u.label!=='Customer Site Docket').length;if(photo){LD.uploads.push({id:uid(),img,scanned:!!scanned,label:'Customer Site Docket',at:new Date().toISOString()});return render()}if(LD.kind==='site')LD.tipLater=false;LD.uploads.push({id:uid(),img,scanned,label:LD.kind==='site'?(LD.uploads.some(u=>u.label==='Tip Docket')?'Delivery Docket':'Tip Docket'):n?(LD.uploads.some(u=>u.label==='Weighbridge Ticket')?'Delivery Docket':'Weighbridge Ticket'):'Quarry Docket',at:new Date().toISOString()});delete LD.docketImg;render()}
 function rmUpload(id){LD.uploads=loadUploads(LD).filter(u=>u.id!==id);render()}
 function setUpLabel(id,v,typing){const u=LD.uploads.find(x=>x.id===id);u.label=v;if(!typing)render()}
-function setFull(v){LD.full=v;if(v)LD.weight=String(FULL_LOAD[LD.ltype]||'');render()}
 function scanDocket(photo){const fp=document.getElementById('filePick');fp.setAttribute('capture','environment');
  PICK_CB=url=>{UI.scan={src:url,step:0};render();
-  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{UI.scan=null;addUpload(out,!photo,photo);toast(photo?'Photo added':'Docket scanned - add a label')})}};
+  const tick=()=>{if(!UI.scan||!LD)return;UI.scan.step++;if(UI.scan.step<3){render();setTimeout(tick,650)}else{scanFilter(url,out=>{UI.scan=null;addUpload(out,true,photo);toast(photo?'Customer site docket scanned':'Docket scanned - add a label')})}};
   setTimeout(tick,700)};fp.click()}
 // "scanned" look: crop a small border, greyscale, lift the paper to white and darken the ink
 function scanFilter(src,cb){const im=new Image();im.onload=()=>{const mx=im.width*.04,my=im.height*.04,w=im.width-2*mx,h=im.height-2*my,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,mx,my,w,h,0,0,w,h);
  const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){let g=.3*a[i]+.59*a[i+1]+.11*a[i+2];g=(g-60)*1.7;g=g>200?255:g<0?0:g;a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);cb(c.toDataURL('image/jpeg',.8))};im.src=src}
-const myTemplates=kind=>(S.templates||[]).filter(t=>t.driver===me().name&&t.kind===kind);
-function useTemplate(id){const t=(S.templates||[]).find(x=>x.id===id);if(!t)return;Object.assign(LD,{templateId:t.id,customer:t.customer,from:t.from,to:t.to,cat:t.cat,mat:t.mat,weight:LD.kind==='site'?'':t.full?FULL_LOAD[LD.ltype]||t.weight:t.weight||'',full:LD.kind!=='site'&&!!t.full});render();toast('Template filled in')}
 function pickDocket(cam,photo){const fp=document.getElementById('filePick');cam?fp.setAttribute('capture','environment'):fp.removeAttribute('capture');
  PICK_CB=url=>addUpload(url,false,photo);fp.click()}
 function saveInlineSig(key){if(!SIG.drawn&&!LD[key])return toast('Please sign first');if(SIG.drawn)LD[key]=document.getElementById('sigpad').toDataURL('image/png');render();toast('Signature saved')}
@@ -598,9 +598,7 @@ function persistLoad(){const book=LD.kind==='work'?'Work':LD.ltype;if(LD.no&&!LD
   LD.no=S.nextNo[book]++;LD.book=book} // docket number comes from the book for the chosen vehicle type
  if(!LD.id)LD.id=uid();const i=S.loads.findIndex(x=>x.id===LD.id);if(i>=0)S.loads[i]=LD;else S.loads.unshift(LD)}
 function saveDraft(){LD.status='Draft';persistLoad();const no=docketNo(LD);LD=null;UI.err=[];save();STACK=[{name:'home'}];R={name:'loads'};render();toast('Docket '+no+' saved as draft')}
-function startReturn(id){const o=S.loads.find(x=>x.id===id);UI.sheet=null;newLoad(o.kind==='quarry'?'site':o.kind);Object.assign(LD,{customer:o.customer,orderNo:o.orderNo,from:o.to,to:o.from,la:o.la,reg:o.reg,ltype:o.ltype});persistLoad();save();render();toast('Return load started - from '+short(o.to))}
 function submitLoad(){
- if(LD.saveTmpl&&LD.kind!=='work')(S.templates=S.templates||[]).unshift({id:uid(),date:new Date().toISOString(),driver:LD.driver,kind:LD.kind,customer:LD.customer,from:LD.from,to:LD.to,cat:LD.cat,mat:LD.mat,weight:LD.weight,full:false});
  LD.status=LD.kind==='work'?'Complete':'Loaded';LD.date=new Date().toISOString();persistLoad();if(LD.templateId){const tp=(S.templates||[]).find(x=>x.id===LD.templateId);if(tp)tp.loadId=LD.id}const l=LD;LD=null;save();
  document.getElementById('filePick').setAttribute('capture','environment');
  STACK=[{name:'home'}];R={name:'loads'};UI.sheet={type:'loadDone',id:l.id};render();
@@ -625,24 +623,21 @@ SHEETS.notifs=()=>`<div class="sheet"><h2>Notifications</h2><div class="sub">Fro
  <div class="notif"><span class="oi">${I.clock}</span><div><b>Quarry opens 07:00</b><small>Take a photo of the quarry docket on every quarry load</small></div></div>
  <button class="cancel" onclick="closeSheet()">Close</button></div>`;
 const vehOpts=sel=>TRUCKS.map(t=>`<option value="${t.reg}" ${t.reg===sel?'selected':''}>${t.reg} · ${t.desc}</option>`).join('');
-SHEETS.clockin=()=>`<div class="sheet"><h2>Clock In</h2><div class="sub">${DAY[new Date().getDay()]}, ${fmtShort(new Date().toISOString())} · ${nowStr()}</div>
- <div class="f-lbl">Job Type</div><select class="f-in" id="ci-job">${JOBS.map(j=>`<option>${j}</option>`).join('')}</select>
- <div class="f-lbl">Vehicle</div><select class="f-in dark" id="ci-reg">${vehOpts(me().reg)}</select>
- <div class="gps">${I.pin}Location captured · Knockfadda yard, Roundwood</div>
- <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri green" onclick="doClockIn()">Clock In</button></div></div>`;
-SHEETS.clockout=()=>{const c=myClock();if(!UI.co)UI.co={km:'',night:false};return `<div class="sheet"><h2>Clock Out</h2><div class="sub">Are you sure you want to clock out?</div>
- <div class="info"><span>Job</span><span>${esc(c.job)}</span><span>Vehicle</span><span>${esc(c.reg)}</span><span>Clocked in</span><span>${hm(c.since)}</span><span>Duration</span><span>${hrsFmt(mins(c.since,new Date()))}</span><span>Loads today</span><span>${myLoadsToday().length}</span></div>
- <div class="f-lbl">Distance travelled (km) *</div><input class="f-in" id="co-km" inputmode="numeric" placeholder="e.g. 240" value="${esc(UI.co?.km||'')}" oninput="UI.co.km=this.value">
- <div class="f-lbl">Overnight shift?</div>
- <div class="seg2">${['No','Yes'].map(v=>`<button class="${(UI.co.night?'Yes':'No')===v?'on':''}" onclick="UI.co.night=${v==='Yes'};render()">${v}</button>`).join('')}</div>
- <div class="gps">${I.pin}Location captured on clock out</div>
- <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" style="background:#dc2626" onclick="doClockOut()">Clock Out</button></div></div>`};
-SHEETS.switch=()=>{const c=myClock();return `<div class="sheet"><h2>Update Timesheet</h2><div class="sub">Switch what you're working on - your hours are split at ${nowStr()}</div>
- <div class="f-lbl">Job Type</div><select class="f-in" id="sw-job">${JOBS.map(j=>`<option ${j===c.job?'selected':''}>${j}</option>`).join('')}</select>
- <div class="f-lbl">Vehicle</div><select class="f-in dark" id="sw-reg">${vehOpts(c.reg)}</select>
- <div class="sheet-btns"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="doSwitch()">Submit</button></div></div>`};
+SHEETS.times=()=>{const t=UI.tm,e=k=>t.err&&!t[k]?'err':'';const inD=t.date&&t.start&&new Date(t.date+'T'+t.start),outD=t.date&&t.end&&new Date(t.date+'T'+t.end),next=inD&&outD&&outD<=inD;
+ return `<div class="sheet"><h2>${t.id?'Edit Times':'Enter Times'}</h2><div class="sub">Enter your start and finish times for the day</div>
+ <div class="f-lbl">Date</div><input type="date" class="f-in ${e('date')}" value="${t.date}" onchange="UI.tm.date=this.value;render()">
+ <div class="frow2"><div><div class="f-lbl">Start</div><input type="time" class="f-in ${e('start')}" value="${t.start}" onchange="UI.tm.start=this.value;render()"></div>
+ <div><div class="f-lbl">Finish</div><input type="time" class="f-in ${e('end')}" value="${t.end}" onchange="UI.tm.end=this.value;render()"></div></div>
+ ${next?`<div class="gps">${I.clock}Finish is the next day</div>`:''}
+ <div class="frow2"><div><div class="f-lbl">Break</div><select class="f-in" onchange="UI.tm.brk=this.value">${['0','15','30','45','60'].map(v=>`<option value="${v}" ${v===t.brk?'selected':''}>${v} min</option>`).join('')}</select></div>
+ <div><div class="f-lbl">Distance (km)</div><input class="f-in" inputmode="numeric" placeholder="e.g. 240" value="${esc(t.km)}" oninput="UI.tm.km=this.value"></div></div>
+ <div class="f-lbl">Overnight?</div>
+ <div class="seg2">${['No','Yes'].map(v=>`<button class="${(t.night?'Yes':'No')===v?'on':''}" onclick="UI.tm.night=${v==='Yes'};render()">${v}</button>`).join('')}</div>
+ <div class="f-lbl">Job Type</div><select class="f-in" onchange="UI.tm.job=this.value">${JOBS.map(j=>`<option ${j===t.job?'selected':''}>${j}</option>`).join('')}</select>
+ <div class="f-lbl">Vehicle</div><select class="f-in dark" onchange="UI.tm.reg=this.value">${vehOpts(t.reg)}</select>
+ <div class="sheet-btns">${t.id?`<button class="sec" style="color:#dc2626" onclick="delTimes()">Delete</button>`:`<button class="sec" onclick="closeSheet()">Cancel</button>`}<button class="pri green" onclick="saveTimes()">Save Times</button></div></div>`};
 SHEETS.loadDone=s=>{const l=S.loads.find(x=>x.id===s.id);return `<div class="sheet" style="text-align:center"><div class="success-ic">${I.check}</div><h2>Docket ${esc(docketNo(l))} submitted</h2><div class="sub">${l.kind==='work'?esc(l.customer):`${esc(catOf(l))}${l.weight?` · ${t1(l.weight)} t`:''} · ${esc(l.customer)}<br>Tap <b>Tip</b> when you tip at ${esc(short(l.to))}${l.kind==='site'?' to add the tip docket and tonnage':''}`}</div>
- ${l.retLoad&&l.retLoad.startsWith('Yes')?`<button class="btn-brand" style="margin-bottom:10px" onclick="startReturn('${l.id}')">${I.newload}Start Return Load</button>`:''}<button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
+ <button class="btn-outline" onclick="UI.sheet=null;UI.pdf={type:'load',id:'${l.id}'};render()">${I.pdf}View PDF</button>
  <button class="cancel" onclick="closeSheet()">Done</button></div>`};
 SHEETS.doc=s=>`<div class="sheet"><h2>Upload Document</h2><div class="sub">The office sees it straight away</div>
  <label class="flabel">Document</label><select class="g-in" id="dc-t">${EMP_DOCS.map(t=>`<option>${t}</option>`).join('')}<option>Other</option></select>
@@ -668,10 +663,10 @@ function tipLoad(id){const l=S.loads.find(x=>x.id===id);if(l.kind==='site'){cons
 SHEETS.tipDocket=s=>{const l=S.loads.find(x=>x.id===s.id),t=UI.tip||(UI.tip={id:s.id,no:'',w:'',img:null});
  return `<div class="sheet"><h2>Tip Docket</h2><div class="sub">${esc(docketNo(l))} · ${esc(catOf(l))} · ${esc(l.customer)}<br>Tipping at ${esc(short(l.to))}</div>
  <label class="flabel">Tip Docket Number</label><input class="g-in ${t.err&&!t.no.trim()?'err':''}" placeholder="Number on the tip docket" value="${esc(t.no)}" oninput="UI.tip.no=this.value">
- <label class="flabel">Weight (Tonne)</label><div class="wrow"><input class="g-in ${t.err&&!(+t.w>0)?'err':''}" inputmode="decimal" placeholder="Tonnage on the tip docket" value="${esc(t.w)}" oninput="UI.tip.w=this.value"><label class="fullchk"><input type="checkbox" onchange="if(this.checked){UI.tip.w=String(FULL_LOAD[S.loads.find(x=>x.id===UI.tip.id).ltype]||'');render()}">Full Load</label></div>
+ <label class="flabel">Weight (Tonne)</label><input class="g-in ${t.err&&!(+t.w>0)?'err':''}" inputmode="decimal" placeholder="Exact tonnes on the tip docket" value="${esc(t.w)}" oninput="UI.tip.w=this.value">
  <label class="flabel">Photo of the Tip Docket</label>
  ${t.img?`<div class="docprev ${t.scanned?'scanned':''}"><img src="${t.img}"><button onclick="UI.tip.img=null;UI.tip.had=false;render()" aria-label="Remove">${I.x}</button></div><div class="okline">${I.check}Tip docket ${t.had?'uploaded with the load':t.scanned?'scanned':'photo attached'}</div>`
- :`<div class="pickrow ${t.err?'errbox':''}" style="margin-top:6px"><button onclick="tipPhoto('cam')"><span class="circ">${I.camera}</span>Camera</button><button onclick="tipPhoto('scan')"><span class="circ">${I.scan}</span>Scan</button><button onclick="tipPhoto('dev')"><span class="circ">${I.folder}</span>Device</button></div>`}
+ :`<div class="pickrow two ${t.err?'errbox':''}" style="margin-top:6px"><button onclick="tipPhoto('scan')"><span class="circ">${I.scan}</span>Scan</button><button onclick="tipPhoto('dev')"><span class="circ">${I.folder}</span>Camera Roll</button></div>`}
  <div class="sheet-btns"><button class="sec" onclick="UI.tip=null;closeSheet()">Cancel</button><button class="pri green" onclick="confirmTip()">Confirm Tipped</button></div></div>`};
 function tipPhoto(mode){const fp=document.getElementById('filePick');mode==='dev'?fp.removeAttribute('capture'):fp.setAttribute('capture','environment');
  const done=(img,sc)=>{UI.tip.img=img;UI.tip.scanned=sc;render()};PICK_CB=url=>mode==='scan'?scanFilter(url,out=>{done(out,true);toast('Tip docket scanned')}):done(url,false);fp.click()}
@@ -701,13 +696,12 @@ function saveSig(t){if(!SIG.drawn)return toast('Please sign first');const url=do
 
 /* ---------------- PDF viewer ---------------- */
 const sum2=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
-function timesheetPaper(){const u=me(),ws=weekStart(),c=myClock();
+function timesheetPaper(){const u=me(),ws=weekStart();
  const list=S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws).sort((a,b)=>a.in.localeCompare(b.in));
- if(c)list.push({in:c.since,out:new Date().toISOString(),job:c.job+' (open)',reg:c.reg});
  return `<div class="paper">${head('Weekly Timesheet','Week from '+fmtShort(ws.toISOString()))}
  ${row('Employee',esc(u.name)+' · '+esc(u.emp))}
- <table class="ptable"><tr><th>Day</th><th>In</th><th>Out</th><th>Vehicle</th><th>Distance</th><th>Overnight</th><th>Subsistence</th><th>Hours</th></tr>${list.map(s=>`<tr><td>${DAY[D(s.in).getDay()]} ${fmtDMY(s.in)}</td><td>${hm(s.in)}</td><td>${hm(s.out)}</td><td>${esc(s.reg)}</td><td>${s.km!=null?s.km+' km':''}</td><td>${s.overnight?'Yes':'No'}</td><td>${s.subsistence?eur(s.subsistence):''}</td><td>${hrsFmt(mins(s.in,s.out))}</td></tr>`).join('')||'<tr><td colspan="8">No shifts this week yet</td></tr>'}
- <tr><td colspan="4" style="text-align:right;font-weight:700">Total</td><td style="font-weight:700">${sum2(list,s=>s.km)} km</td><td style="font-weight:700">${list.filter(s=>s.overnight).length}</td><td style="font-weight:700">${eur(sum2(list,s=>s.subsistence))}</td><td style="font-weight:700">${hrsFmt(weekMins())}</td></tr></table>
+ <table class="ptable"><tr><th>Day</th><th>Start</th><th>Finish</th><th>Break</th><th>Vehicle</th><th>Distance</th><th>Overnight</th><th>Subsistence</th><th>Hours</th></tr>${list.map(s=>`<tr><td>${DAY[D(s.in).getDay()]} ${fmtDMY(s.in)}</td><td>${hm(s.in)}</td><td>${hm(s.out)}</td><td>${s.brk||0} min</td><td>${esc(s.reg)}</td><td>${s.km!=null?s.km+' km':''}</td><td>${s.overnight?'Yes':'No'}</td><td>${s.subsistence?eur(s.subsistence):''}</td><td>${hrsFmt(netMins(s))}</td></tr>`).join('')||'<tr><td colspan="9">No shifts this week yet</td></tr>'}
+ <tr><td colspan="5" style="text-align:right;font-weight:700">Total</td><td style="font-weight:700">${sum2(list,s=>s.km)} km</td><td style="font-weight:700">${list.filter(s=>s.overnight).length}</td><td style="font-weight:700">${eur(sum2(list,s=>s.subsistence))}</td><td style="font-weight:700">${hrsFmt(weekMins())}</td></tr></table>
  ${row('Employee Signature','')}</div>`}
 function pdfViewer(){const p=UI.pdf;let title='',body='';
  if(p.type==='load'){const l=p.draft?LD:S.loads.find(x=>x.id===p.id);title=`Docket ${docketNo(l)}${p.draft?' (preview)':''}`;body=loadPaper(l)}
@@ -720,7 +714,7 @@ const KEEP_USER=true;function onSharedChange(){if(!UI.sheet||UI.sheet.type!=='si
 loadState();
 if(S.user&&me())R={name:'home'};
 render();
-setInterval(()=>{const sb=document.querySelector('.sb span');if(sb)sb.textContent=nowStr();const rc=document.getElementById('runclock'),c=S.user&&myClock();if(rc&&c)rc.textContent=hrsFmt(mins(c.since,new Date()))},20000);
+setInterval(()=>{const sb=document.querySelector('.sb span');if(sb)sb.textContent=nowStr();},20000);
 </script>
 </body>
 </html>

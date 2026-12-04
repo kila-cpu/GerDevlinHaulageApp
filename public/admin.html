@@ -312,7 +312,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=10"></script>
+<script src="shared.js?v=11"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -365,11 +365,11 @@ const NAV=[
  {id:'dashboard',label:'Dashboard',ico:'dash'},
  {id:'customers',label:'Customers',ico:'idcard'},
  {id:'sitelist',label:'Sites',ico:'building'},
- {group:'Load Management',ico:'load',items:[{id:'loads',label:'Loads'},{id:'summary',label:'Summary Report'},{id:'sources',label:'Source Address'},{id:'destinations',label:'Destination Address'},{id:'templates',label:'Templates'},{id:'categories',label:'Category Types'}]},
+ {group:'Load Management',ico:'load',items:[{id:'loads',label:'Loads'},{id:'summary',label:'Summary Report'},{id:'sources',label:'Source Address'},{id:'destinations',label:'Destination Address'},{id:'categories',label:'Category Types'}]},
  {group:'Truck Management',ico:'truck',items:[{id:'registrations',label:'Registrations'},{id:'checks',label:'Vehicle Checks',badge:()=>openDefects().length,warn:true}]},
  {group:'User Management',ico:'users',items:[{id:'drivers',label:'Drivers'},{id:'documents',label:'Employee Documents',badge:()=>docsDue(),warn:true},{id:'shifts',label:'Timesheets'},{id:'timesheets',label:'Weekly Timesheet Summary',badge:()=>pendingTs()}]},
 ];
-const TITLES={sources:'Source Address',destinations:'Destination Address',templates:'Templates',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',documents:'Employee Documents',customers:'Customers',sitelist:'Sites',load:'Load',timesheets:'Weekly Timesheet Summary'};
+const TITLES={sources:'Source Address',destinations:'Destination Address',categories:'Category Types',dashboard:'Dashboard',loads:'Loads',summary:'Summary Report',registrations:'Registrations',checks:'Vehicle Checks',drivers:'Drivers',shifts:'Timesheets',documents:'Employee Documents',customers:'Customers',sitelist:'Sites',load:'Load',timesheets:'Weekly Timesheet Summary'};
 const OPEN=new Set(); // every group starts collapsed
 function renderSide(){
  const b=(it)=>{const n=it.badge?it.badge():0;return n?`<span class="badge ${it.warn?'warn':''}">${n}</span>`:''};
@@ -396,7 +396,7 @@ const viewDocketBtn=l=>`<button class="abtn" onclick="openModal('docket',{id:'${
 /* ---------------- dashboard ---------------- */
 PAGES.dashboard=()=>{
  const today=loadsDone().filter(l=>sameDay(l.date,new Date())),d7=new Date(Date.now()-7*864e5),wk=haulLoads().filter(l=>D(l.date)>=d7);
- const clocked=USERS.filter(u=>S.clock[u.id]);const jobs=todaysLoads();
+ const todayTimes=u=>S.shifts.find(x=>x.driver===u.name&&sameDay(x.in,new Date())),clocked=USERS.filter(u=>todayTimes(u));const jobs=todaysLoads();
  const chase=[];
  openDefects().forEach(c=>chase.push(['red',`Defect on ${c.reg}`,`${Object.entries(c.items).filter(([,v])=>v.x).map(([k,v])=>k+(v.rem?' - '+v.rem:'')).join('; ')} · ${c.driver}`,`openModal('check',{id:'${c.id}'})`,fmtD(c.date)]));
  if(pendingTs())chase.push(['amber',`${pendingTs()} timesheet${pendingTs()>1?'s':''} waiting on the office`,'Previous weeks not yet approved',"nav('timesheets')",'Weekly Timesheet Summary']);
@@ -411,8 +411,8 @@ PAGES.dashboard=()=>{
   </tbody></table></div></div>
  <div><div class="card"><div class="card-h"><h3>Needs chasing</h3><span class="cnt">${chase.length}</span></div>
   ${chase.map(([s,t,d,on,r])=>`<button class="arow" onclick="${on}"><span class="sev ${s}"></span><span><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="r">${esc(r)}</span></button>`).join('')||'<div class="empty">Nothing outstanding.</div>'}</div>
-  <div class="card"><div class="card-h"><h3>Clocked in now</h3><span class="cnt">${clocked.length} of ${USERS.length}</span></div>
-  ${USERS.map(u=>{const c=S.clock[u.id];return `<div class="arow"><span class="sev ${c?'green':''}" style="${c?'':'background:#d1d5db'}"></span><span><b>${esc(u.name)}</b><small>${c?`Since ${hm(c.since)} · ${esc(c.reg)} (${truckType(c.reg)})`:'Not clocked in'}</small></span><span class="r">${c?hrsFmt(mins(c.since,new Date())):''}</span></div>`}).join('')}</div>
+  <div class="card"><div class="card-h"><h3>Times entered today</h3><span class="cnt">${clocked.length} of ${USERS.length}</span></div>
+  ${USERS.map(u=>{const c=todayTimes(u);return `<div class="arow"><span class="sev ${c?'green':''}" style="${c?'':'background:#d1d5db'}"></span><span><b>${esc(u.name)}</b><small>${c?`${hm(c.in)} – ${hm(c.out)} · ${esc(c.reg)} (${truckType(c.reg)})${c.overnight?' · Overnight':''}`:'No times entered yet'}</small></span><span class="r">${c?hrsFmt(mins(c.in,c.out)):''}</span></div>`}).join('')}</div>
  </div></div>`;
 };
 
@@ -529,7 +529,7 @@ PAGES.load=()=>{const id=localStorage.getItem('devlin-admin-load'),l=S.loads.fin
  const tl=[['Load started',l.date,true],l.kind!=='work'?['Loaded and signed',l.status!=='Draft'?l.date:null,l.status!=='Draft']:['Work docket signed',l.status!=='Draft'?l.date:null,l.status!=='Draft'],!w?['Tipped',l.tippedAt,!!l.tippedAt]:null,haul?['Invoiced'+(l.invoiced?' · '+l.invoiced.no:''),l.invoiced?.at,!!l.invoiced]:null].filter(Boolean);
  return `<div class="ph"><div><button class="crumb" onclick="nav('loads')">${A.back}Loads</button><h2>Docket ${esc(docketNo(l))}</h2><p>${w?'Work docket':(l.kind==='quarry'?'Quarry':'Site')+' collection · '+esc(l.ltype)} · ${esc(l.driver)} · ${fmtD(l.date)} ${hm(l.date)}</p></div><div class="acts">${statusPill(l.status)}${haul?invPill(l):''}<button class="btn grey" onclick="openModal('docket',{id:'${l.id}'})">${A.pdf}View Docket</button><button class="btn dark" onclick="openModal('editLoad',{id:'${l.id}'})">${A.edit}Edit Load</button><button class="btn red" onclick="openModal('delLoad',{id:'${l.id}'})">${A.trash}Delete Load</button></div></div>
  <div class="lgrid"><div>
-  <div class="card"><div class="card-h"><h3>Load Details</h3></div>${kv([['Docket No.',`<b>${esc(docketNo(l))}</b>`],['Status',statusPill(l.status)],['Date',fmtD(l.date)+' '+hm(l.date)],['Driver',esc(l.driver)],['Vehicle',`${esc(l.reg)} ${l.ltype?`<span class="vt">${l.ltype}</span>`:''}`],['Collection',kindPill(l.kind)],['Customer',esc(l.customer)],['Customer Order No.',esc(l.orderNo)],...(l.kind!=='work'?[['Full Load',l.full?'Yes':'No'],['Return Load',l.retLoad&&l.retLoad.startsWith('Yes')?'Yes':'No']]:[])])}</div>
+  <div class="card"><div class="card-h"><h3>Load Details</h3></div>${kv([['Docket No.',`<b>${esc(docketNo(l))}</b>`],['Status',statusPill(l.status)],['Date',fmtD(l.date)+' '+hm(l.date)],['Driver',esc(l.driver)],['Vehicle',`${esc(l.reg)} ${l.ltype?`<span class="vt">${l.ltype}</span>`:''}`],['Collection',kindPill(l.kind)],['Customer',esc(l.customer)],['Customer Order No.',esc(l.orderNo)]])}</div>
   ${w?`<div class="card"><div class="card-h"><h3>Work Done</h3></div>${kv([['Work Done',esc(l.workDone)],['Hours',l.hours?l.hours+' hrs':'']])}</div>`
   :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Source Address',esc(l.from)],['Local Authority Area',esc(l.la)],['Destination Address',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped'],...(l.kind==='site'?[['Tip Docket No.',esc(l.tipNo||'Added by the driver at tipping')]]:[])])}</div>
   <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight'+(l.kind==='site'?' (tip docket)':' (loading)'),l.weight?t1(l.weight)+' tonnes':l.kind==='site'?'Added at tipping':''],['Comments',esc(l.comments)]])}</div>`}
@@ -649,26 +649,6 @@ PAGES.sources=()=>addrPage('sources');PAGES.destinations=()=>addrPage('destinati
 function addAddr(key){S[key].unshift('');render();document.querySelector('.addr-in').focus()}
 function editAddr(key,i,v){v=v.trim();if(!v){S[key].splice(i,1);save();render();return}if(S[key].some((x,j)=>j!==i&&x===v))return toast('That address is already on the list');S[key][i]=v;save();toast('Address saved')}
 
-/* ---------------- templates ---------------- */
-PAGES.templates=()=>{const list=(S.templates||[]).filter(t=>match('tq',t.driver,t.customer,t.from,t.to,t.cat,t.mat));
- return ph('Templates','',addBtn("openModal('template')"))+
- `<div class="card">${listTools('tq','Driver, customer, address...')}<table class="tbl stack"><thead><tr><th>Date</th><th>Driver Name</th><th>Customer</th><th>Source Address</th><th>Destination Address</th><th>Category</th><th>Type</th><th class="num">Weight (tonne)</th><th>Full Load</th><th>Action</th></tr></thead><tbody>
- ${list.map(t=>`<tr><td data-l="Date">${fmtD(t.date)}</td><td data-l="Driver"><b>${esc(t.driver)}</b></td><td data-l="Customer">${esc(t.customer)}</td><td data-l="Source Address">${esc(t.from)} <span class="kb ${t.kind}">${t.kind==='quarry'?'QC':'SC'}</span></td><td data-l="Destination Address">${esc(t.to)}</td><td data-l="Category">${esc(t.cat)}</td><td data-l="Type">${esc(t.mat||'—')}</td><td data-l="Weight" class="num">${t.weight?t1(t.weight):''}</td><td data-l="Full load"><button class="tog ${t.full?'on':''}" onclick="togFull('${t.id}')" aria-label="Full load ${t.full?'on':'off'}"><i></i></button></td><td data-l="">${editDel(`openModal('template',{id:'${t.id}'})`,`confirmDel('template for ${jsq(t.driver)}',&quot;S.templates=S.templates.filter(x=>x.id!=='${t.id}')&quot;)`)}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">No templates yet.</td></tr>'}
- </tbody></table><div class="listfoot">Showing ${list.length} templates · SC = Site Collection, QC = Quarry Collection</div></div>`};
-function togFull(id){const t=S.templates.find(x=>x.id===id);t.full=!t.full;save();render();toast(`Full load ${t.full?'on':'off'}`)}
-MODALS.template=m=>{const t=UI.tpl||(UI.tpl=m.id?{...S.templates.find(x=>x.id===m.id)}:{date:new Date().toISOString(),driver:USERS[0].name,kind:'site',customer:'',from:'',to:'',cat:'',mat:'',weight:'',full:true});
- const opt=(a,v,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
- return `<div class="overlay" onclick="if(event.target===this){UI.tpl=null;closeModal()}"><div class="modal"><div class="m-head"><h3>${m.id?'Edit':'Add'} Template</h3><button class="xbtn" onclick="UI.tpl=null;closeModal()">${A.x}</button></div>
- <div class="m-body"><div class="frow"><div class="field"><label>Date</label><input type="date" class="ctl" value="${isoDay(t.date)}" onchange="UI.tpl.date=new Date(this.value+'T07:00').toISOString()"></div><div class="field"><label>Driver Name</label><select class="ctl" onchange="UI.tpl.driver=this.value">${USERS.map(u=>`<option ${u.name===t.driver?'selected':''}>${u.name}</option>`).join('')}</select></div></div>
- <div class="frow"><div class="field"><label>Collection</label><select class="ctl" onchange="UI.tpl.kind=this.value"><option value="site" ${t.kind==='site'?'selected':''}>Site Collection</option><option value="quarry" ${t.kind==='quarry'?'selected':''}>Quarry Collection</option></select></div><div class="field"><label>Customer</label><select class="ctl" onchange="UI.tpl.customer=this.value">${opt(S.customers,t.customer,'Select Customer')}</select></div></div>
- <div class="field" style="margin-bottom:12px"><label>Collection Address</label><select class="ctl" onchange="UI.tpl.from=this.value">${opt(S.sources,t.from,'Select Source Address')}</select></div>
- <div class="field" style="margin-bottom:12px"><label>Delivery Address</label><select class="ctl" onchange="UI.tpl.to=this.value">${opt(S.destinations,t.to,'Select Destination Address')}</select></div>
- <div class="frow"><div class="field"><label>Category</label><select class="ctl" onchange="UI.tpl.cat=this.value;UI.tpl.mat=(MATERIALS[this.value]||[]).length===1?MATERIALS[this.value][0]:'';renderLayer()">${opt(Object.keys(MATERIALS),t.cat,'Select Category')}</select></div><div class="field"><label>Type</label><select class="ctl" onchange="UI.tpl.mat=this.value">${opt(MATERIALS[t.cat]||[],t.mat,'Select Type')}</select></div></div>
- <div class="frow"><div class="field"><label>Weight (tonne)</label><input class="ctl" type="number" step="0.01" value="${esc(t.weight)}" oninput="UI.tpl.weight=this.value"></div><div class="field"><label>Full Load</label><button type="button" class="tog ${t.full?'on':''}" style="margin-top:6px" onclick="UI.tpl.full=!UI.tpl.full;renderLayer()"><i></i></button></div></div></div>
- <div class="m-foot"><button class="btn grey" onclick="UI.tpl=null;closeModal()">Cancel</button><button class="btn green" onclick="saveTemplate('${m.id||''}')">Save Template</button></div></div></div>`};
-function saveTemplate(id){const t=UI.tpl;if(!t.customer||!t.from||!t.to||!t.cat)return toast('Fill in customer, addresses and category');
- if(id)Object.assign(S.templates.find(x=>x.id===id),t);else (S.templates=S.templates||[]).unshift({...t,id:uid()});UI.tpl=null;save();closeModal();render();toast(`Template saved for ${t.driver}`)}
-
 /* ---------------- category types ---------------- */
 PAGES.categories=()=>{const cats=Object.keys(MATERIALS).map((c,i)=>[i+1,c]).filter(([,c])=>match('cq',c,...MATERIALS[c]));
  return ph('Category &amp; Types','',addBtn("openModal('category')"))+
@@ -706,7 +686,7 @@ PAGES.registrations=()=>{const ws=weekStart();
 };
 MODALS.addVehicle=()=>`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>Add Vehicle</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
  <div class="m-body"><div class="frow"><div class="field"><label>Registration</label><input class="ctl" id="nvReg" placeholder="e.g. 241-WW-1234"></div><div class="field"><label>Vehicle Type</label><select class="ctl" id="nvType">${Object.keys(LOAD_TYPES).map(k=>`<option>${k}</option>`).join('')}</select></div></div>
- <div class="field"><label>Make / Model</label><input class="ctl" id="nvDesc" placeholder="e.g. Volvo FH 500 · tipper trailer"></div></div>
+ <div class="field"><label>Make / Model</label><input class="ctl" id="nvDesc" placeholder="e.g. Volvo FH 500 · artic tipper"></div></div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn green" onclick="addVehicle()">Save Vehicle</button></div></div></div>`;
 function addVehicle(){const reg=document.getElementById('nvReg').value.trim().toUpperCase(),type=document.getElementById('nvType').value,desc=document.getElementById('nvDesc').value.trim();
  if(!reg)return toast('Enter the registration');if(TRUCKS.some(t=>t.reg===reg))return toast('That registration is already on the list');
@@ -751,7 +731,7 @@ function openEmp(id){UI.drawer={type:'emp',id};renderLayer()}
 DRAWERS.emp=d=>{const u=USERS.find(x=>x.id===d.id),ws=weekStart(),c=S.clock[u.id],m=sum(S.shifts.filter(s=>s.driver===u.name&&D(s.in)>=ws),s=>mins(s.in,s.out))+(c?mins(c.since,new Date()):0),ck=S.checks.filter(x=>x.driver===u.name).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>${esc(u.full||u.name)}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="pane-body">
  <div class="kv"><div><span>Id</span><b>${u.num}</b></div><div><span>Email</span><b>${esc(u.email||'')}</b></div><div><span>Phone</span><b>${esc(u.phone||'—')}</b></div><div><span>Job Type</span><b>${esc(u.job||'Driver')}</b></div><div><span>User Role</span><b>${esc(u.access)}</b></div><div><span>Pin</span><b>${esc(u.pin)}</b></div><div><span>Status</span><b>${u.status||'Active'}</b></div><div><span>Start Date</span><b>${esc(u.start||'—')}</b></div></div>
- <div class="kv"><div><span>Usual Vehicle</span><b>${esc(u.reg||'—')}</b></div><div><span>Today</span><b>${c?'Clocked in '+hm(c.since):'Not clocked in'}</b></div><div><span>Hours This Week</span><b>${hrsFmt(m)}</b></div><div><span>Loads This Week</span><b>${S.loads.filter(l=>l.driver===u.name&&l.status!=='Draft'&&D(l.date)>=ws).length}</b></div><div><span>Last Vehicle Check</span><b>${ck?fmtD(ck.date):'—'}</b></div></div>
+ <div class="kv"><div><span>Usual Vehicle</span><b>${esc(u.reg||'—')}</b></div><div><span>Today</span><b>${(()=>{const t=S.shifts.find(x=>x.driver===u.name&&sameDay(x.in,new Date()));return t?hm(t.in)+' – '+hm(t.out):'No times entered'})()}</b></div><div><span>Hours This Week</span><b>${hrsFmt(m)}</b></div><div><span>Loads This Week</span><b>${S.loads.filter(l=>l.driver===u.name&&l.status!=='Draft'&&D(l.date)>=ws).length}</b></div><div><span>Last Vehicle Check</span><b>${ck?fmtD(ck.date):'—'}</b></div></div>
  </div><div class="m-foot"><button class="btn grey" onclick="closeModal();openModal('empDocs',{id:'${u.id}'})">${A.report}Documents</button><button class="btn" onclick="closeModal();UI.tw=0;nav('timesheets');openTs('${u.id}',0)">${A.clock}View Timesheet</button></div></div></div>`};
 MODALS.emp=m=>{const u=m.id?USERS.find(x=>x.id===m.id):{full:'',email:'',phone:'',job:'Driver',access:'GeneralAccess',pin:'',status:'Active',reg:''};
  return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="m-head"><h3>${m.id?'Edit Driver':'Add Driver'}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
@@ -808,7 +788,7 @@ const hms=iso=>hm(iso)+':00';
 const longDur=m=>{const h=Math.floor(m/60),n=m%60;return [h?`${h} hour${h>1?'s':''}`:'',n||!h?`${n} minute${n===1?'':'s'}`:''].filter(Boolean).join(' ')};
 function shiftRows(){const live=USERS.filter(u=>S.clock[u.id]).map(u=>({id:'live-'+u.id,live:true,driver:u.name,in:S.clock[u.id].since,out:null,reg:S.clock[u.id].reg}));
  return S.shifts.concat(live).map(x=>{const u=USERS.find(v=>v.name===x.driver);return {...x,emp:u?(u.full||u.name):x.driver,site:shSite(x),inLoc:shLoc(x,'inLoc'),outLoc:x.live?'':shLoc(x,'outLoc'),brk:shBreak(x),total:mins(x.in,x.out||new Date())}})}
-const SH_COLS=[['in','Date'],['emp','Employee'],['site','Site'],['start','Start Time'],['end','End Time'],['brk','Breaks'],['total','Total Hours'],['km','Distance'],['overnight','Overnight'],['inLoc','Clock In Location'],['outLoc','Clock Out Location']];
+const SH_COLS=[['in','Date'],['emp','Employee'],['site','Site'],['start','Start Time'],['end','End Time'],['brk','Breaks'],['total','Total Hours'],['km','Distance'],['overnight','Overnight']];
 function shSort(k){const e=UI.sh;e.dir=e.sort===k?-e.dir:1;e.sort=k;render()}
 PAGES.shifts=()=>{const e=UI.sh||(UI.sh={sort:'in',dir:-1,page:0,size:15,from:'',to:'',emp:'',site:'',f:{}});const f=e.f;
  const all=shiftRows(),sites=[...new Set(all.map(r=>r.site))].sort();
@@ -827,7 +807,7 @@ PAGES.shifts=()=>{const e=UI.sh||(UI.sh={sort:'in',dir:-1,page:0,size:15,from:''
  <table class="tbl stack"><thead><tr>${SH_COLS.map(([k,l])=>`<th class="sortable" onclick="shSort('${k}')">${l}${arrow(k)}</th>`).join('')}<th>Action</th></tr></thead><tbody>
  ${shown.map(r=>`<tr><td class="nw" data-l="Date">${dmy(r.in)}</td><td data-l="Employee">${esc(r.emp)}</td><td data-l="Site">${esc(r.site)}</td><td class="nw" data-l="Start">${hms(r.in)}</td><td class="nw" data-l="End">${r.out?hms(r.out):'<span class="pill blue"><span class="dot"></span>Clocked in</span>'}</td><td class="nw" data-l="Breaks">00:${p2(r.brk)}:00</td>
  <td data-l="Total Hours">${r.live?longDur(r.total):`<button class="tlink" onclick="openModal('shift',{id:'${r.id}'})" title="Edit hours">${longDur(Math.max(0,r.total))} ${A.edit}</button>`}</td><td class="nw" data-l="Distance">${r.km!=null?r.km.toLocaleString('en-IE')+' km':'—'}</td><td data-l="Overnight">${r.live?'—':r.overnight?'<span class="pill blue">Yes</span>':'No'}</td>
- <td data-l="Clock In">${esc(r.inLoc)}</td><td data-l="Clock Out">${esc(r.outLoc||'—')}</td><td data-l="">${r.live?'':`<div class="actbtns"><button class="abtn dark" onclick="openModal('shift',{id:'${r.id}'})">${A.edit}Edit</button><button class="abtn del" onclick="confirmDel('${jsq(r.emp)} ${dmy(r.in)} shift',&quot;S.shifts=S.shifts.filter(x=>x.id!=='${r.id}')&quot;)">${A.trash}Delete</button></div>`}</td></tr>`).join('')||'<tr><td colspan="12" class="empty">No timesheets match the search.</td></tr>'}
+ <td data-l="">${r.live?'':`<div class="actbtns"><button class="abtn dark" onclick="openModal('shift',{id:'${r.id}'})">${A.edit}Edit</button><button class="abtn del" onclick="confirmDel('${jsq(r.emp)} ${dmy(r.in)} shift',&quot;S.shifts=S.shifts.filter(x=>x.id!=='${r.id}')&quot;)">${A.trash}Delete</button></div>`}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">No timesheets match the search.</td></tr>'}
  </tbody></table><div class="pager"><span>Showing ${from} to ${to} of ${list.length} entries</span><div><button class="pg" ${e.page?'':'disabled'} onclick="UI.sh.page--;render()">Previous</button>${pgs.map((i,n)=>(n&&i-pgs[n-1]>1?'<span class="pg gap">…</span>':'')+`<button class="pg num ${i===e.page?'on':''}" onclick="UI.sh.page=${i};render()">${i+1}</button>`).join('')}<button class="pg" ${e.page<pages-1?'':'disabled'} onclick="UI.sh.page++;render()">Next</button></div></div></div>`};
 function shSearch(){const e=UI.sh;e.from=gv('sf-from');e.to=gv('sf-to');e.emp=gv('sf-emp');e.site=gv('sf-site');e.f={from:e.from,to:e.to,emp:e.emp,site:e.site};e.page=0;render()}
 MODALS.shift=m=>{const x=m.id?shiftRows().find(r=>r.id===m.id):{driver:USERS[0].name,in:new Date(new Date().setHours(7,0,0,0)).toISOString(),out:new Date(new Date().setHours(17,0,0,0)).toISOString(),brk:30,site:'Knockfadda Yard',km:'',overnight:false,inLoc:'Roundwood',outLoc:'Roundwood',reg:USERS[0].reg};
@@ -835,11 +815,11 @@ MODALS.shift=m=>{const x=m.id?shiftRows().find(r=>r.id===m.id):{driver:USERS[0].
  <div class="m-body"><div class="frow"><div class="field"><label>Employee</label><select class="ctl" id="s-drv">${USERS.map(u=>`<option value="${esc(u.name)}" ${u.name===x.driver?'selected':''}>${esc(u.full||u.name)}</option>`).join('')}</select></div><div class="field"><label>Date</label><input type="date" class="ctl" id="s-date" value="${isoDay(x.in)}"></div></div>
  <div class="frow"><div class="field"><label>Start Time</label><input type="time" class="ctl" id="s-in" value="${hm(x.in)}"></div><div class="field"><label>End Time</label><input type="time" class="ctl" id="s-out" value="${hm(x.out)}"></div><div class="field"><label>Breaks (mins)</label><input type="number" class="ctl" id="s-brk" value="${x.brk}"></div></div>
  <div class="frow">${fld('s-site','Site',x.site)}<div class="field"><label>Distance (km)</label><input type="number" class="ctl" id="s-km" value="${x.km??''}"></div><div class="field"><label>Overnight</label><select class="ctl" id="s-night"><option value="">No</option><option value="1" ${x.overnight?'selected':''}>Yes</option></select></div></div>
- <div class="frow">${fld('s-inloc','Clock In Location',x.inLoc)}${fld('s-outloc','Clock Out Location',x.outLoc)}</div></div>
+</div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveShift('${m.id||''}')">${A.check}Save Timesheet</button></div></div></div>`};
 function saveShift(id){const d=gv('s-date'),i=gv('s-in'),o=gv('s-out');if(!d||!i||!o)return toast('Enter the date, start and end time');
  const inD=new Date(d+'T'+i),outD=new Date(d+'T'+o);if(outD<=inD)outD.setDate(outD.getDate()+1);
- const drv=gv('s-drv'),u=USERS.find(v=>v.name===drv),f={driver:drv,in:inD.toISOString(),out:outD.toISOString(),brk:+gv('s-brk')||0,site:gv('s-site'),km:gv('s-km')===''?null:+gv('s-km'),overnight:!!gv('s-night'),inLoc:gv('s-inloc'),outLoc:gv('s-outloc')};
+ const drv=gv('s-drv'),u=USERS.find(v=>v.name===drv),f={driver:drv,in:inD.toISOString(),out:outD.toISOString(),brk:+gv('s-brk')||0,site:gv('s-site'),km:gv('s-km')===''?null:+gv('s-km'),overnight:!!gv('s-night')};
  if(id){const sh=S.shifts.find(z=>z.id===id);Object.assign(sh,f);if(!f.overnight)sh.subsistence=null}else S.shifts.push({id:uid(),job:'Driver',reg:u?.reg||'',subsistence:null,...f});
  save();closeModal();render();toast(`Timesheet saved for ${u?.full||drv} · ${longDur(mins(f.in,f.out))}`)}
 
@@ -847,7 +827,7 @@ function saveShift(id){const d=gv('s-date'),i=gv('s-in'),o=gv('s-out');if(!d||!i
 PAGES.timesheets=()=>{const wk=weeks(),wi=UI.tw??1,ws=wk[wi],f=UI.tf||'All';
  let rows=tsRows(ws);if(f==='Waiting on the office')rows=rows.filter(r=>!r.approved);if(f==='Approved')rows=rows.filter(r=>r.approved);
  const we=new Date(ws);we.setDate(we.getDate()+6);
- return ph('Weekly Timesheet Summary','Clock in / out from the driver app, approved by the week',`<button class="btn grey" onclick="nav('shifts')">${A.clock}Timesheets</button><button class="btn ghost" onclick="openModal('subRate')">${A.edit}Subsistence €${(+(S.rates.subsistence??0)).toFixed(2)}</button>`)+
+ return ph('Weekly Timesheet Summary','Times entered by drivers in the app, approved by the week',`<button class="btn grey" onclick="nav('shifts')">${A.clock}Timesheets</button><button class="btn ghost" onclick="openModal('subRate')">${A.edit}Subsistence €${(+(S.rates.subsistence??0)).toFixed(2)}</button>`)+
  `<div class="chips">${wk.map((d,i)=>`<button class="chip ${i===wi?'on':''}" onclick="UI.tw=${i};render()">${i===0?'This week':i===1?'Last week':'Week of '+fmtShort(d.toISOString())}</button>`).join('')}<span style="width:14px"></span>
  ${['All','Waiting on the office','Approved'].map(x=>`<button class="chip ${f===x?'on':''}" onclick="UI.tf='${x}';render()">${x}</button>`).join('')}</div>
  <div class="card"><div class="card-h"><h3>Week ${fmtShort(ws.toISOString())} – ${fmtShort(we.toISOString())}</h3>${rows.some(r=>!r.approved&&!r.live)?`<button class="btn green sm" style="margin-left:auto" onclick="approveAll(${wi})">${A.check}Approve all</button>`:''}</div>
@@ -856,11 +836,11 @@ PAGES.timesheets=()=>{const wk=weeks(),wi=UI.tw??1,ws=wk[wi],f=UI.tf||'All';
  </tbody></table></div>`;
 };
 function openTs(uid,wi){UI.drawer={type:'ts',uid,wi};renderLayer()}
-DRAWERS.ts=d=>{const ws=weeks()[d.wi],r=tsRows(ws).find(x=>x.u.id===d.uid);if(!r)return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>No shifts</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="pane-body"><div class="empty">No clock-ins that week.</div></div></div></div>`;
+DRAWERS.ts=d=>{const ws=weeks()[d.wi],r=tsRows(ws).find(x=>x.u.id===d.uid);if(!r)return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>No shifts</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div><div class="pane-body"><div class="empty">No times entered that week.</div></div></div></div>`;
  const days={};r.sh.forEach(s=>{const k=D(s.in).toDateString();(days[k]=days[k]||[]).push(s)});
  return `<div class="drawer" onclick="if(event.target===this)closeModal()"><div class="pane"><div class="m-head"><h3>${esc(r.u.name)} · week of ${fmtShort(ws.toISOString())}</h3><button class="xbtn" onclick="closeModal()">${A.x}</button></div>
  <div class="pane-body"><div class="tiles" style="grid-template-columns:repeat(2,1fr)">${tile('clock','',hrsFmt(r.mins),'Hours')}${tile('dash','',r.days,'Days')}${tile('truck','',r.km.toLocaleString('en-IE')+' km','Distance')}${tile('euro','',eur(r.subs),r.nights+' overnight'+(r.nights===1?'':'s'))}</div>
- <div class="kv"><div><span>Job type</span><b>Driver</b></div><div><span>Status</span><b>${r.live?'Clocked in now':r.approved?'Approved':'Waiting on the office'}</b></div><div><span>Clocked in from</span><b>Driver app · location captured</b></div></div>
+ <div class="kv"><div><span>Job type</span><b>Driver</b></div><div><span>Status</span><b>${r.live?'Clocked in now':r.approved?'Approved':'Waiting on the office'}</b></div><div><span>Entered in</span><b>Driver app · times entered manually</b></div></div>
  ${Object.entries(days).map(([k,arr])=>`<div class="dayh">${fmtShort(new Date(k).toISOString())} · ${hrsFmt(sum(arr,s=>mins(s.in,s.out)))}</div><div class="kv">${arr.map(s=>`<div><span>${hm(s.in)} – ${hm(s.out)} · ${esc(s.reg)}${s.km!=null?' · '+s.km+' km':''}${s.overnight?` · <b style="color:var(--blue)">Overnight</b>`:''}</span><b>${hrsFmt(mins(s.in,s.out))}</b></div>${s.overnight?`<div class="subrow"><span>Travel subsistence (€)</span><input class="rin" type="number" step="0.01" placeholder="${(+S.rates.subsistence||0).toFixed(2)}" value="${s.subsistence??''}" id="sub-${s.id}"><button class="btn green sm" onclick="saveSub('${s.id}')">${s.subsistence?'Update':'Add'} Subsistence</button></div>`:''}`).join('')}</div>`).join('')}
  ${r.live?`<div class="dayh">Today · still clocked in</div><div class="kv"><div><span>${hm(r.live.since)} – now · ${esc(r.live.reg)}</span><b>${hrsFmt(mins(r.live.since,new Date()))}</b></div></div>`:''}</div>
  <div class="m-foot"><button class="btn grey" onclick="closeModal()">Close</button>${r.approved||r.live?'':`<button class="btn green" onclick="approveWeek('${r.u.id}',${d.wi})">${A.check}Approve the week</button>`}</div></div></div>`};
