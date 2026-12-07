@@ -217,7 +217,7 @@ function upSrc(u,l){if(u.img)return u.img;const tip=u.label==='Tip Docket',q=sho
 const shortOf=s=>String(s||'').split(/[,·]/)[0].trim();
 /* ---------------- invoicing checklist (per load) ---------------- */
 const invItems=l=>[
- {k:'signed',t:'Docket signed by driver and customer',auto:!!(l.custSig&&l.drvSig),lock:true},
+ {k:'signed',t:'Docket signed by driver and site',auto:!!(l.custSig&&l.drvSig),lock:true},
  l.kind==='quarry'?{k:'img',t:'Quarry docket uploaded',auto:loadUploads(l).some(u=>u.label!=='Customer Site Docket'),lock:true}:{k:'lic',t:'Facility and licence number on the docket',auto:!!l.to},
  ...(l.kind==='site'?[{k:'tip',t:'Tip docket number and photo',auto:!!l.tipNo&&loadUploads(l).some(u=>u.label==='Tip Docket'),lock:true}]:[]),
  {k:'weight',t:'Weight checked against the docket',auto:false},
@@ -266,11 +266,11 @@ function loadPaper(l){const work=l.kind==='work',lt=LOAD_TYPES[l.ltype]||{},q=l.
  <div class="dk-head"><img src="docket-header.jpg" alt="${COMPANY.name}"><div class="dk-no">Docket No: <b>${esc(docketNo(l))}</b></div></div>
  <table class="dk-t">${tr('Date',fmtDMY(l.date))}${tr('Customer',esc(l.customer))}${work?'':tr('Site Collected From',esc(l.from))}${tr('Vehicle Registration',esc(l.reg))}${tr('Driver',esc(l.driver))}`;
  if(work)h+=`${tr('Hours',esc(l.hours||''))}</table><div class="dk-wd"><b>Work Done :</b><div class="v">${esc(l.workDone)}</div></div>
-  <div class="dk-sign"><b>Signed By:</b> ${sig(l.custSig,l.signedBy)}</div>`;
+  <div class="dk-sign"><b>Site Signature:</b> ${sig(l.custSig,l.signedBy)}</div>`;
  else h+=`${tr('Local Authority Area',esc(l.la||''))}${tr('Facility &amp; Licence No<br>Delivered to',esc(l.to))}</table>
   <table class="dk-t dk-w"><tr><th style="width:42%">Category</th><th>Type</th><th class="red">${lt.col||''}</th></tr>
   <tr><td>${esc(l.cat||'')}</td><td class="v">${esc(l.mat||'')}</td><td class="v">${l.weight?t1(l.weight)+' t':''}</td></tr>
-  <tr><td>Signed by Loader:</td><td colspan="2" class="v">${sig(l.custSig,l.signedBy)}</td></tr></table>
+  <tr><td>Site Signature:</td><td colspan="2" class="v">${sig(l.custSig,l.signedBy)}</td></tr></table>
   <div class="prow" style="margin-top:6px"><span class="pl">Driver Signature</span><span class="pv">${sig(l.drvSig,'')}</span></div>
   ${l.orderNo?row('Customer Order No.',esc(l.orderNo)):''}${l.comments?row('Comments',esc(l.comments)):''}${l.tippedAt?row('Tipped',fmtLong(l.tippedAt)):''}${l.tipNo?row('Tip Docket No.',esc(l.tipNo)):''}${l.kind==='site'&&!l.weight?row('Weight','Recorded from the tip docket when tipped'):''}`;
  h+=`${loadUploads(l).map(u=>`<div style="margin-top:8px;font-weight:700">${esc(u.label)}</div><img src="${upSrc(u,l)}" style="width:100%;max-width:360px;border:1px solid #ccc;margin-top:4px">`).join('')}

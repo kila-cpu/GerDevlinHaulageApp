@@ -312,7 +312,7 @@ button.arow:hover{background:#fafafa}
  <div class="wrap" id="page"></div>
 </div>
 <div id="layer"></div>
-<script src="shared.js?v=11"></script>
+<script src="shared.js?v=12"></script>
 <script>
 /* ---------------- icons (office) ---------------- */
 const A={
@@ -533,7 +533,7 @@ PAGES.load=()=>{const id=localStorage.getItem('devlin-admin-load'),l=S.loads.fin
   ${w?`<div class="card"><div class="card-h"><h3>Work Done</h3></div>${kv([['Work Done',esc(l.workDone)],['Hours',l.hours?l.hours+' hrs':'']])}</div>`
   :`<div class="card"><div class="card-h"><h3>Route</h3></div>${kv([['Source Address',esc(l.from)],['Local Authority Area',esc(l.la)],['Destination Address',esc(l.to)],['Tipped',l.tippedAt?fmtD(l.tippedAt)+' '+hm(l.tippedAt):'Not yet tipped'],...(l.kind==='site'?[['Tip Docket No.',esc(l.tipNo||'Added by the driver at tipping')]]:[])])}</div>
   <div class="card"><div class="card-h"><h3>Material &amp; Weight</h3></div>${kv([['Category',esc(l.cat)],['Type',esc(l.mat)],['Weight'+(l.kind==='site'?' (tip docket)':' (loading)'),l.weight?t1(l.weight)+' tonnes':l.kind==='site'?'Added at tipping':''],['Comments',esc(l.comments)]])}</div>`}
-  <div class="card"><div class="card-h"><h3>Signatures</h3></div><div class="sigs"><div><small>Driver</small>${l.drvSig?`<img src="${l.drvSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.driver)}</b></div><div><small>${w?'Customer':'Loader / Customer'}</small>${l.custSig?`<img src="${l.custSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.signedBy||'')}</b></div></div></div>
+  <div class="card"><div class="card-h"><h3>Signatures</h3></div><div class="sigs"><div><small>Driver</small>${l.drvSig?`<img src="${l.drvSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.driver)}</b></div><div><small>Site Signature</small>${l.custSig?`<img src="${l.custSig}" alt="">`:'<em>Not signed</em>'}<b>${esc(l.signedBy||'')}</b></div></div></div>
  </div><div>
   ${haul?`<div class="card"><div class="card-h"><h3>Invoicing Checklist</h3><span class="cnt">${p.n} of ${p.of} done</span></div><div class="prog"><i style="width:${p.n/p.of*100}%"></i></div>
    <div class="ichk">${items.map(i=>{const d=invDone(l,i);return `<label class="${i.lock?'lock':''} ${d?'on':''}"><input type="checkbox" ${d?'checked':''} ${i.lock||l.invoiced?'disabled':''} onchange="togInv('${l.id}','${i.k}',this.checked)"><span class="box">${A.check}</span><span>${i.t}${i.lock?`<small>${d?'Done':i.k==='rate'?'Confirm the rate to tick this':i.k==='img'?'Driver uploads it in the app':'Signed in the app'}</small>`:''}</span></label>`}).join('')}</div>

@@ -332,7 +332,7 @@ button.shift{width:100%;text-align:left}
 <a class="backportal" href="index.html">&larr; Back to portals</a>
 <div class="phone" id="phone"><div id="app"></div></div>
 <input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
-<script src="shared.js?v=11"></script>
+<script src="shared.js?v=12"></script>
 <script>
 
 /* ---------------- routing ---------------- */
@@ -523,7 +523,7 @@ const addBtn=(list,field,title,ph)=>`<button class="addbtn" onclick="openSheet('
 SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCREENS.loads()}
  const l=LD,steps=stepsFor(l),k=steps[R.step],q=l.kind==='quarry',site=l.kind==='site',work=l.kind==='work',last=R.step===steps.length-1;
  const title=work?'Work Docket':(q?'Quarry':'Site')+' Collection';
- const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1><span class="sp"></span></div>${work?'':`<div class="stagebar">${steps.map((x,i)=>`<i class="${i<R.step?'done':i===R.step?'on':''}"></i>`).join('')}<span>${R.step+1} of ${steps.length} · ${{info:'Collection Details',material:'Material & Weight',customer:'Customer Signature',driver:'Driver Signature',image:'Dockets & Photos'}[k]}</span></div>`}`;
+ const head=`${statusBar()}<div class="sh"><button class="backbtn" onclick="loadBack()" aria-label="Back">${I.back}</button><h1>${title}</h1><span class="sp"></span></div>${work?'':`<div class="stagebar">${steps.map((x,i)=>`<i class="${i<R.step?'done':i===R.step?'on':''}"></i>`).join('')}<span>${R.step+1} of ${steps.length} · ${{info:'Collection Details',material:'Material & Weight',customer:'Site Signature',driver:'Driver Signature',image:'Dockets & Photos'}[k]}</span></div>`}`;
  let body='';
  if(k==='image'){const all=loadUploads(l),ups=all.filter(u=>u.label!=='Customer Site Docket'),pics=all.filter(u=>u.label==='Customer Site Docket');
   const pick=ph=>`<div class="pickrow two"><button onclick="scanDocket(${ph})"><span class="circ">${I.scan}</span>Scan</button><button onclick="pickDocket(false,${ph})"><span class="circ">${I.folder}</span>Camera Roll</button></div>`;
@@ -573,7 +573,7 @@ SCREENS.loadForm=()=>{if(!LD){STACK=[{name:'home'}];R={name:'loads'};return SCRE
   <textarea class="g-in" placeholder="Comments" oninput="LD.comments=this.value">${esc(l.comments)}</textarea>`;
  }
  if(k==='driver'||k==='customer'){const key=k==='driver'?'drvSig':'custSig';R.sigKey=key;
-  body=`<div class="fl" style="margin-top:4px;font-size:15px">${k==='driver'?'Driver Signature':work?'Customer Signature':'Customer Signature - Signed by Loader'}${l[key]?`<span style="color:#15803d;font-size:12px;display:flex;gap:4px;align-items:center">${icSm(I.check,14)}Saved</span>`:''}</div>
+  body=`<div class="fl" style="margin-top:4px;font-size:15px">${k==='driver'?'Driver Signature':'Site Signature'}${l[key]?`<span style="color:#15803d;font-size:12px;display:flex;gap:4px;align-items:center">${icSm(I.check,14)}Saved</span>`:''}</div>
   <canvas class="sigbig ${l[key]?'saved':''}" id="sigpad"></canvas>
   <div class="sigbtns"><button class="rs" onclick="LD.${key}=null;clearSig()">Reset</button><button class="sv" onclick="saveInlineSig('${key}')">Save</button></div>
   ${k==='customer'?`<div class="fl">Signed By (print name)</div><input class="g-in ${er('signedBy')}" placeholder="Name" value="${esc(l.signedBy)}" oninput="LD.signedBy=this.value">
